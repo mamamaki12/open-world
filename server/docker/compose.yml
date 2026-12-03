@@ -1,0 +1,36 @@
+# 中継サーバー（Docker 版）。setup-docker.sh が /opt/open-world-relay に置いて起動する。
+# 設定は同じフォルダーの .env（DOMAIN と ALLOWED_ORIGINS）。
+services:
+  relay:
+    image: node:22-alpine
+    restart: unless-stopped
+    command: ["node", "/app/relay.mjs"]
+    environment:
+      NODE_ENV: production
+      PORT: "8787"
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-https://mamamaki12.github.io}
+      WORLD_FILE: /data/shared-world.json
+    volumes:
+      - ./relay.mjs:/app/relay.mjs:ro
+      - ./data:/data
+    ports:
+      # サーバーの中から確認するためだけ（外には開けない）
+      - "127.0.0.1:8787:8787"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [relay]
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

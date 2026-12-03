@@ -2,12 +2,12 @@
 
 ## 現在の状態
 
-- 状態: 作業中
+- 状態: 公開待ち
 - PR: 未作成
 - 公開: 未公開
-- 残作業: Docker 版の設定とスクリプト、手順書 docs/server-migration.md を作り、Docker で動作確認する。
+- 残作業: PR のマージ（スクリプトは main から取得するため、マージ後に使える）。
 - 将来の拡張・追加確認: 実際の移行は しんご さんが新サーバーで行う。
-- 確認根拠: 未確認
+- 確認根拠: クラウドの Docker（DOMAIN=localhost）で setup-docker.sh（初回・2 回目）、/health・/version、world-export→world-import（CRLF 込み、sha256 一致）、壊れた保存ファイルで中継が上書きせず止まること、check-public-relay.mjs（wss://localhost 経由）を確認。
 - 最終更新: 2026-12-03
 
 - ブランチ: claude/project-thread-q6r6qq
@@ -24,3 +24,4 @@
 ## 経過記録
 
 - 2026-12-03: 計画を作成。
+- 2026-12-03: server/docker/compose.yml・Caddyfile、server/setup-docker.sh・world-export.sh・world-import.sh、docs/server-migration.md を追加。server/README.md からリンク。上の確認根拠のとおり動作確認。
