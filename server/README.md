@@ -33,6 +33,10 @@ PlaywrightのChromiumを入れるか`PLAYWRIGHT_CHROMIUM_EXECUTABLE`で実行フ
 - Web本体をビルドする環境で`VITE_WORLD_RELAY=wss://...`を設定するか、開始画面の「接続・バックアップ」で接続先を指定する。招待リンクにも接続先が入る。
 - 最初は4人まで。ホスト切断後30秒は編集を停止して再接続を待つ。参加者の再接続用トークンは接続ごとの一時情報で、ログイン認証ではない。
 
+## 別のサーバーへ引っ越すとき
+
+**[docs/server-migration.md](../docs/server-migration.md)** を見る（Docker 版。Ubuntu など。接続先はそのまま）。引っ越したあとの更新も、そこにある 1 行で行う。下の「更新手順」は旧 EC2（Amazon Linux・systemd）用。
+
 ## みんなのワールド（共有ワールド）への更新手順
 
 中継は`npm run build:server`で依存（ws）ごと1ファイル`server/dist/relay.mjs`にまとめてある（CIで最新か確認）。町の正本は`WORLD_FILE`のJSONに保存され、建築や売買は保存が終わってから確定を返す。壊れた保存ファイルがあると上書きせずに起動を止める。旧方式の招待ルームもサーバー側で動き続ける。

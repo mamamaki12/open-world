@@ -1,0 +1,4 @@
+# HTTPS の証明書は Caddy が自動で取る（DOMAIN がこのサーバーの IP を指していること）
+{$DOMAIN} {
+	reverse_proxy relay:8787
+}
