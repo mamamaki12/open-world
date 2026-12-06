@@ -25,3 +25,17 @@ describe('町並み', () => {
     for (let t = 0; t < 60; t += 0.25) expect(signalState(t, 0) === 0 && signalState(t, 1) === 0).toBe(false);
   });
 });
+
+describe('中央線', () => {
+  it('交差点と横断歩道の上には引かない', async () => {
+    const { centerLines } = await import('./Streetscape');
+    const lines = centerLines();
+    expect(lines.length).toBeGreaterThan(TOWN_ROADS.length);
+    const h = TOWN_ROADS.filter((r) => r.x1 - r.x0 > r.z1 - r.z0), v = TOWN_ROADS.filter((r) => r.x1 - r.x0 <= r.z1 - r.z0);
+    for (const a of h) for (const b of v) {
+      if (!(a.x0 < b.x1 && b.x0 < a.x1 && a.z0 < b.z1 && b.z0 < a.z1)) continue;
+      const box = { x0: b.x0 - 3.2, x1: b.x1 + 3.2, z0: a.z0 - 3.2, z1: a.z1 + 3.2 };
+      expect(lines.some((l) => l.x0 < box.x1 && box.x0 < l.x1 && l.z0 < box.z1 && box.z0 < l.z1 && (l.x0 < b.x1 && b.x0 < l.x1) && (l.z0 < a.z1 && a.z0 < l.z1))).toBe(false);
+    }
+  });
+});

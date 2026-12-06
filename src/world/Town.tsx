@@ -26,7 +26,9 @@ import { yen } from '../economy/money';
 import { TOWN_HOUSE_PLOTS, FIRST_PLOT, LAST_PLOT, PLOT_PITCH, TOWN_BOUNDS, TOWN_ROADS, CIVIC_SITE, districtOf, plotX, plotZ } from '../economy/town';
 import { lotCells, lotHouse, offerPrice, originShift, useCurrentPlot, useEconomy } from '../state/economy';
 import { CasinoBuilding } from './CasinoBuilding';
-import { Streetscape } from './Streetscape';
+import { Streetscape, centerLines } from './Streetscape';
+
+const CENTER_LINES = centerLines();
 import { DealerBuilding } from './DealerBuilding';
 import { BoutiqueBuildings } from './BoutiqueBuildings';
 import { EstateBuilding } from './EstateBuilding';
@@ -130,16 +132,16 @@ export function Town() {
         ))}
         {TOWN_ROADS.map((road, i) => {
           const width = road.x1 - road.x0, depth = road.z1 - road.z0;
-          const horizontal = width > depth;
           return <group key={i}>
             <mesh rotation-x={-Math.PI / 2} position={[(road.x0 + road.x1) / 2, -0.008, (road.z0 + road.z1) / 2]} receiveShadow>
               <planeGeometry args={[width, depth]} /><meshStandardMaterial color="#555b60" roughness={0.95} />
             </mesh>
-            <mesh rotation-x={-Math.PI / 2} position={[(road.x0 + road.x1) / 2, -0.003, (road.z0 + road.z1) / 2]}>
-              <planeGeometry args={[horizontal ? width : 0.1, horizontal ? 0.1 : depth]} /><meshStandardMaterial color="#d6cfac" />
-            </mesh>
           </group>;
         })}
+        {/* 中央線（交差点と横断歩道の手前で切る） */}
+        {CENTER_LINES.map((l, i) => <mesh key={'cl-' + i} rotation-x={-Math.PI / 2} position={[(l.x0 + l.x1) / 2, -0.003, (l.z0 + l.z1) / 2]}>
+          <planeGeometry args={[l.x1 - l.x0, l.z1 - l.z0]} /><meshStandardMaterial color="#d6cfac" />
+        </mesh>)}
         <Streetscape />
         {SHOP_PATHS.map((p, i) => <mesh key={'shop-path-' + i} rotation-x={-Math.PI / 2} position={[(p.x0+p.x1)/2, .002, (p.z0+p.z1)/2]} receiveShadow>
           <planeGeometry args={[p.x1-p.x0, p.z1-p.z0]}/><meshStandardMaterial color="#c9c3b7" roughness={.95}/>
