@@ -118,8 +118,8 @@ function AutoQuality() {
     const WARMUP = 3000, WINDOW = 4000;
     const loop = (t: number) => {
       id = requestAnimationFrame(loop);
-      // タブが裏に回っていた間などの大きな空きは数え直す
-      if (prev && t - prev > 1000) { start = 0; frames = 0; }
+      // タブが裏に回っていた間などの大きな空き（5秒超）は数え直す。1秒を超える遅いフレームは、まさに下げたい場面なので数える
+      if (prev && t - prev > 5000) { start = 0; frames = 0; }
       prev = t;
       if (!start) { start = t + WARMUP; return; }
       if (t < start) return;
