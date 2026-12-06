@@ -1,5 +1,34 @@
 # AGENTS.md
 
+## アプリの概要
+住宅づくり×経済の 3D ブラウザゲーム（一休建築士）。自分だけのワールドで、稼いで、建てて、売って、また建てる。
+
+## 技術構成と Node のバージョン
+- Vite 5.4.11／React 18.3.1／TypeScript 5.6.3／three 0.169.0／Vitest 2.1.8。公開は GitHub Pages（`.github/workflows/deploy.yml`）。市場データは `market-data.yml` が定期更新する
+- Node は今 20（CI は 20、README は「20 以上」）。規格は Node 24（`.nvmrc` に `24`）。切り替えは、古いライブラリが 24 で動くかを確かめてから別の作業で行う。
+
+## セットアップ・テスト・ビルド
+```sh
+npm install
+npm run dev        # http://localhost:5173
+npm test           # vitest run
+npm run typecheck  # tsc --noEmit
+npm run build      # 型チェックのあと vite build（dist/ に出る）
+```
+- `npm run build:server` は中継サーバー（`server/relay.mjs`）を `server/dist/relay.mjs` にまとめる。
+
+## PRの作り方
+- Anthropic 公式の `commit-commands` プラグインの `/commit-push-pr`（コミット・push・PR 作成を一度に行う）で作る。使うには `gh` の認証済みと、`git remote origin` の設定が必要。
+- ブランチ名は「種類/短い説明」（`feat/` `fix/` `docs/` `chore/`）。AI が作る `claude/` と `codex/` もそのまま使ってよい。
+- コミット文は日本語で、先頭に種類を付ける（例：`feat: ○○を追加`、`fix: ○○を直す`）。種類のあとのコロンは半角 `:`。
+- CI が通ると PR を自動でマージするワークフロー（`.github/workflows/auto-merge.yml`）がある。
+
+## ローカルで確かめてから push する
+- 変更は、まず上の手順でローカルで動かして確かめてから push する。ローカルで確かめられないときは、push の前にユーザーに伝えて、どうするか聞く。
+- 本番のデータベース・本番の設定（環境変数など）・本番へのデプロイを、確かめる目的で直接さわらない。
+- ローカル開発では `.env` 系のファイルを使ってよい。値は commit しない（`.env.example` にはキー名だけを書く）。本番の値は各サービスの管理画面に置く。
+- 作業の終わりに、ローカルで何を確かめたか（動かしたコマンドと結果）を伝える。
+
 ## My海馬（作業の記録）
 
 このアプリの記録は、GitHub の `mamamaki12/my-kaiba-ai`（Obsidian の保管庫）の `20_開発/進行中/open-world/` にある（アーカイブに移したら `20_開発/アーカイブ/open-world/`）。
