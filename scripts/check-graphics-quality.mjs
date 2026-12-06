@@ -1,4 +1,4 @@
-// 画質（高・中・低）：スマホも PC もメニュー →「操作設定」から選べて、低で解像度・影・フレーム数が下がり、再読み込み後も残る
+// 画質（自動・高・中・低）：スマホも PC もメニュー →「操作設定」から選べて、低で解像度・影・フレーム数が下がり、再読み込み後も残る
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { chromium } from 'playwright';
@@ -54,6 +54,24 @@ try {
   const back = await state(page);
   assert.ok(Math.abs(back.ratio - 2) < 0.05 && back.shadows && back.sunShadow && back.saved === 'high', JSON.stringify(back));
   await pc.close();
+
+  // 自動（保存なし）：PC も中から始まり、遅いと低に下がる。手で選ぶと自動は止まる
+  const auto = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 });
+  page = await auto.newPage(); page.setDefaultTimeout(120000); page.on('pageerror', e => errors.push(e.message));
+  await page.goto(url + '?touch=0&play=1&gfxAuto=1');
+  await page.waitForFunction(() => !!window.__ow?.graphics);
+  const first = await page.evaluate(() => { const g = window.__ow.graphics.getState(); return { q: g.quality, auto: g.auto }; });
+  assert.deepEqual(first, { q: 'medium', auto: true });
+  await page.evaluate(() => window.__ow.game.setState({ mode: 'walk', overlay: null }));
+  await page.waitForFunction(() => window.__ow.graphics.getState().quality === 'low', null, { timeout: 60000 });
+  await page.getByRole('button', { name: 'メニュー', exact: true }).click();
+  await page.getByRole('button', { name: '操作設定', exact: true }).first().click();
+  await page.getByRole('radiogroup', { name: '画質' }).getByRole('radio', { name: '自動(低)' }).waitFor();
+  await page.screenshot({ path: `${out}/pc-auto.png` });
+  await page.getByRole('radiogroup', { name: '画質' }).getByRole('radio', { name: '中' }).click();
+  const manual = await page.evaluate(() => ({ q: window.__ow.graphics.getState().quality, auto: window.__ow.graphics.getState().auto, saved: localStorage.getItem('open-world:graphics') }));
+  assert.deepEqual(manual, { q: 'medium', auto: false, saved: 'medium' });
+  await auto.close();
   assert.deepEqual(errors, []);
   console.log('graphics quality ok', JSON.stringify({ mid, low, again, high }));
 } finally { await browser.close(); }

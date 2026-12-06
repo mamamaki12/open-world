@@ -1,8 +1,8 @@
 # PCでも処理を軽くする
 
-- 状態：作業中
-- 残作業：実装・確認
-- 確認根拠：（未）
+- 状態：完了待ち（PR、CI 待ち）
+- 残作業：マージ
+- 確認根拠：`scripts/check-graphics-quality.mjs`（`?gfxAuto=1` で PC が中から始まり、swiftshader の遅さで自動で低に下がる。「自動(低)」表示。中を選ぶと自動が止まり保存）。vitest 750 件通過、tsc 通過
 - ブランチ：`claude/project-thread-60u4ii`
 
 ## 目的
@@ -17,5 +17,6 @@
 - 画質の選択肢に「自動」を足し、自動のときは今の段（中/低）も見せる。
 
 ## 進捗
-- 済：計画
-- 次：graphics.ts に自動、Scene に fps 計測、Picker に自動、check スクリプト更新
+- 済：計画、実装（graphics.ts の auto/stepDown、Scene の AutoQuality、Picker の「自動」、DebugBridge に graphics）、確認、1.12.0
+- 注意：Playwright（navigator.webdriver）では今までどおり PC＝高・自動なし（ほかの確認スクリプトを変えないため）
+- 次：なし

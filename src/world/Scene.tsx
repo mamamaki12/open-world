@@ -6,7 +6,7 @@ import { Environment, Grid, Lightformer, OrbitControls } from '@react-three/drei
 import * as THREE from 'three';
 import { GRID, LOT_D, LOT_W, floorY } from '../building/dimensions';
 import { useGame } from '../state/store';
-import { useGraphicsSettings } from '../state/graphics';
+import { AUTO_MIN_FPS, useGraphics, useGraphicsSettings } from '../state/graphics';
 import { useInteraction } from '../state/interaction';
 import { BuildCamera } from './BuildCamera';
 import { DebugBridge } from './DebugBridge';
@@ -62,6 +62,7 @@ export function Scene() {
       <ClimateLights center={CENTER} shadowSize={gfx.shadowSize} precipitation={gfx.precipitation} />
       <FurnitureLighting budget={gfx.lights} />
       {gfx.maxFps > 0 && !paused && <FrameCap fps={gfx.maxFps} />}
+      {!paused && <AutoQuality />}
 
       <BuildingDetailProvider>
       <Ground />
@@ -106,6 +107,33 @@ export function Scene() {
       </BuildingDetailProvider>
     </Canvas>
   );
+}
+
+/** 画質が自動のとき、描画中の fps を測り、遅ければ1段下げる（最初の3秒は読み込みで遅いので数えない） */
+function AutoQuality() {
+  const auto = useGraphics((s) => s.auto);
+  useEffect(() => {
+    if (!auto) return;
+    let id = 0, start = 0, frames = 0, prev = 0;
+    const WARMUP = 3000, WINDOW = 4000;
+    const loop = (t: number) => {
+      id = requestAnimationFrame(loop);
+      // タブが裏に回っていた間などの大きな空きは数え直す
+      if (prev && t - prev > 1000) { start = 0; frames = 0; }
+      prev = t;
+      if (!start) { start = t + WARMUP; return; }
+      if (t < start) return;
+      frames++;
+      const span = t - start;
+      if (span < WINDOW) return;
+      const fps = (frames * 1000) / span;
+      start = t + WARMUP; frames = 0;
+      if (fps < AUTO_MIN_FPS) useGraphics.getState().stepDown();
+    };
+    id = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(id);
+  }, [auto]);
+  return null;
 }
 
 /** frameloop="demand" のとき、決まった間隔で次の1フレームを描かせる（画質「低」は 30fps まで） */
