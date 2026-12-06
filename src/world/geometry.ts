@@ -18,18 +18,30 @@ export interface Hole {
  */
 export function wallGeometry(length: number, height: number, thickness: number, holes: Hole[], extend: number, xs = -extend, xe = length + extend) {
   const shape = new THREE.Shape();
-  shape.moveTo(xs, 0);
   const floorHoles = holes.filter((h) => h.bottom <= 0.001).sort((a, b) => a.lo - b.lo);
+  // 穴が壁の端にぴったり接するとき、端の辺が重なって厚み0の板（柱のように見える）ができるので、
+  // 重なる辺は作らずに輪郭を組む。
+  const eps = 0.0005;
+  const pts: [number, number][] = [];
+  const first = floorHoles[0];
+  if (first && first.lo <= xs + eps) pts.push([xs, first.top]);
+  else pts.push([xs, 0]);
   for (const h of floorHoles) {
-    shape.lineTo(h.lo, 0);
-    shape.lineTo(h.lo, h.top);
-    shape.lineTo(h.hi, h.top);
-    shape.lineTo(h.hi, 0);
+    if (h.lo > xs + eps) {
+      pts.push([h.lo, 0], [h.lo, h.top]);
+    }
+    if (h.hi < xe - eps) {
+      pts.push([h.hi, h.top], [h.hi, 0]);
+    } else {
+      pts.push([xe, h.top]);
+    }
   }
-  shape.lineTo(xe, 0);
-  shape.lineTo(xe, height);
-  shape.lineTo(xs, height);
-  shape.lineTo(xs, 0);
+  const last = floorHoles[floorHoles.length - 1];
+  if (!(last && last.hi >= xe - eps)) pts.push([xe, 0]);
+  pts.push([xe, height], [xs, height]);
+  shape.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) shape.lineTo(pts[i][0], pts[i][1]);
+  shape.lineTo(pts[0][0], pts[0][1]);
   for (const h of holes) {
     if (h.bottom <= 0.001) continue;
     const p = new THREE.Path();
