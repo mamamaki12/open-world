@@ -84,6 +84,15 @@ export const useGraphics = create<GraphicsState>((set, get) => ({
 /** 自動で下げる目安：これより遅い（fps）と1段下げる */
 export const AUTO_MIN_FPS = 35;
 
+/** 自動で下げる fps の目安。?gfxMinFps=1000 のように指定すると確認用に必ず下がる */
+export function autoMinFps(): number {
+  try {
+    const v = Number(new URLSearchParams(location.search).get('gfxMinFps'));
+    if (v > 0) return v;
+  } catch { /* 既定値を使う */ }
+  return AUTO_MIN_FPS;
+}
+
 export function useGraphicsSettings(): GraphicsSettings {
   return GRAPHICS[useGraphics((s) => s.quality)];
 }

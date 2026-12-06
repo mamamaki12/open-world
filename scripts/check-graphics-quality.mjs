@@ -58,7 +58,7 @@ try {
   // 自動（保存なし）：PC も中から始まり、遅いと低に下がる。手で選ぶと自動は止まる
   const auto = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 });
   page = await auto.newPage(); page.setDefaultTimeout(120000); page.on('pageerror', e => errors.push(e.message));
-  await page.goto(url + '?touch=0&play=1&gfxAuto=1');
+  await page.goto(url + '?touch=0&play=1&gfxAuto=1&gfxMinFps=1000');
   await page.waitForFunction(() => !!window.__ow?.graphics);
   const first = await page.evaluate(() => { const g = window.__ow.graphics.getState(); return { q: g.quality, auto: g.auto }; });
   assert.deepEqual(first, { q: 'medium', auto: true });

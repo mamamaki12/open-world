@@ -6,7 +6,7 @@ import { Environment, Grid, Lightformer, OrbitControls } from '@react-three/drei
 import * as THREE from 'three';
 import { GRID, LOT_D, LOT_W, floorY } from '../building/dimensions';
 import { useGame } from '../state/store';
-import { AUTO_MIN_FPS, useGraphics, useGraphicsSettings } from '../state/graphics';
+import { autoMinFps, useGraphics, useGraphicsSettings } from '../state/graphics';
 import { useInteraction } from '../state/interaction';
 import { BuildCamera } from './BuildCamera';
 import { DebugBridge } from './DebugBridge';
@@ -128,7 +128,7 @@ function AutoQuality() {
       if (span < WINDOW) return;
       const fps = (frames * 1000) / span;
       start = t + WARMUP; frames = 0;
-      if (fps < AUTO_MIN_FPS) useGraphics.getState().stepDown();
+      if (fps < autoMinFps()) useGraphics.getState().stepDown();
     };
     id = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(id);
