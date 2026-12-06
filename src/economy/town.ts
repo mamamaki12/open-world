@@ -35,14 +35,15 @@ export const ESTATE_PLOT = 1;
  * 売り土地には出ない。空いている区画だけが売り土地になる
  */
 export const TOWN_HOUSE_PLOTS: Record<number, string> = {
+  // 2026-12-06 しんご「多すぎるから3分の1に」で19軒→7軒（地区ごとに間を空けて残す）
   // 静かな住宅街
-  [-9]: 'japanese', [-8]: 'wood-ceramic', [-6]: 'hiraya', [-5]: 'provence',
+  [-9]: 'japanese', [-6]: 'hiraya',
   // 郊外の住宅地
-  [-3]: 'steel-family', [-1]: 'cube', [2]: 'nordic',
+  [-3]: 'steel-family',
   // 駅近
-  [3]: 'wood-apartment', [5]: 'steel-apartment', [6]: 'narrow', [8]: 'wood-apartment',
+  [3]: 'wood-apartment', [6]: 'narrow',
   // 都心
-  [9]: 'mansion', [10]: 'residence', [11]: 'designers', [12]: 'tower', [14]: 'mansion', [15]: 'tower', [16]: 'designers', [18]: 'residence',
+  [10]: 'residence', [15]: 'tower',
 };
 
 export const FIRST_PLOT = Math.min(...DISTRICTS.map((d) => d.from));

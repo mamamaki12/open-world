@@ -1,0 +1,50 @@
+{
+  "before": {
+    "calls": 3052,
+    "triangles": 867638,
+    "townTriangles": 221170,
+    "tiers": {
+      "near": 29,
+      "exterior": 0,
+      "distant": 0
+    },
+    "dpr": 1,
+    "shadow": 2
+  },
+  "after": {
+    "calls": 853,
+    "triangles": 83804,
+    "townTriangles": 60096,
+    "tiers": {
+      "near": 1,
+      "exterior": 7,
+      "distant": 21
+    },
+    "dpr": 1,
+    "shadow": 2
+  },
+  "mobileBefore": {
+    "calls": 3052,
+    "triangles": 867638,
+    "townTriangles": 221170,
+    "tiers": {
+      "near": 29,
+      "exterior": 0,
+      "distant": 0
+    },
+    "dpr": 1,
+    "shadow": 2
+  },
+  "mobile": {
+    "calls": 771,
+    "triangles": 24152,
+    "townTriangles": 3900,
+    "tiers": {
+      "near": 1,
+      "exterior": 0,
+      "distant": 27
+    },
+    "dpr": 1,
+    "shadow": 2
+  }
+}

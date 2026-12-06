@@ -2,10 +2,10 @@
 
 ## 現在の状態
 
-- 状態: 作業中
+- 状態: 検証待ち
 - PR: 未作成
 - 残作業: TOWN_HOUSE_PLOTS を減らす → テスト → PR → マージ後に EC2 の relay 更新
-- 確認根拠: （作業後に書く）
+- 確認根拠: vitest 750件通過、scripts/check-town-house-edit.mjs と check-building-detail.mjs をローカルで通過（check-build-anywhere・check-vehicle-walls はローカルのブラウザ設定で動かず CI で確認）。テストが前提にしていた区画 2 は 3 に直した
 - 最終更新: 2026-12-06
 
 - ブランチ: claude/project-thread-dwnw6y

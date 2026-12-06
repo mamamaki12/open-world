@@ -44,7 +44,7 @@ try {
     const r = await placeOn(vacant, 'vacant');
     assert.equal(r.label, 'みんなの土地に置く'); assert.equal(r.town, true); assert.equal(r.name, 'みんなの土地'); assert.equal(r.single, 1);
   }
-  const r = await placeOn(2, 'town-house');
+  const r = await placeOn(3, 'town-house'); // 町の家が建っている区画
   assert.equal(r.label, '町の家に置く'); assert.equal(r.town, true); assert.ok(r.single >= 1, 'floor placed on the town house plot');
   assert.deepEqual(errors, []);
   console.log('build anywhere ok', { vacant });

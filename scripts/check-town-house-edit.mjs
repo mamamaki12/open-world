@@ -11,7 +11,7 @@ try {
   page.setDefaultTimeout(120000); page.on('pageerror', e => errors.push(e.message));
   await page.goto((process.env.WORLD_TEST_URL || 'http://127.0.0.1:5173/') + '?touch=0&play=1');
   await page.waitForFunction(() => !!window.__ow);
-  const plot = 2;
+  const plot = 3; // 町の家が建っている区画（src/economy/town.ts の TOWN_HOUSE_PLOTS）
   const target = await page.evaluate(async plot => {
     const e = await import('/src/state/economy.ts'), { GRID, LOT_W, LOT_D } = await import('/src/building/dimensions.ts');
     const { townHouseAt } = await import('/src/building/townHouses.ts');
