@@ -7,6 +7,7 @@ import { useVehicles } from '../state/vehicles';
 import { getFurniture } from '../catalog';
 import { toolIcon } from './BuildMenu';
 import { Modal } from './Modal';
+import { useHouseTutorial } from '../state/houseTutorial';
 import { ToolOptions } from './ToolOptions';
 import { useTouchDevice } from './useTouchDevice';
 import { walkActions } from '../state/touch';
@@ -80,6 +81,9 @@ export function ControlsPanel(){
     <button className="btn" onClick={()=>walkActions.toggleView()} title={view==='first'?'三人称にする':'一人称にする'}><IconLabel icon="eye" text={view==='first'?'三人称にする':'一人称にする'} short={view==='first'?'三人称':'一人称'} /></button>
     <p>PC：WASDで移動、Ctrl / ShiftまたはWを2回押して走る、Spaceでジャンプ（押し続けると連続）、1〜9・ホイールで道具を持替、Fで開閉・座る、Qで視点切替。</p>
     <p>スマホ：左スティックで移動、端まで倒すと走る。スティックを2回タップするとジャンプ。画面を指一本でなぞって見回します。建築モードでは指で直接範囲を描けます。</p>
+    <h3>チュートリアル</h3>
+    <button className="btn" onClick={()=>{useHouseTutorial.getState().start();useGame.getState().setOverlay(null);}} title="家づくりのチュートリアルを始める"><IconLabel icon="house" text="家づくりチュートリアルをはじめる" short="チュートリアル" /></button>
+    <p>床・壁・ドア・窓・屋根・家具の順に、小さな家を建てながら覚えます。</p>
     <button className="btn" onClick={()=>update({sensitivity:1,invertY:false,aimBuild:true})} title="操作設定を初期値に戻す"><IconLabel icon="refresh" text="操作設定を初期値に戻す" short="初期値に" /></button>
   </Modal>;
 }

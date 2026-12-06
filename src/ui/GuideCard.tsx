@@ -6,6 +6,7 @@ import { useGuide } from '../state/guide';
 import { checkQuest, missingText } from '../economy/quests';
 import { onlineWorld } from '../session/gate';
 import { useTouchDevice } from './useTouchDevice';
+import { tutorialSeen, TUTORIAL_STEPS, currentStep, useHouseTutorial } from '../state/houseTutorial';
 import { AppIcon, IconLabel, iconText } from './AppIcon';
 import './guide.css';
 
@@ -19,6 +20,37 @@ export function tutorialSteps(s: { floors: number; walls: number; door: boolean;
   ];
 }
 
+/** チュートリアルを自動で始める（ひとりで・初回のみ）。いまの手順で押すボタンに点滅する枠を付ける */
+export function TutorialDriver() {
+  const status = useHouseTutorial((s) => s.status);
+  const base = useHouseTutorial((s) => s.base);
+  const house = useGame((s) => s.house);
+  const tool = useGame((s) => s.tool);
+  useEffect(() => {
+    const auto = !navigator.webdriver || new URLSearchParams(location.search).has('tutorial');
+    if (auto && !tutorialSeen() && !onlineWorld()) useHouseTutorial.getState().start();
+  }, []);
+  const k = currentStep(house, base);
+  const want = TUTORIAL_STEPS[k]?.tool;
+  useEffect(() => {
+    if (status !== 'active' || !want) return;
+    const mark = () => {
+      document.querySelectorAll('[data-tut-hl]').forEach((e) => e.removeAttribute('data-tut-hl'));
+      if (tool === want) return;
+      const target = document.querySelector<HTMLElement>(`.build-menu [data-tool="${want}"]`)
+        ?? document.querySelector<HTMLElement>(`.quick-slots [aria-label$=": ${TOOL_NAME[want]}"]`)
+        ?? document.querySelector<HTMLElement>('.build-fab');
+      target?.setAttribute('data-tut-hl', '');
+    };
+    mark();
+    const mo = new MutationObserver(mark);
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => { mo.disconnect(); document.querySelectorAll('[data-tut-hl]').forEach((e) => e.removeAttribute('data-tut-hl')); };
+  }, [status, want, tool]);
+  return null;
+}
+const TOOL_NAME: Record<string, string> = { floor: '床', wall: '壁', door: 'ドア', window: '窓', roof: '屋根', furniture: '家具' };
+
 export function GuideCard() {
   const overlay = useGame((s) => s.overlay);
   // スマホで道具を持って置いている間は、指でなぞる場所をふさがないよう隠す
@@ -30,7 +62,7 @@ export function GuideCard() {
   const sold = useEconomy((s) => s.ledger.some((t) => t.label.startsWith('売却')));
   const g = useGuide();
   // スマホでは最初は「今やること」の1行にたたみ、押すと開く（保存しない。出し直すと1行に戻る）。PC は保存した folded に従う
-  const [touchOpen, setTouchOpen] = useState(false);
+  const [touchOpen, setTouchOpen] = useState(() => useHouseTutorial.getState().status === 'active');
   const folded = touch ? !touchOpen : g.folded;
   const setFolded = (v: boolean) => (touch ? setTouchOpen(!v) : g.setFolded(v));
   const quest = g.activeQuest();
@@ -44,6 +76,36 @@ export function GuideCard() {
   const checks = useMemo(() => (quest ? checkQuest(quest, house, lot?.location ?? null) : []), [quest, house, lot?.location]);
   const stepIndex = steps.findIndex((s) => !s.ok);
   useEffect(() => { if (g.tutorial === 'active' && stepIndex < 0) useGuide.getState().finishTutorial('done'); }, [g.tutorial, stepIndex]);
+  const ht = useHouseTutorial();
+  if (ht.status === 'active' && !overlay && !onlineWorld()) {
+    const k = currentStep(house, ht.base);
+    const all = k >= TUTORIAL_STEPS.length;
+    const st = TUTORIAL_STEPS[Math.min(k, TUTORIAL_STEPS.length - 1)];
+    // スマホで道具を持って置いている間は、なぞる場所をふさがないよう1行だけにする
+    if (touch && (placing || folded) && !all) {
+      return (
+        <button className="guide-card mini house-tut" onClick={() => setTouchOpen(true)} aria-expanded={false} title="ガイドを開く">
+          <AppIcon name="star" /><span className="guide-vh">家づくりガイド：</span><span className="guide-count">{k + 1}/{TUTORIAL_STEPS.length}</span><span className="guide-now">{st.label}</span>
+        </button>
+      );
+    }
+    return (
+      <div className="guide-card open house-tut" role="status">
+        <div className="guide-head">
+          <b><AppIcon name="star" /> {all ? 'できあがり！' : `家づくり体験 ${k + 1}/${TUTORIAL_STEPS.length}`}</b>
+          {touch && !all && <button className="tool guide-fold" onClick={() => setTouchOpen(false)} aria-label="ガイドをたたむ" title="ガイドをたたむ"><AppIcon name="less" /></button>}
+        </div>
+        <div className="guide-body">
+          <div className="guide-step">{all ? '小さな家が建ちました' : st.label}</div>
+          <div className="guide-hint">{all ? '好きなように家を作り変えて、不動産屋で着工できます。' : touch ? st.touch : st.pc}</div>
+          <div className="guide-dots">{TUTORIAL_STEPS.map((_, n) => <span key={n} className={n < k ? 'on' : n === k ? 'now' : ''} />)}</div>
+          {all
+            ? <button className="btn small" onClick={() => ht.finish()}>おわる</button>
+            : <button className="guide-skip" onClick={() => ht.skip()} title="チュートリアルを飛ばす"><IconLabel icon="close" text="飛ばす" short="飛ばす" /></button>}
+        </div>
+      </div>
+    );
+  }
   if (overlay || placing || onlineWorld()) return null;
   const open = () => useGame.getState().setOverlay('quests');
 
