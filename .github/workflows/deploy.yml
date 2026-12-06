@@ -51,7 +51,7 @@ jobs:
       # Recover the orphaned deployment reported by Pages on 2026-10-15.
       # This targets only that old version; later deployments are never cancelled.
       - name: Clear orphaned Pages deployment
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             try {
