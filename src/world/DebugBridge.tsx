@@ -1,4 +1,5 @@
 // 開発サーバーでだけ、自動テスト用にゲーム状態と画面座標変換を window に出す
+import { useGraphics } from '../state/graphics';
 import { useEffect } from 'react';
 import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -16,6 +17,7 @@ export function DebugBridge() {
       gl,
       game: useGame,
       economy: useEconomy,
+      graphics: useGraphics,
       player: playerMemory,
       motion: playerMotion,
       project: (x: number, y: number, z: number) => {
