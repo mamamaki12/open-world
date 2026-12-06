@@ -57,3 +57,8 @@
 @media (max-width: 1099px) { .app:not(.touch) .side .guide-card { display: none; } }
 /* 横向きの小さいスマホ（高さ340px以下）は縦が足りないので出さない。幅320pxのスマホは1行にたたんでいれば出せる */
 @media (max-height: 340px) { .touch .guide-card { display: none; } }
+/* 家づくりチュートリアル：いま押すボタンに点滅する枠（レイアウトは変えない） */
+[data-tut-hl] { outline: 3px solid #e7b84a; outline-offset: 2px; animation: tut-pulse 1s ease-in-out infinite; }
+@keyframes tut-pulse { 50% { outline-color: #fff3c4; box-shadow: 0 0 10px 3px #e7b84a; } }
+.guide-card.house-tut .btn.small { min-height: 36px; }
+@media (prefers-reduced-motion: reduce) { [data-tut-hl] { animation: none; } }

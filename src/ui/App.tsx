@@ -28,7 +28,7 @@ import { BlueprintPanel } from './BlueprintPanel';
 import { PhotoMode } from './PhotoMode';
 import { RankingPanel } from './RankingPanel';
 import { usePhoto } from '../state/photo';
-import { GuideCard } from './GuideCard';
+import { GuideCard, TutorialDriver } from './GuideCard';
 import { ArcadePanel } from './ArcadePanel';
 import { RidePanel } from './RidePanel';
 import { CasinoPanel } from './CasinoPanel';
@@ -85,6 +85,7 @@ export function App() {
   return (
     <div ref={app} className={`app ${walking ? 'walk' : 'build'}${touch ? ' touch' : ''}${driving ? ' driving' : ''}${overlay ? ' has-overlay' : ''}${photo ? ' photo-mode' : ''}`}>
       <Scene />
+      <TutorialDriver />
       {!touch && <TopBar walking={walking} />}
       {touch ? <TouchLayout walking={walking} /> : walking ? (
         <>
