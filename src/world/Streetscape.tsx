@@ -38,6 +38,20 @@ interface Layout {
   signals: { x: number; z: number; sx: number; sz: number }[];
 }
 
+/** 中央線の区間：交差する道路の幅と、その手前の横断歩道ぶん（3.5m）を除く */
+export function centerLines(): Rect[] {
+  const roads = TOWN_ROADS as Rect[];
+  return roads.flatMap((r) => {
+    const h = horizontal(r);
+    const cuts = roads
+      .filter((o) => horizontal(o) !== h && o.x0 < r.x1 && r.x0 < o.x1 && o.z0 < r.z1 && r.z0 < o.z1)
+      .map((o) => (h ? [o.x0 - 3.5, o.x1 + 3.5] : [o.z0 - 3.5, o.z1 + 3.5]) as [number, number]);
+    const mid = h ? (r.z0 + r.z1) / 2 : (r.x0 + r.x1) / 2;
+    return subtract(h ? r.x0 : r.z0, h ? r.x1 : r.z1, cuts).map(([s, e]) =>
+      h ? { x0: s, x1: e, z0: mid - 0.05, z1: mid + 0.05 } : { x0: mid - 0.05, x1: mid + 0.05, z0: s, z1: e });
+  });
+}
+
 export function streetLayout(): Layout {
   const roads = TOWN_ROADS as Rect[];
   const walks: Rect[] = [];
