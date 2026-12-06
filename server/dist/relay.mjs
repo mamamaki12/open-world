@@ -6237,29 +6237,18 @@ var DISTRICTS = [
 var START_PLOT = 0;
 var CASINO_PLOT = 0;
 var TOWN_HOUSE_PLOTS = {
+  // 2026-12-06 しんご「多すぎるから3分の1に」で19軒→7軒（地区ごとに間を空けて残す）
   // 静かな住宅街
   [-9]: "japanese",
-  [-8]: "wood-ceramic",
   [-6]: "hiraya",
-  [-5]: "provence",
   // 郊外の住宅地
   [-3]: "steel-family",
-  [-1]: "cube",
-  [2]: "nordic",
   // 駅近
   [3]: "wood-apartment",
-  [5]: "steel-apartment",
   [6]: "narrow",
-  [8]: "wood-apartment",
   // 都心
-  [9]: "mansion",
   [10]: "residence",
-  [11]: "designers",
-  [12]: "tower",
-  [14]: "mansion",
-  [15]: "tower",
-  [16]: "designers",
-  [18]: "residence"
+  [15]: "tower"
 };
 var FIRST_PLOT = Math.min(...DISTRICTS.map((d) => d.from));
 var LAST_PLOT = Math.max(...DISTRICTS.map((d) => d.to));
@@ -13294,7 +13283,7 @@ function validSharedWorld(v) {
 }
 
 // server/relay.mjs
-var RELAY_VERSION = "2026-11-09 \u7A7A\u304D\u533A\u753B\u306B\u3082\u3060\u308C\u3067\u3082\u5EFA\u3066\u3089\u308C\u308B";
+var RELAY_VERSION = "2026-12-06 \u753A\u306E\u5BB6\u30927\u8ED2\u306B\u6E1B\u3089\u3057\u305F";
 async function saveWorld(file, world) {
   if (!file) return;
   const tmp = file + ".tmp", handle = await open(tmp, "w");
