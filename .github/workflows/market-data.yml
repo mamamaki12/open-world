@@ -12,10 +12,11 @@ concurrency: market-data
 jobs:
   fetch:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 20 }
+        with: { node-version-file: .nvmrc }
       - run: mkdir -p out && node scripts/fetch-market.mjs out/quotes.json
       - name: market-data ブランチへ push
         run: |
