@@ -18,8 +18,8 @@ npm run build      # 型チェックのあと vite build（dist/ に出る）
 - `npm run build:server` は中継サーバー（`server/relay.mjs`）を `server/dist/relay.mjs` にまとめる。
 
 ## PRの作り方
-- Anthropic 公式の `commit-commands` プラグインの `/commit-push-pr`（コミット・push・PR 作成を一度に行う）で作る。使うには `gh` の認証済みと、`git remote origin` の設定が必要。
-- ブランチ名は「種類/短い説明」（`feat/` `fix/` `docs/` `chore/`）。AI が作る `claude/` と `codex/` もそのまま使ってよい。
+- 手順は ①作業ブランチを作る ②変更をコミットする ③`git push -u origin <ブランチ名>` ④GitHub で PR を作る（`gh` を使うなら認証済みが必要。ブラウザで作ってもよい）。どのAIエージェントでも、人でも同じ手順で行う。コミット・push・PR作成を一度に行う道具は、使ってもよいが必須ではない。
+- ブランチ名は「種類/短い説明」（`feat/` `fix/` `docs/` `chore/` のみ）。`claude/` や `codex/` のようなAIツール名の接頭辞は使わない（AIが作るときも同じ）。
 - コミット文は日本語で、先頭に種類を付ける（例：`feat: ○○を追加`、`fix: ○○を直す`）。種類のあとのコロンは半角 `:`。
 - CI が通ると PR を自動でマージするワークフロー（`.github/workflows/auto-merge.yml`）がある。
 
@@ -40,3 +40,6 @@ npm run build      # 型チェックのあと vite build（dist/ に出る）
 ## バージョン番号
 
 ゲーム内のバージョン（1.12.5 形式）のルールは `docs/versioning.md`。新機能のPRは package.json（と package-lock.json の先頭2か所）の `version` の MINOR を1上げて PATCH を 0 にする。修正だけのPRは何もしない（PATCH はマージで自動的に上がる）。
+
+## コードを書くとき
+- コードの作業（書く・直す・レビューする・依存関係を選ぶ）では、ponytail スキルを使う（既定は full レベル。「normal mode」と言われたら解除する）。
