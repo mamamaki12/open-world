@@ -23,9 +23,9 @@ export interface GraphicsSettings {
 }
 
 export const GRAPHICS: Record<GraphicsQuality, GraphicsSettings> = {
-  high: { dpr: [1, 2], shadowSize: 2048, envResolution: 256, lod: 'pc', lights: 6, precipitation: 1, maxFps: 0 },
-  medium: { dpr: [1, 1.5], shadowSize: 1024, envResolution: 128, lod: 'mobile', lights: 3, precipitation: 0.5, maxFps: 0 },
-  low: { dpr: 0.75, shadowSize: 0, envResolution: 64, lod: 'low', lights: 1, precipitation: 0.25, maxFps: 30 },
+  high: { dpr: [1, 2], shadowSize: 2048, envResolution: 256, lod: 'pc', lights: 8, precipitation: 1, maxFps: 0 },
+  medium: { dpr: [1, 1.5], shadowSize: 1024, envResolution: 128, lod: 'mobile', lights: 5, precipitation: 0.5, maxFps: 0 },
+  low: { dpr: 0.75, shadowSize: 0, envResolution: 64, lod: 'low', lights: 2, precipitation: 0.25, maxFps: 30 },
 };
 
 import { isTouchDevice } from '../ui/useTouchDevice';
