@@ -65,7 +65,7 @@ async function run(touch){
       let active=0;window.__ow.scene.traverse(o=>{if(o.isPointLight&&o.name.startsWith('furniture-light-')&&o.intensity>0)active++;});
       return active>=2;
     });
-    const info=await stats(page);assert.equal(info.sources,2);assert.equal(info.pool.length,touch?3:6);assert.ok(info.pool.filter(p=>p.intensity>0).length>=2);assert.ok(info.pool.every(p=>!p.shadows));
+    const info=await stats(page);assert.equal(info.sources,2);assert.equal(info.pool.length,touch?5:8);assert.ok(info.pool.filter(p=>p.intensity>0).length>=2);assert.ok(info.pool.every(p=>!p.shadows));
     await page.screenshot({path:`browser-checks/furniture-lighting-${touch?'phone':'desktop'}-night.png`});
     // Saving/restoring must retain both the wall attachment and the floor light.
     await page.evaluate(async()=>{const s=await import('/src/session/saves.ts');await s.persist();window.__lightingBackup=JSON.stringify(s.snapshot());});
