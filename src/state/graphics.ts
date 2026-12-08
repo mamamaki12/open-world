@@ -16,6 +16,8 @@ export interface GraphicsSettings {
   lod: 'pc' | 'mobile' | 'low';
   /** 家具の照明を同時に灯す数 */
   lights: number;
+  /** 太陽の影を何フレームに1回描き直すか（1 は毎フレーム）。動くものの影が少し遅れるだけで、描画コールが減る */
+  shadowEvery: number;
   /** 雨・雪の粒の割合 */
   precipitation: number;
   /** 1秒あたりのフレーム数の上限（0 は上限なし） */
@@ -23,9 +25,9 @@ export interface GraphicsSettings {
 }
 
 export const GRAPHICS: Record<GraphicsQuality, GraphicsSettings> = {
-  high: { dpr: [1, 2], shadowSize: 2048, envResolution: 256, lod: 'pc', lights: 8, precipitation: 1, maxFps: 0 },
-  medium: { dpr: [1, 1.5], shadowSize: 1024, envResolution: 128, lod: 'mobile', lights: 5, precipitation: 0.5, maxFps: 0 },
-  low: { dpr: 0.75, shadowSize: 0, envResolution: 64, lod: 'low', lights: 2, precipitation: 0.25, maxFps: 30 },
+  high: { dpr: [1, 2], shadowSize: 2048, envResolution: 256, lod: 'pc', lights: 8, shadowEvery: 1, precipitation: 1, maxFps: 0 },
+  medium: { dpr: [1, 1.5], shadowSize: 1024, envResolution: 128, lod: 'mobile', lights: 5, shadowEvery: 2, precipitation: 0.5, maxFps: 0 },
+  low: { dpr: 0.75, shadowSize: 0, envResolution: 64, lod: 'low', lights: 2, shadowEvery: 1, precipitation: 0.25, maxFps: 30 },
 };
 
 import { isTouchDevice } from '../ui/useTouchDevice';
