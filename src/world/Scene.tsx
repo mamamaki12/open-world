@@ -1,7 +1,7 @@
 import { BuildingDetailProvider } from './BuildingDetail';
 import { RemotePlayers } from '../session/RemotePlayers';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useRef } from 'react';
+import { Canvas, useThree } from '@react-three/fiber';
+import { useEffect } from 'react';
 import { Environment, Grid, Lightformer, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import { GRID, LOT_D, LOT_W, floorY } from '../building/dimensions';
@@ -63,7 +63,6 @@ export function Scene() {
       <FurnitureLighting budget={gfx.lights} />
       {gfx.maxFps > 0 && !paused && <FrameCap fps={gfx.maxFps} />}
       {!paused && <AutoQuality />}
-      <ShadowThrottle every={gfx.shadowEvery} />
 
       <BuildingDetailProvider>
       <Ground />
@@ -108,23 +107,6 @@ export function Scene() {
       </BuildingDetailProvider>
     </Canvas>
   );
-}
-
-/** 太陽の影を毎フレームではなく every フレームに1回だけ描き直す（影の描画で描画コールが約半分を占めるため）。1 なら毎フレーム */
-function ShadowThrottle({ every }: { every: number }) {
-  const gl = useThree((s) => s.gl);
-  const n = useRef(0);
-  useEffect(() => {
-    gl.shadowMap.autoUpdate = every <= 1;
-    gl.shadowMap.needsUpdate = true;
-    n.current = 0;
-    return () => { gl.shadowMap.autoUpdate = true; };
-  }, [gl, every]);
-  useFrame(() => {
-    if (every <= 1) return;
-    if (n.current++ % every === 0) gl.shadowMap.needsUpdate = true;
-  }, -1);
-  return null;
 }
 
 /** 画質が自動のとき、描画中の fps を測り、遅ければ1段下げる（最初の3秒は読み込みで遅いので数えない） */
