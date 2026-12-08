@@ -1,7 +1,7 @@
 # 処理負荷を下げる（スマホ・PC）
 
 - 状態: 実装済み・PR待ち
-- ブランチ: perf/shadow-throttle
+- ブランチ: chore/shadow-throttle
 - 残作業: 自家の家の部品結合（約390メッシュ）、家具・ドアの小部品の結合は未着手（ライト・見た目に影響しうるため別作業）
 - 確認根拠: scripts/measure-perf.mjs（開発サーバーで `node scripts/measure-perf.mjs pc|phone high|medium|low`）
 
