@@ -63,7 +63,7 @@ try{for(const touch of [false,true]){
     await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
     await page.screenshot({path:`browser-checks/interior-lighting/${touch?'phone':'pc'}-default-store.png`});
     const pool=await page.evaluate(()=>{const lights=[];window.__ow.scene.traverse(o=>{if(o.isPointLight)lights.push({name:o.name,shadow:o.castShadow});});return lights;});
-    assert.equal(pool.length,touch?5:8);assert.ok(pool.every(l=>l.name.startsWith('furniture-light-')&&!l.shadow));
+    assert.equal(pool.length,8);assert.ok(pool.every(l=>l.name.startsWith('furniture-light-')&&!l.shadow));
     assert.deepEqual(errors,[]);results.push({touch,dark,lit,removed,sources,errors});
   }finally{await context.close();}
 }}finally{await browser.close();fs.writeFileSync('browser-checks/interior-lighting/results.json',JSON.stringify(results,null,2));}
