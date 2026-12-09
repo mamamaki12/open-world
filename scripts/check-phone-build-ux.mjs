@@ -28,7 +28,7 @@ try{
       const redoBox=await page.getByRole('button',{name:'やり直し',exact:true}).boundingBox();
       assert.ok(Math.abs(menuBox.y-redoBox.y)<4,`${name}: undo/redo wrapped ${JSON.stringify({menuBox,redoBox})}`);
       // 5. なぞっている間だけ寸法が出る
-      const a=name==='portrait'?{x:60,y:640}:{x:250,y:300},b=name==='portrait'?{x:300,y:740}:{x:420,y:360};
+      const a=name==='portrait'?{x:120,y:540}:{x:250,y:300},b=name==='portrait'?{x:280,y:590}:{x:420,y:360};
       await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[a]});
       for(let i=1;i<=8;i++){await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:a.x+(b.x-a.x)*i/8,y:a.y+(b.y-a.y)*i/8}]});await page.waitForTimeout(60);}
       const measure=page.locator('.drag-measure');await measure.waitFor();
