@@ -24,7 +24,7 @@ try{for(const size of [{name:'pc',width:1280,height:800,touch:false},{name:'phon
     const r=await page.getByRole('dialog').boundingBox();assert.ok(r.x>=-1&&r.y>=-1&&r.x+r.width<=size.width+1&&r.y+r.height<=size.height+1,`${size.name} ${overlay} dialog fits`);
     await page.getByRole('button',{name:'閉じる',exact:true}).click();await page.getByRole('dialog').waitFor({state:'detached'});
   }
-  await page.evaluate(async()=>{const {useVehicles}=await import('/src/state/vehicles.ts'),{STOCK_MODS}=await import('/src/catalog/carMods.ts');useVehicles.setState({cars:[{id:'ui-car',model:'breeze',color:'#9b4150',x:12.52,z:16.8,yaw:0,speed:0,steer:0,wheelSpin:0,braking:false,lights:true,mods:{...STOCK_MODS}}]});});
+  await page.evaluate(async()=>{const {useVehicles}=await import('/src/state/vehicles.ts'),{STOCK_MODS}=await import('/src/catalog/carMods.ts');const {playerMemory}=await import('/src/world/Player.tsx');playerMemory.z-=2.7;/* 歩き始めの位置を敷地の前に移したので、車の近くへ戻す */useVehicles.setState({cars:[{id:'ui-car',model:'breeze',color:'#9b4150',x:12.52,z:16.8,yaw:0,speed:0,steer:0,wheelSpin:0,braking:false,lights:true,mods:{...STOCK_MODS}}]});});
   await page.getByRole('button',{name:/運転席に乗る/}).click();await page.locator('.drive-hud').waitFor();await shot('drive');
   if(size.touch)assert.equal(await page.locator('.drive-hud').evaluate(e=>getComputedStyle(e).backgroundColor),'rgba(0, 0, 0, 0)','full-screen mobile HUD must not cover the 3D world');
   await page.getByRole('button',{name:'座席から見る',exact:true}).click();await shot('driver-view');
