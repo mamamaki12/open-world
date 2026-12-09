@@ -24,6 +24,13 @@ import { useLotCells } from '../state/economy';
 
 const CENTER: [number, number, number] = [(LOT_W * GRID) / 2, 0, (LOT_D * GRID) / 2];
 
+/** 最初のカメラ位置。縦長の画面（スマホ縦）は横が狭く家がはみ出すので、画面の縦横比に応じて引く */
+function startCameraPosition(): [number, number, number] {
+  const aspect = typeof window === 'undefined' ? 1.6 : window.innerWidth / Math.max(1, window.innerHeight);
+  const pull = Math.min(1.8, Math.max(1, 0.85 / aspect));
+  return [CENTER[0] + 13 * pull, 15 * pull, CENTER[2] + 19 * pull];
+}
+
 export function Scene() {
   const gfx = useGraphicsSettings();
   const tool = useGame((s) => s.tool);
@@ -42,7 +49,7 @@ export function Scene() {
       shadows={gfx.shadowSize > 0}
       dpr={gfx.dpr}
       frameloop={paused ? 'never' : gfx.maxFps ? 'demand' : 'always'}
-      camera={{ position: [CENTER[0] + 13, 15, CENTER[2] + 19], fov: 45, near: 0.1, far: 700 }}
+      camera={{ position: startCameraPosition(), fov: 45, near: 0.1, far: 700 }}
       gl={{ antialias: true, preserveDrawingBuffer: true }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;

@@ -8,6 +8,7 @@ import { useGame } from '../state/store';
 import { onlineWorld, sessionGate } from '../session/gate';
 import { savedBundle } from '../session/saves';
 import { clockLabel } from '../world/climate';
+import { warpToVenue } from '../world/Player';
 import { useClimate } from '../world/Climate.tsx';
 
 /** PC の上のバーの左端：所持金と、日付・相場・時刻 */
@@ -55,7 +56,10 @@ export function BuildChip() {
   }
   if (!est || est.parts === 0) return null;
   return (
-    <span className="chip go" title="不動産屋の店舗で着工できます">{iconText("🔨 設計変更あり（不動産屋で無料着工）")}</span>
+    <span className="chip go" role="button" tabIndex={0} style={{ cursor: 'pointer' }} title="押すと不動産屋の前へ行きます"
+      onClick={() => warpToVenue('estate')} onKeyDown={(e) => { if (e.key === 'Enter') warpToVenue('estate'); }}>
+      {iconText("🔨 未着工の変更あり：押すと不動産屋へ（着工は無料）")}
+    </span>
   );
 }
 

@@ -52,7 +52,7 @@ const CLIMB_REACH = 1.2;
 export const playerMemory = {
   x: (LOT_W * GRID) / 2,
   y: 0,
-  z: LOT_D * GRID - 1.2,
+  z: LOT_D * GRID + 1.5,
   yaw: 0,
   pitch: THIRD_PITCH,
   bodyYaw: 0,
