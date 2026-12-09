@@ -366,6 +366,7 @@ jobs:
             sleep 1
           done
           node scripts/check-building-detail.mjs
+          node scripts/check-static-bake.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

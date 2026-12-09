@@ -1,8 +1,10 @@
 import { BuildingDetail } from './BuildingDetail';
 import { houseEnvelope, isInteriorPart } from './buildingLod';
 import { DistantHouse } from './DistantHouse';
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { markInteriorSurfaces,interiorRegions } from './interiorShade';
+import { bakeHouse } from './bakeHouse';
+import type { BakedPart } from './bakeHouse';
 import { hasRoomCeiling } from '../building/roomLighting';
 import * as THREE from 'three';
 import { getFurniture, getOpening, furnitureFootprint } from '../catalog';
@@ -34,7 +36,7 @@ export function HouseView() {
   return (
     <>
       <group name="house">
-        <BuildingDetail bounds={houseEnvelope(house).bounds} forceFull={!walking || tool !== 'select' || editingFurniture}>{tier => tier === 'distant' ? <DistantHouse house={house}/> : <HouseParts house={house} showRoofs={showRoofs} exteriorOnly={tier === 'exterior'}/>}</BuildingDetail>
+        <BuildingDetail bounds={houseEnvelope(house).bounds} forceFull={!walking || tool !== 'select' || editingFurniture}>{tier => tier === 'distant' ? <DistantHouse house={house}/> : <HouseParts house={house} showRoofs={showRoofs} exteriorOnly={tier === 'exterior'} bakeStatic={walking && tool === 'select' && !editingFurniture && tier === 'near'}/>}</BuildingDetail>
       </group>
       {/* プレビューは家の外に置く（マウスの下の面を調べるときに当たらないように） */}
       <PreviewView />
@@ -43,9 +45,39 @@ export function HouseView() {
 }
 
 /** 家の部品をまとめて描く（いまの土地の家と、町に建っているほかの土地の家で使う） */
-export function HouseParts({ house, showRoofs = true, activate, exteriorOnly = false }: { house: House; showRoofs?: boolean; activate?: ActivateHouse; exteriorOnly?: boolean }) {
+/** 動かない部品（壁・床・屋根・階段）。建具と家具は動く・操作できるので結合しない */
+const STATIC_KINDS = new Set(['wall', 'floor', 'roof', 'stair']);
+
+/**
+ * 歩いていて手ぶらのとき、動かない部品を材質ごとに1つのメッシュへ結合して描画コールを減らす。
+ * 元の部品は消さず見えなくするだけなので、建具の動きや操作はそのまま。道具を持つと元に戻る
+ */
+function useStaticBake(root: React.RefObject<THREE.Group>, house: House, enabled: boolean, deps: unknown[]): BakedPart[] {
+  const [baked, setBaked] = useState<BakedPart[]>([]);
+  useEffect(() => {
+    const group = root.current;
+    if (!enabled || !group) { setBaked((b) => (b.length ? [] : b)); return; }
+    const hidden: THREE.Mesh[] = [];
+    const result = bakeHouse(group, house, false, {
+      splitCast: true,
+      // 建具の中の部品は、いちばん近い partRef が opening なので除かれる（壁の子でも結合しない）
+      accept: (_mesh, part) => !!part && STATIC_KINDS.has(part.kind),
+      onBaked: (mesh) => hidden.push(mesh),
+    }).full;
+    hidden.forEach((m) => { m.visible = false; });
+    setBaked(result);
+    return () => { hidden.forEach((m) => { m.visible = true; }); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enabled, house, ...deps]);
+  // 描かれなくなった結合メッシュの GPU メモリを捨てる
+  useEffect(() => () => baked.forEach((p) => p.geometry.dispose()), [baked]);
+  return baked;
+}
+
+export function HouseParts({ house, showRoofs = true, activate, exteriorOnly = false, bakeStatic = false }: { house: House; showRoofs?: boolean; activate?: ActivateHouse; exteriorOnly?: boolean; bakeStatic?: boolean }) {
   const root=useRef<THREE.Group>(null);
   useLayoutEffect(()=>{const group=root.current;if(!group)return;markInteriorSurfaces(group,house);interiorRegions.set(group,house);return()=>{interiorRegions.delete(group);};},[house,showRoofs,exteriorOnly]);
+  const baked = useStaticBake(root, house, bakeStatic && !activate, [showRoofs, exteriorOnly]);
   const openingsByWall = useMemo(() => {
     const m = new Map<string, House['openings']>();
     for (const o of house.openings) m.set(o.wallId, [...(m.get(o.wallId) ?? []), o]);
@@ -70,6 +102,11 @@ export function HouseParts({ house, showRoofs = true, activate, exteriorOnly = f
       {showRoofs && house.roofs.map((r) => (
         <Roof key={r.id} roof={r} />
       ))}
+      {baked.length > 0 && (
+        <group name="baked-static" dispose={null}>
+          {baked.map((p, i) => <mesh key={i} geometry={p.geometry} material={p.material} castShadow={p.cast} receiveShadow />)}
+        </group>
+      )}
       </group>
     </HouseScope.Provider>
   );
