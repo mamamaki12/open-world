@@ -1,6 +1,7 @@
 // 写真モード：画面の表示を全部消し、時間帯・天気を選んで景色を撮る。撮った写真は保存・共有できる
 import { useEffect, useState } from 'react';
 import { usePhoto } from '../state/photo';
+import { captureHook } from '../world/captureHook';
 import { IconLabel, iconText, type IconName } from './AppIcon';
 import type { Weather } from '../world/climate';
 import './guide.css';
@@ -16,6 +17,7 @@ const WEATHERS: { label: string; weather: Weather | null; icon: IconName }[] = [
 function capture(): string | null {
   const src = [...document.querySelectorAll('canvas')].sort((a, b) => b.width * b.height - a.width * a.height)[0];
   if (!src?.width) return null;
+  captureHook.render(); // 描画を保存していないので、撮る直前に描き直す
   try { return src.toDataURL('image/jpeg', 0.92); } catch { return null; }
 }
 

@@ -190,7 +190,7 @@ uniform vec3 coverCam;`,
 function Precipitation({ snow, amount }: { snow: boolean; amount: number }) {
   const DROPS = Math.max(1, Math.round(BASE_DROPS * amount));
   /** 屋根の下で雨を止めるための高さを測り直す間隔（フレーム）。粒が少ない画質では間を空けて軽くする */
-  const coverEvery = amount < 0.5 ? 9 : 3;
+  const coverEvery = amount >= 1 ? 3 : amount >= 0.5 ? 6 : 12;
   const camera = useThree((s) => s.camera);
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);

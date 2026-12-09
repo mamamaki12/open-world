@@ -21,6 +21,8 @@ import { CarFleet } from './CarFleet';
 import { Town } from './Town';
 import { ClimateLights } from './Climate.tsx';
 import { useLotCells } from '../state/economy';
+import { isTouchDevice } from '../ui/useTouchDevice';
+import { captureHook } from './captureHook';
 
 const CENTER: [number, number, number] = [(LOT_W * GRID) / 2, 0, (LOT_D * GRID) / 2];
 
@@ -50,7 +52,9 @@ export function Scene() {
       dpr={gfx.dpr}
       frameloop={paused ? 'never' : gfx.maxFps ? 'demand' : 'always'}
       camera={{ position: startCameraPosition(), fov: 45, near: 0.1, far: 700 }}
-      gl={{ antialias: true, preserveDrawingBuffer: true }}
+      // 自動テスト（webdriver）だけは画素を読むので描画を保存する。ふだんは保存しない（スマホで毎フレームのコピーが要らない）。
+      // スマホは解像度が高くギザギザが目立たないのでアンチエイリアスを切る
+      gl={{ antialias: !isTouchDevice(), powerPreference: 'high-performance', preserveDrawingBuffer: typeof navigator !== 'undefined' && !!navigator.webdriver }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.0;
@@ -70,6 +74,7 @@ export function Scene() {
       <FurnitureLighting budget={gfx.lights} />
       {gfx.maxFps > 0 && !paused && <FrameCap fps={gfx.maxFps} />}
       {!paused && <AutoQuality />}
+      <CaptureBridge />
 
       <BuildingDetailProvider>
       <Ground />
@@ -114,6 +119,16 @@ export function Scene() {
       </BuildingDetailProvider>
     </Canvas>
   );
+}
+
+/** 写真モードが撮る直前に呼べるよう、いまの画面を描き直す関数を登録する */
+function CaptureBridge() {
+  const { gl, scene, camera } = useThree();
+  useEffect(() => {
+    captureHook.render = () => gl.render(scene, camera);
+    return () => { captureHook.render = () => {}; };
+  }, [gl, scene, camera]);
+  return null;
 }
 
 /** 画質が自動のとき、描画中の fps を測り、遅ければ1段下げる（最初の3秒は読み込みで遅いので数えない） */
