@@ -48,7 +48,7 @@ jobs:
           node scripts/check-fashion.mjs
           node scripts/check-looks.mjs
           node scripts/check-jobs.mjs pc
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: control-checks
@@ -81,7 +81,7 @@ jobs:
           done
           node scripts/check-vehicle-occupants.mjs
           node scripts/check-vehicle-occupant-sync.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: vehicle-occupants-checks
@@ -122,7 +122,7 @@ jobs:
           node scripts/check-block-vs-range.mjs
           node scripts/check-connected-floors.mjs
           node scripts/check-shared-floor-extension.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: construction-ui-checks
@@ -158,7 +158,7 @@ jobs:
           done
           node scripts/check-large-text.mjs
           node scripts/check-hud-overlap.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: large-text-checks
@@ -188,7 +188,7 @@ jobs:
             sleep 1
           done
           node scripts/check-ui-overlap-all.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: ui-overlap-all
@@ -216,7 +216,7 @@ jobs:
             sleep 1
           done
           node scripts/check-handheld-ui.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: handheld-ui-checks
@@ -244,7 +244,7 @@ jobs:
             sleep 1
           done
           node scripts/check-car-catalog.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: car-catalog-checks
@@ -272,7 +272,7 @@ jobs:
             sleep 1
           done
           node scripts/check-shared-editing-target.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: shared-editing-target-checks
@@ -307,7 +307,7 @@ jobs:
           node scripts/check-door-prompt-right.mjs
           node scripts/check-shared-takeover.mjs
           node scripts/check-appearance-onboarding.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: shared-ui-checks
@@ -336,7 +336,7 @@ jobs:
           done
           node scripts/check-furniture-lighting.mjs
           node scripts/check-interior-lighting.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: furniture-lighting-checks
@@ -367,7 +367,7 @@ jobs:
           done
           node scripts/check-building-detail.mjs
           node scripts/check-static-bake.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: building-detail-checks
@@ -416,7 +416,7 @@ jobs:
           node scripts/check-shared-readiness.mjs
           node scripts/check-town-shops.mjs
           node scripts/check-world-offline.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: world-session-checks
