@@ -3,7 +3,14 @@ import { fileURLToPath } from 'node:url';
 import { mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
-const outDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'plans', 'assets', 'game-ui-redesign');
+const outDir = join(
+  dirname(fileURLToPath(import.meta.url)),
+  '..',
+  'docs',
+  'plans',
+  'assets',
+  'game-ui-redesign',
+);
 await mkdir(outDir, { recursive: true });
 
 const baseUrl = process.env.UI_SNAPSHOT_URL || 'http://127.0.0.1:5173/';

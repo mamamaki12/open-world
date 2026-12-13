@@ -28,7 +28,8 @@ const CENTER: [number, number, number] = [(LOT_W * GRID) / 2, 0, (LOT_D * GRID) 
 
 /** 最初のカメラ位置。縦長の画面（スマホ縦）は横が狭く家がはみ出すので、画面の縦横比に応じて引く */
 function startCameraPosition(): [number, number, number] {
-  const aspect = typeof window === 'undefined' ? 1.6 : window.innerWidth / Math.max(1, window.innerHeight);
+  const aspect =
+    typeof window === 'undefined' ? 1.6 : window.innerWidth / Math.max(1, window.innerHeight);
   const pull = Math.min(1.8, Math.max(1, 0.85 / aspect));
   return [CENTER[0] + 13 * pull, 15 * pull, CENTER[2] + 19 * pull];
 }
@@ -54,68 +55,105 @@ export function Scene() {
       camera={{ position: startCameraPosition(), fov: 45, near: 0.1, far: 700 }}
       // 自動テスト（webdriver）だけは画素を読むので描画を保存する。ふだんは保存しない（スマホで毎フレームのコピーが要らない）。
       // スマホは解像度が高くギザギザが目立たないのでアンチエイリアスを切る
-      gl={{ antialias: !isTouchDevice(), powerPreference: 'high-performance', preserveDrawingBuffer: typeof navigator !== 'undefined' && !!navigator.webdriver }}
+      gl={{
+        antialias: !isTouchDevice(),
+        powerPreference: 'high-performance',
+        preserveDrawingBuffer: typeof navigator !== 'undefined' && !!navigator.webdriver,
+      }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.0;
         gl.shadowMap.type = THREE.PCFSoftShadowMap;
       }}
       onPointerMissed={(e) => {
-        if (e.button === 0 && useGame.getState().tool === 'select' && Date.now() >= useInteraction.getState().ignorePartClickUntil) select(null);
+        if (
+          e.button === 0 &&
+          useGame.getState().tool === 'select' &&
+          Date.now() >= useInteraction.getState().ignorePartClickUntil
+        )
+          select(null);
       }}
     >
       <Environment resolution={gfx.envResolution}>
-        <Lightformer intensity={1.6} position={[0, 10, 0]} rotation-x={Math.PI / 2} scale={[40, 40, 1]} color="#dfe9f5" />
-        <Lightformer intensity={0.8} position={[-20, 4, 0]} rotation-y={Math.PI / 2} scale={[40, 8, 1]} color="#f7efe2" />
-        <Lightformer intensity={0.6} position={[20, 4, 0]} rotation-y={-Math.PI / 2} scale={[40, 8, 1]} color="#e3ecf7" />
-        <Lightformer intensity={0.5} position={[0, -2, 0]} rotation-x={-Math.PI / 2} scale={[40, 40, 1]} color="#c9c3b4" />
+        <Lightformer
+          intensity={1.6}
+          position={[0, 10, 0]}
+          rotation-x={Math.PI / 2}
+          scale={[40, 40, 1]}
+          color="#dfe9f5"
+        />
+        <Lightformer
+          intensity={0.8}
+          position={[-20, 4, 0]}
+          rotation-y={Math.PI / 2}
+          scale={[40, 8, 1]}
+          color="#f7efe2"
+        />
+        <Lightformer
+          intensity={0.6}
+          position={[20, 4, 0]}
+          rotation-y={-Math.PI / 2}
+          scale={[40, 8, 1]}
+          color="#e3ecf7"
+        />
+        <Lightformer
+          intensity={0.5}
+          position={[0, -2, 0]}
+          rotation-x={-Math.PI / 2}
+          scale={[40, 40, 1]}
+          color="#c9c3b4"
+        />
       </Environment>
-      <ClimateLights center={CENTER} shadowSize={gfx.shadowSize} precipitation={gfx.precipitation} />
+      <ClimateLights
+        center={CENTER}
+        shadowSize={gfx.shadowSize}
+        precipitation={gfx.precipitation}
+      />
       <FurnitureLighting budget={gfx.lights} />
       {gfx.maxFps > 0 && !paused && <FrameCap fps={gfx.maxFps} />}
       {!paused && <AutoQuality />}
       <CaptureBridge />
 
       <BuildingDetailProvider>
-      <Ground />
-      <Town />
-      <CarFleet />
-      <RemotePlayers />
-      <VenueInteriors />
-      {placing && <LevelGrid />}
-      <HouseView />
-      {walking && <Player />}
-      <PlacementController />
-      <AimBuilder />
-      <TouchFurnitureEdit />
-      {import.meta.env.DEV && <DebugBridge />}
+        <Ground />
+        <Town />
+        <CarFleet />
+        <RemotePlayers />
+        <VenueInteriors />
+        {placing && <LevelGrid />}
+        <HouseView />
+        {walking && <Player />}
+        <PlacementController />
+        <AimBuilder />
+        <TouchFurnitureEdit />
+        {import.meta.env.DEV && <DebugBridge />}
 
-      {/* 歩きモード中も消さずに止めておく（戻ったときに見ていた場所を保つ） */}
-      <OrbitControls
-        makeDefault
-        target={CENTER}
-        enabled={!walking && !dragging}
-        enableDamping={!placing && !dragging}
-        dampingFactor={0.12}
-        minDistance={1.2}
-        maxDistance={320}
-        maxPolarAngle={Math.PI / 2 - 0.02}
-        // 移動は地面と平行に。ズームはマウスのある場所へ寄る
-        screenSpacePanning={false}
-        zoomToCursor
-        panSpeed={1.2}
-        mouseButtons={{
-          LEFT: building ? (-1 as THREE.MOUSE) : THREE.MOUSE.ROTATE,
-          MIDDLE: THREE.MOUSE.PAN,
-          RIGHT: building ? THREE.MOUSE.ROTATE : THREE.MOUSE.PAN,
-        }}
-        // 指：1本でなぞると回転（建てるツールを持っているときは1本指が「置く」なので使わない）、2本で移動・つまんでズーム
-        touches={{
-          ONE: THREE.TOUCH.ROTATE,
-          TWO: THREE.TOUCH.DOLLY_PAN,
-        }}
-      />
-      <BuildCamera />
+        {/* 歩きモード中も消さずに止めておく（戻ったときに見ていた場所を保つ） */}
+        <OrbitControls
+          makeDefault
+          target={CENTER}
+          enabled={!walking && !dragging}
+          enableDamping={!placing && !dragging}
+          dampingFactor={0.12}
+          minDistance={1.2}
+          maxDistance={320}
+          maxPolarAngle={Math.PI / 2 - 0.02}
+          // 移動は地面と平行に。ズームはマウスのある場所へ寄る
+          screenSpacePanning={false}
+          zoomToCursor
+          panSpeed={1.2}
+          mouseButtons={{
+            LEFT: building ? (-1 as THREE.MOUSE) : THREE.MOUSE.ROTATE,
+            MIDDLE: THREE.MOUSE.PAN,
+            RIGHT: building ? THREE.MOUSE.ROTATE : THREE.MOUSE.PAN,
+          }}
+          // 指：1本でなぞると回転（建てるツールを持っているときは1本指が「置く」なので使わない）、2本で移動・つまんでズーム
+          touches={{
+            ONE: THREE.TOUCH.ROTATE,
+            TWO: THREE.TOUCH.DOLLY_PAN,
+          }}
+        />
+        <BuildCamera />
       </BuildingDetailProvider>
     </Canvas>
   );
@@ -126,7 +164,9 @@ function CaptureBridge() {
   const { gl, scene, camera } = useThree();
   useEffect(() => {
     captureHook.render = () => gl.render(scene, camera);
-    return () => { captureHook.render = () => {}; };
+    return () => {
+      captureHook.render = () => {};
+    };
   }, [gl, scene, camera]);
   return null;
 }
@@ -136,20 +176,31 @@ function AutoQuality() {
   const auto = useGraphics((s) => s.auto);
   useEffect(() => {
     if (!auto) return;
-    let id = 0, start = 0, frames = 0, prev = 0;
-    const WARMUP = 3000, WINDOW = 4000;
+    let id = 0,
+      start = 0,
+      frames = 0,
+      prev = 0;
+    const WARMUP = 3000,
+      WINDOW = 4000;
     const loop = (t: number) => {
       id = requestAnimationFrame(loop);
       // タブが裏に回っていた間などの大きな空き（5秒超）は数え直す。1秒を超える遅いフレームは、まさに下げたい場面なので数える
-      if (prev && t - prev > 5000) { start = 0; frames = 0; }
+      if (prev && t - prev > 5000) {
+        start = 0;
+        frames = 0;
+      }
       prev = t;
-      if (!start) { start = t + WARMUP; return; }
+      if (!start) {
+        start = t + WARMUP;
+        return;
+      }
       if (t < start) return;
       frames++;
       const span = t - start;
       if (span < WINDOW) return;
       const fps = (frames * 1000) / span;
-      start = t + WARMUP; frames = 0;
+      start = t + WARMUP;
+      frames = 0;
       if (fps < autoMinFps()) useGraphics.getState().stepDown();
     };
     id = requestAnimationFrame(loop);
@@ -162,11 +213,15 @@ function AutoQuality() {
 function FrameCap({ fps }: { fps: number }) {
   const invalidate = useThree((s) => s.invalidate);
   useEffect(() => {
-    let id = 0, last = 0;
+    let id = 0,
+      last = 0;
     const step = 1000 / fps;
     const loop = (t: number) => {
       id = requestAnimationFrame(loop);
-      if (t - last >= step - 2) { last = t; invalidate(); }
+      if (t - last >= step - 2) {
+        last = t;
+        invalidate();
+      }
     };
     id = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(id);
@@ -208,4 +263,3 @@ function LevelGrid() {
     />
   );
 }
-

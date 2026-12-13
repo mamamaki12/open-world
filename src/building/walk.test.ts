@@ -4,7 +4,18 @@ import { sampleHouse } from './sample';
 import { stairRailXs } from './rules';
 import type { House, StairPart } from './types';
 import { LEAP_DROP, climbDuration, climbFrame, planClimb } from './climb';
-import { PLAYER, ceilingHeight, nearestDoor, nearestOpening, resolveCollisions, roofBlocks, stairRails, surfaceHeight, vaultWallAhead, windowPassage } from './walk';
+import {
+  PLAYER,
+  ceilingHeight,
+  nearestDoor,
+  nearestOpening,
+  resolveCollisions,
+  roofBlocks,
+  stairRails,
+  surfaceHeight,
+  vaultWallAhead,
+  windowPassage,
+} from './walk';
 
 const house = sampleHouse();
 
@@ -49,7 +60,13 @@ describe('壁と家具の当たり判定', () => {
 
   it('閉じた玄関ドアは通れない', () => {
     const doorX = 6 * GRID + 6.825;
-    const p = resolveCollisions(house, { x: doorX, z: 14 * GRID }, floorY(0), PLAYER.height, () => false);
+    const p = resolveCollisions(
+      house,
+      { x: doorX, z: 14 * GRID },
+      floorY(0),
+      PLAYER.height,
+      () => false,
+    );
     expect(Math.abs(p.z - 14 * GRID)).toBeGreaterThan(0.3);
   });
 
@@ -87,15 +104,33 @@ describe('窓の出入り', () => {
     const patio = find((w) => w.level === 0 && w.z0 === 14 && w.z1 === 14, 'patio');
     // 引き違いの左半分が空く
     const x = 6 * GRID + patio.offset - 0.4;
-    const through = resolveCollisions(house, { x, z: 14 * GRID }, floorY(0), PLAYER.height, open(patio.id));
+    const through = resolveCollisions(
+      house,
+      { x, z: 14 * GRID },
+      floorY(0),
+      PLAYER.height,
+      open(patio.id),
+    );
     expect(through.z).toBeCloseTo(14 * GRID);
-    const blocked = resolveCollisions(house, { x, z: 14 * GRID }, floorY(0), PLAYER.height, () => false);
+    const blocked = resolveCollisions(
+      house,
+      { x, z: 14 * GRID },
+      floorY(0),
+      PLAYER.height,
+      () => false,
+    );
     expect(Math.abs(blocked.z - 14 * GRID)).toBeGreaterThan(0.3);
   });
 
   it('腰高の窓は開けても歩いては通れない（よじ登る）', () => {
     const z = 6 * GRID + left1f.offset - 0.4;
-    const p = resolveCollisions(house, { x: 6 * GRID, z }, floorY(0), PLAYER.height, open(left1f.id));
+    const p = resolveCollisions(
+      house,
+      { x: 6 * GRID, z },
+      floorY(0),
+      PLAYER.height,
+      open(left1f.id),
+    );
     expect(Math.abs(p.x - 6 * GRID)).toBeGreaterThan(0.3);
   });
 
@@ -103,7 +138,9 @@ describe('窓の出入り', () => {
     const z = 6 * GRID + left1f.offset;
     expect(nearestOpening(house, 6 * GRID + 0.6, z, floorY(0))?.id).toBe(left1f.id);
     const fix = find((w) => w.level === 1 && w.x0 === 6 && w.x1 === 6, 'fix');
-    expect(nearestOpening(house, 6 * GRID + 0.6, 6 * GRID + fix.offset, floorY(1))?.id).not.toBe(fix.id);
+    expect(nearestOpening(house, 6 * GRID + 0.6, 6 * GRID + fix.offset, floorY(1))?.id).not.toBe(
+      fix.id,
+    );
   });
 
   it('1階の窓からは外へ足から降りる', () => {
@@ -153,9 +190,14 @@ describe('窓の出入り', () => {
     const x = 6 * GRID + front2f.offset;
     expect(windowPassage(house, front2f, x, 14 * GRID + 0.7, 0)!.reason).toBe('high');
     const small = find((w) => w.level === 0 && w.z0 === 6 && w.z1 === 6, 'sliding-small');
-    expect(windowPassage(house, small, 6 * GRID + small.offset, 6 * GRID + 0.7, floorY(0))!.reason).toBe('narrow');
+    expect(
+      windowPassage(house, small, 6 * GRID + small.offset, 6 * GRID + 0.7, floorY(0))!.reason,
+    ).toBe('narrow');
     const casement = find((w) => w.level === 0 && w.x0 === 16 && w.x1 === 16, 'casement');
-    expect(windowPassage(house, casement, 16 * GRID - 0.7, 6 * GRID + casement.offset, floorY(0))!.reason).toBe('narrow');
+    expect(
+      windowPassage(house, casement, 16 * GRID - 0.7, 6 * GRID + casement.offset, floorY(0))!
+        .reason,
+    ).toBe('narrow');
   });
 });
 
@@ -182,8 +224,12 @@ describe('屋根の当たり判定', () => {
   });
 
   it('1階でジャンプすると2階の床の下でつかえる。吹き抜け（階段）の上はつかえない', () => {
-    expect(ceilingHeight(house, 9 * GRID, 9 * GRID, floorY(0) + PLAYER.height)).toBeCloseTo(floorY(1) - 0.25);
-    expect(ceilingHeight(house, 15.5 * GRID, 11 * GRID, floorY(0) + PLAYER.height)).toBeGreaterThan(floorY(1) + 2.9);
+    expect(ceilingHeight(house, 9 * GRID, 9 * GRID, floorY(0) + PLAYER.height)).toBeCloseTo(
+      floorY(1) - 0.25,
+    );
+    expect(ceilingHeight(house, 15.5 * GRID, 11 * GRID, floorY(0) + PLAYER.height)).toBeGreaterThan(
+      floorY(1) + 2.9,
+    );
   });
 
   it('屋根の上で斜面を歩いて上るのは止めない。屋根の高さの空中から斜面に横から突っ込むと止まる', () => {
@@ -204,7 +250,9 @@ describe('階段の手すり', () => {
     openings: [],
     roofs: [],
     furniture: [],
-    stairs: [{ id: 's', level: 0, x: 5, z: 5, rot, finish: { material: 'oak', color: '#a77b52' }, rail }],
+    stairs: [
+      { id: 's', level: 0, x: 5, z: 5, rot, finish: { material: 'oak', color: '#a77b52' }, rail },
+    ],
   });
   const railX = 5.5 * GRID + stairRailXs('left')[0]; // 上る向き(+z)に見て左 = +x
 
@@ -213,7 +261,12 @@ describe('階段の手すり', () => {
     const p = resolveCollisions(only(undefined), { x: railX, z: 7 * GRID }, feet, PLAYER.height);
     expect(p.x).toBeLessThan(railX - PLAYER.radius);
     // 外から近づいても押し返される
-    const q = resolveCollisions(only(undefined), { x: railX + 0.1, z: 7 * GRID }, feet, PLAYER.height);
+    const q = resolveCollisions(
+      only(undefined),
+      { x: railX + 0.1, z: 7 * GRID },
+      feet,
+      PLAYER.height,
+    );
     expect(q.x).toBeGreaterThan(railX + PLAYER.radius);
   });
 
@@ -246,7 +299,9 @@ describe('階段の手すり', () => {
     for (const x of [leftX, rightX]) {
       const start = { x, z: 7 * GRID };
       expect(resolveCollisions(only('none'), start, feet, PLAYER.height)).toEqual(start);
-      expect(Math.abs(resolveCollisions(only('both'), start, feet, PLAYER.height).x - x)).toBeGreaterThan(PLAYER.radius);
+      expect(
+        Math.abs(resolveCollisions(only('both'), start, feet, PLAYER.height).x - x),
+      ).toBeGreaterThan(PLAYER.radius);
     }
     expect(stairRails(only('none').stairs[0])).toEqual([]);
   });
@@ -260,26 +315,53 @@ describe('階段の手すり', () => {
 describe('半分の高さの壁', () => {
   const finish = { material: 'siding', color: '#ffffff' };
   const h = (height: 'full' | 'half'): House => ({
-    ...house, floors: [], openings: [], stairs: [], roofs: [], furniture: [],
-    walls: [{ id: 'w', level: 0, x0: 2, z0: 2, x1: 6, z1: 2, exterior: finish, interior: finish, height }],
+    ...house,
+    floors: [],
+    openings: [],
+    stairs: [],
+    roofs: [],
+    furniture: [],
+    walls: [
+      { id: 'w', level: 0, x0: 2, z0: 2, x1: 6, z1: 2, exterior: finish, interior: finish, height },
+    ],
   });
   const p = { x: 4 * GRID, z: 2 * GRID + 0.1 };
 
   it('床の上に立つと半分の壁にも当たる', () => {
-    expect(resolveCollisions(h('half'), p, floorY(0), PLAYER.height).z).toBeGreaterThan(2 * GRID + PLAYER.radius);
+    expect(resolveCollisions(h('half'), p, floorY(0), PLAYER.height).z).toBeGreaterThan(
+      2 * GRID + PLAYER.radius,
+    );
   });
 
   it('壁の上端より高いところ（2階）からは当たらない', () => {
     expect(resolveCollisions(h('half'), p, floorY(0) + STORY_HEIGHT / 2, PLAYER.height)).toEqual(p);
-    expect(resolveCollisions(h('full'), p, floorY(0) + STORY_HEIGHT / 2, PLAYER.height)).not.toEqual(p);
+    expect(
+      resolveCollisions(h('full'), p, floorY(0) + STORY_HEIGHT / 2, PLAYER.height),
+    ).not.toEqual(p);
   });
 });
 
 describe('低い壁をジャンプで越える', () => {
   const w = (id: string, height: 'fence' | 'half' | 'privacyFence' | undefined) => ({
-    id, level: 0, x0: 0, z0: 5, x1: 10, z1: 5, exterior: house.walls[0].exterior, interior: house.walls[0].interior, height,
+    id,
+    level: 0,
+    x0: 0,
+    z0: 5,
+    x1: 10,
+    z1: 5,
+    exterior: house.walls[0].exterior,
+    interior: house.walls[0].interior,
+    height,
   });
-  const h = (height: 'fence' | 'half' | 'privacyFence' | undefined): House => ({ ...house, walls: [w('v', height)], floors: [], stairs: [], roofs: [], openings: [], furniture: [] });
+  const h = (height: 'fence' | 'half' | 'privacyFence' | undefined): House => ({
+    ...house,
+    walls: [w('v', height)],
+    floors: [],
+    stairs: [],
+    roofs: [],
+    openings: [],
+    furniture: [],
+  });
   const z = 5 * GRID - 0.5;
 
   it('塀と1/2の壁は前にあれば上端の高さを返す', () => {

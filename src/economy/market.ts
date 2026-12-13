@@ -37,7 +37,20 @@ export function getLocation(id: string): Location {
   return LOCATIONS.find((l) => l.id === id) ?? LOCATIONS[0];
 }
 
-const TOWNS = ['桜台', '緑ヶ丘', '港南', '東町', '若葉', '旭', '本町', '青葉台', '星川', '大和田', '光が丘', '中央'];
+const TOWNS = [
+  '桜台',
+  '緑ヶ丘',
+  '港南',
+  '東町',
+  '若葉',
+  '旭',
+  '本町',
+  '青葉台',
+  '星川',
+  '大和田',
+  '光が丘',
+  '中央',
+];
 
 export interface LandOffer {
   id: string;
@@ -65,8 +78,18 @@ export function landPrice(location: string, variance: number, market: number, de
 }
 
 /** 家と土地をまとめて売るときの値段 = (建物の査定 + 土地 × にぎわい) × 相場 */
-export function salePrice(buildingAppraisal: number, location: string, variance: number, market: number, density = 1): number {
-  return Math.round(((buildingAppraisal + getLocation(location).land * variance * density) * market) / 10000) * 10000;
+export function salePrice(
+  buildingAppraisal: number,
+  location: string,
+  variance: number,
+  market: number,
+  density = 1,
+): number {
+  return (
+    Math.round(
+      ((buildingAppraisal + getLocation(location).land * variance * density) * market) / 10000,
+    ) * 10000
+  );
 }
 
 /** 毎日の出入り */
@@ -85,10 +108,20 @@ export interface DailyBill {
   rent: number;
 }
 
-export function dailyBill(p: { buildCost: number; appraisal: number; landValue: number; rented: boolean; market: number; rentFactor?: number }): DailyBill {
+export function dailyBill(p: {
+  buildCost: number;
+  appraisal: number;
+  landValue: number;
+  rented: boolean;
+  market: number;
+  rentFactor?: number;
+}): DailyBill {
   return {
     upkeep: Math.round(p.buildCost * DAILY.upkeep),
     tax: Math.round((p.landValue + p.appraisal) * DAILY.tax),
-    rent: p.rented && p.buildCost > 0 ? Math.round((p.appraisal + p.landValue) * p.market * DAILY.rent * (p.rentFactor ?? 1)) : 0,
+    rent:
+      p.rented && p.buildCost > 0
+        ? Math.round((p.appraisal + p.landValue) * p.market * DAILY.rent * (p.rentFactor ?? 1))
+        : 0,
   };
 }

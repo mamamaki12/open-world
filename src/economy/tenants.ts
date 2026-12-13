@@ -3,7 +3,12 @@ import type { House } from '../building/types';
 import { quality } from './pricing';
 import { houseStats } from './quests';
 
-export interface Satisfaction { score: number; items: { label: string; ok: boolean; points: number }[]; residents: number; rentFactor: number }
+export interface Satisfaction {
+  score: number;
+  items: { label: string; ok: boolean; points: number }[];
+  residents: number;
+  rentFactor: number;
+}
 
 export function satisfaction(house: House): Satisfaction {
   const s = houseStats(house);
@@ -29,5 +34,5 @@ export function satisfaction(house: House): Satisfaction {
 export function residentSeeds(lotId: string, n: number): number[] {
   let h = 2166136261;
   for (const c of lotId) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
-  return Array.from({ length: n }, (_, i) => (Math.imul(h + i * 7919, 2654435761) >>> 0));
+  return Array.from({ length: n }, (_, i) => Math.imul(h + i * 7919, 2654435761) >>> 0);
 }

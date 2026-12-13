@@ -4,11 +4,29 @@ import type { Rect } from '../building/rules';
 import type { PartRef } from '../building/types';
 
 export type Preview =
-  | { kind: 'rect'; rect: Rect; valid: boolean; tool: 'floor' | 'roof' | 'erase'; reason?: string | null }
-  | { kind: 'wall'; x0: number; z0: number; x1: number; z1: number; valid: boolean; reason?: string | null }
+  | {
+      kind: 'rect';
+      rect: Rect;
+      valid: boolean;
+      tool: 'floor' | 'roof' | 'erase';
+      reason?: string | null;
+    }
+  | {
+      kind: 'wall';
+      x0: number;
+      z0: number;
+      x1: number;
+      z1: number;
+      valid: boolean;
+      reason?: string | null;
+    }
   | { kind: 'stair'; x: number; z: number; valid: boolean }
   | { kind: 'furniture'; x: number; z: number }
-  | { kind: 'nameplate'; mount: NonNullable<import('../building/types').FurniturePart['wallMount']>; type?: string }
+  | {
+      kind: 'nameplate';
+      mount: NonNullable<import('../building/types').FurniturePart['wallMount']>;
+      type?: string;
+    }
   | { kind: 'opening'; wallId: string; offset: number; valid: boolean };
 
 interface InteractionState {
@@ -19,7 +37,17 @@ interface InteractionState {
   stairRot: 0 | 1 | 2 | 3;
   /** ドラッグ中の家具と、つかんだ位置のずれ */
   furnitureDrag: { id: string; dx: number; dz: number; startX: number; startY: number } | null;
-  buildingDrag: { refs: PartRef[]; level: number; x: number; z: number; startX: number; startY: number; dx: number; dz: number; error: string | null } | null;
+  buildingDrag: {
+    refs: PartRef[];
+    level: number;
+    x: number;
+    z: number;
+    startX: number;
+    startY: number;
+    dx: number;
+    dz: number;
+    error: string | null;
+  } | null;
   setPreview: (p: Preview | null) => void;
   setStairRot: (r: 0 | 1 | 2 | 3) => void;
   setFurnitureDrag: (d: InteractionState['furnitureDrag']) => void;
@@ -39,4 +67,3 @@ export const useInteraction = create<InteractionState>((set, get) => ({
   setStairRot: (stairRot) => set({ stairRot }),
   setFurnitureDrag: (furnitureDrag) => set({ furnitureDrag }),
 }));
-

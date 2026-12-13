@@ -19,7 +19,9 @@ export function startPartLongPress(ref: PartRef, x: number, y: number) {
     window.removeEventListener('pointercancel', cancel);
     if (stop === cancel) stop = null;
   };
-  const onMove = (e: PointerEvent) => { if (Math.hypot(e.clientX - x, e.clientY - y) > SLOP) cancel(); };
+  const onMove = (e: PointerEvent) => {
+    if (Math.hypot(e.clientX - x, e.clientY - y) > SLOP) cancel();
+  };
   const timer = setTimeout(() => {
     cancel();
     const game = useGame.getState();

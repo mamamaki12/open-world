@@ -21,20 +21,39 @@ export interface Visit {
 const shifted = new WeakMap<House, Map<string, House>>();
 function shiftedHouse(house: House, ox: number, oz: number): House {
   let byOffset = shifted.get(house);
-  if (!byOffset) shifted.set(house, byOffset = new Map());
+  if (!byOffset) shifted.set(house, (byOffset = new Map()));
   const key = `${ox}:${oz}`;
   let world = byOffset.get(key);
-  if (!world) byOffset.set(key, world = shiftHouse(house, ox, oz));
+  if (!world) byOffset.set(key, (world = shiftHouse(house, ox, oz)));
   return world;
 }
 /** 家を ox, oz（m）だけ動かした写し */
 function shiftHouse(h: House, ox: number, oz: number): House {
-  const dx = ox / GRID, dz = oz / GRID;
+  const dx = ox / GRID,
+    dz = oz / GRID;
   return {
     ...h,
-    floors: h.floors.map((f) => ({ ...f, x0: f.x0 + dx, x1: f.x1 + dx, z0: f.z0 + dz, z1: f.z1 + dz })),
-    walls: h.walls.map((w) => ({ ...w, x0: w.x0 + dx, x1: w.x1 + dx, z0: w.z0 + dz, z1: w.z1 + dz })),
-    roofs: h.roofs.map((r) => ({ ...r, x0: r.x0 + dx, x1: r.x1 + dx, z0: r.z0 + dz, z1: r.z1 + dz })),
+    floors: h.floors.map((f) => ({
+      ...f,
+      x0: f.x0 + dx,
+      x1: f.x1 + dx,
+      z0: f.z0 + dz,
+      z1: f.z1 + dz,
+    })),
+    walls: h.walls.map((w) => ({
+      ...w,
+      x0: w.x0 + dx,
+      x1: w.x1 + dx,
+      z0: w.z0 + dz,
+      z1: w.z1 + dz,
+    })),
+    roofs: h.roofs.map((r) => ({
+      ...r,
+      x0: r.x0 + dx,
+      x1: r.x1 + dx,
+      z0: r.z0 + dz,
+      z1: r.z1 + dz,
+    })),
     stairs: h.stairs.map((st) => ({ ...st, x: st.x + dx, z: st.z + dz })),
     furniture: h.furniture.map((f) => ({ ...f, x: f.x + ox, z: f.z + oz })),
   };
@@ -42,16 +61,22 @@ function shiftHouse(h: House, ox: number, oz: number): House {
 
 /** 自分の土地・売り土地になっていて、町の家が建っていない区画 */
 export function takenPlots(s = useEconomy.getState()): Set<number> {
-  return new Set([...s.lots.flatMap((l) => [l.plot, l.joined]), ...s.offers.map((o) => o.plot)].filter((p): p is number => typeof p === 'number'));
+  return new Set(
+    [...s.lots.flatMap((l) => [l.plot, l.joined]), ...s.offers.map((o) => o.plot)].filter(
+      (p): p is number => typeof p === 'number',
+    ),
+  );
 }
 
 /** その位置（いまの土地の座標、m）にある、いまの土地以外の家。区画の外なら null */
 export function visitAt(x: number, z: number): Visit | null {
   const s = useEconomy.getState();
-  const inside = (ox: number, oz: number, w: number) => x >= ox - 0.5 && x <= ox + w * GRID + 0.5 && z >= oz - 0.5 && z <= oz + LOT_D * GRID + 0.5;
+  const inside = (ox: number, oz: number, w: number) =>
+    x >= ox - 0.5 && x <= ox + w * GRID + 0.5 && z >= oz - 0.5 && z <= oz + LOT_D * GRID + 0.5;
   for (const l of s.lots) {
     if (l.id === s.currentLotId || typeof l.plot !== 'number') continue;
-    const ox = plotOffset(l.plot, s), oz = plotOffsetZ(l.plot, s);
+    const ox = plotOffset(l.plot, s),
+      oz = plotOffsetZ(l.plot, s);
     if (!inside(ox, oz, lotCells(l).w)) continue;
     const house = lotHouse(l);
     return house ? { plot: l.plot, house, ox, oz, world: shiftedHouse(house, ox, oz) } : null;
@@ -59,7 +84,8 @@ export function visitAt(x: number, z: number): Visit | null {
   let taken: Set<number> | null = null;
   for (const key of Object.keys(TOWN_HOUSE_PLOTS)) {
     const plot = Number(key);
-    const ox = plotOffset(plot, s), oz = plotOffsetZ(plot, s);
+    const ox = plotOffset(plot, s),
+      oz = plotOffsetZ(plot, s);
     if (!inside(ox, oz, LOT_W)) continue;
     taken ??= takenPlots(s);
     if (taken.has(plot)) continue;
@@ -69,4 +95,3 @@ export function visitAt(x: number, z: number): Visit | null {
   }
   return null;
 }
-

@@ -3,7 +3,14 @@ import { IconLabel, iconText } from '../AppIcon';
 // 倍率や確率はゲームの設定から計算するので、設定を変えても説明がずれない
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { CARD_RANKS, CHERRY_PAY, SLOT_PAYS, SLOT_REEL, highLowMultiplier, slotReturnRate } from '../../economy/casino';
+import {
+  CARD_RANKS,
+  CHERRY_PAY,
+  SLOT_PAYS,
+  SLOT_REEL,
+  highLowMultiplier,
+  slotReturnRate,
+} from '../../economy/casino';
 import type { SlotSymbol } from '../../economy/casino';
 import { BET_SHAPE, RACES } from '../../economy/race';
 import type { BetType, RaceKind } from '../../economy/race';
@@ -29,17 +36,26 @@ function markSeen(game: GuideGame) {
   }
 }
 
-const pct = (p: number) => (p >= 0.01 ? `${Math.round(p * 1000) / 10}%` : `約${Math.round(1 / p).toLocaleString()}回に1回`);
+const pct = (p: number) =>
+  p >= 0.01 ? `${Math.round(p * 1000) / 10}%` : `約${Math.round(1 / p).toLocaleString()}回に1回`;
 
 function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
   return (
     <table className="guide-table">
       <thead>
-        <tr>{head.map((h) => <th key={h}>{h}</th>)}</tr>
+        <tr>
+          {head.map((h) => (
+            <th key={h}>{h}</th>
+          ))}
+        </tr>
       </thead>
       <tbody>
         {rows.map((r, i) => (
-          <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>
+          <tr key={i}>
+            {r.map((c, j) => (
+              <td key={j}>{c}</td>
+            ))}
+          </tr>
         ))}
       </tbody>
     </table>
@@ -57,7 +73,14 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 // ---- スロット ----
 
-const SLOT_LABEL: Record<SlotSymbol, string> = { seven: '7', bar: 'BAR', bell: '🔔 ベル', melon: '🍉 スイカ', cherry: '🍒 チェリー', lemon: '🍋 レモン' };
+const SLOT_LABEL: Record<SlotSymbol, string> = {
+  seven: '7',
+  bar: 'BAR',
+  bell: '🔔 ベル',
+  melon: '🍉 スイカ',
+  cherry: '🍒 チェリー',
+  lemon: '🍋 レモン',
+};
 
 function SlotsGuide() {
   const n = Object.values(SLOT_REEL).reduce((a, b) => a + b, 0);
@@ -71,7 +94,9 @@ function SlotsGuide() {
   return (
     <>
       <Section title="ルール">
-        <p>3本のリールが回って、左から順に止まります。真ん中の赤い線（ペイライン）に同じ絵柄が3つそろえば当たりです。</p>
+        <p>
+          3本のリールが回って、左から順に止まります。真ん中の赤い線（ペイライン）に同じ絵柄が3つそろえば当たりです。
+        </p>
       </Section>
       <Section title="遊び方">
         <ol>
@@ -86,7 +111,8 @@ function SlotsGuide() {
       </Section>
       <Section title="はじめての方へ">
         <p>
-          長く遊ぶと、賭けたお金の約 {Math.round(slotReturnRate() * 1000) / 10}% が戻ってくる計算です（残りはカジノのもうけ）。
+          長く遊ぶと、賭けたお金の約 {Math.round(slotReturnRate() * 1000) / 10}%
+          が戻ってくる計算です（残りはカジノのもうけ）。
           少しずつ賭けて、回す回数を楽しむのがおすすめです。
         </p>
       </Section>
@@ -100,12 +126,18 @@ function RouletteGuide() {
   return (
     <>
       <Section title="ルール">
-        <p>0〜36 の数字が並んだホイールに玉を投げ入れ、玉が落ちたポケットの数字を当てます。数字は赤・黒に塗り分けられていて、0 だけ緑です。</p>
+        <p>
+          0〜36
+          の数字が並んだホイールに玉を投げ入れ、玉が落ちたポケットの数字を当てます。数字は赤・黒に塗り分けられていて、0
+          だけ緑です。
+        </p>
       </Section>
       <Section title="遊び方">
         <ol>
           <li>チップの額を選び、台の上のマスを押してチップを置きます。何か所にでも置けます。</li>
-          <li>置いたチップは、そのマスを右クリックすると外せます。「クリア」で全部外せます。「前回と同じ」で同じ置き方をくり返せます。</li>
+          <li>
+            置いたチップは、そのマスを右クリックすると外せます。「クリア」で全部外せます。「前回と同じ」で同じ置き方をくり返せます。
+          </li>
           <li>「スピン」で玉が回ります。当たったマスが光り、払い戻しが入ります。</li>
         </ol>
       </Section>
@@ -121,10 +153,17 @@ function RouletteGuide() {
             ['数字1つ（0 も可）', '1個', '×36', pct(1 / 37)],
           ]}
         />
-        <p className="guide-note">倍率は戻ってくる額（賭け金込み）です。1万円を赤に置いて当たれば 2万円が戻ります。0 が出ると、赤・黒などの外側の賭けはすべて負けです。</p>
+        <p className="guide-note">
+          倍率は戻ってくる額（賭け金込み）です。1万円を赤に置いて当たれば 2万円が戻ります。0
+          が出ると、赤・黒などの外側の賭けはすべて負けです。
+        </p>
       </Section>
       <Section title="はじめての方へ">
-        <p>{iconText("まずは「赤」か「黒」に少し置いてみましょう。約半分の確率で倍になります。慣れたら数字1つで大当たり（×36）を狙えます。還元率は 97.3% で、カジノの中ではいちばん損をしにくいゲームです。")}</p>
+        <p>
+          {iconText(
+            'まずは「赤」か「黒」に少し置いてみましょう。約半分の確率で倍になります。慣れたら数字1つで大当たり（×36）を狙えます。還元率は 97.3% で、カジノの中ではいちばん損をしにくいゲームです。',
+          )}
+        </p>
       </Section>
     </>
   );
@@ -142,23 +181,33 @@ function HighLowGuide() {
     <>
       <Section title="ルール">
         <p>
-          場に1枚のトランプがあります。次にめくるカードが、今のカードより<b>大きい（ハイ）</b>か<b>小さい（ロー）</b>かを当てます。
-          強さは A（1）がいちばん小さく、K（13）がいちばん大きいです。マークは関係ありません。<b>同じ数字が出たら負け</b>です。
+          場に1枚のトランプがあります。次にめくるカードが、今のカードより<b>大きい（ハイ）</b>か
+          <b>小さい（ロー）</b>かを当てます。 強さは
+          A（1）がいちばん小さく、K（13）がいちばん大きいです。マークは関係ありません。
+          <b>同じ数字が出たら負け</b>です。
         </p>
       </Section>
       <Section title="遊び方">
         <ol>
-          <li>{iconText("賭け金を決めて「▲ ハイ」か「▼ ロー」を押します。")}</li>
-          <li>当たると持ち分が倍率どおりに増えます。「受け取る」でお金にするか、そのまま次も当てて増やすかを選べます。</li>
+          <li>{iconText('賭け金を決めて「▲ ハイ」か「▼ ロー」を押します。')}</li>
+          <li>
+            当たると持ち分が倍率どおりに増えます。「受け取る」でお金にするか、そのまま次も当てて増やすかを選べます。
+          </li>
           <li>はずれると、その回の持ち分はすべてなくなります。</li>
         </ol>
       </Section>
       <Section title="倍率の目安">
         <Table head={['今のカード', 'ハイの倍率', 'ローの倍率']} rows={ex} />
-        <p className="guide-note">当たりやすい方ほど倍率は低く、当たりにくい方ほど高くなります（全{CARD_RANKS}種類のうち、当たりになる数で決まります。還元率 95%）。</p>
+        <p className="guide-note">
+          当たりやすい方ほど倍率は低く、当たりにくい方ほど高くなります（全{CARD_RANKS}
+          種類のうち、当たりになる数で決まります。還元率 95%）。
+        </p>
       </Section>
       <Section title="はじめての方へ">
-        <p>A・2 ならハイ、Q・K ならローがほぼ当たります。7 のような真ん中は五分五分なので、連勝しているときは「受け取る」で勝ちを確定させるのも作戦です。</p>
+        <p>
+          A・2 ならハイ、Q・K ならローがほぼ当たります。7
+          のような真ん中は五分五分なので、連勝しているときは「受け取る」で勝ちを確定させるのも作戦です。
+        </p>
       </Section>
     </>
   );
@@ -230,11 +279,23 @@ function RaceGuide({ kind }: { kind: RaceKind }) {
       <Section title={`${cfg.ticket}の買い方`}>
         <ol>
           <li>出走表を見て、勝ちそうな{cfg.who}を考えます。</li>
-          <li>{iconText("自動発売機で「式別」（券の種類、下の表）→「方式」→ ")}{cfg.numberName}{iconText(" → 金額の順に押し、確認して「セット」。何回でもセットできます。")}</li>
+          <li>
+            {iconText('自動発売機で「式別」（券の種類、下の表）→「方式」→ ')}
+            {cfg.numberName}
+            {iconText(' → 金額の順に押し、確認して「セット」。何回でもセットできます。')}
+          </li>
           <li>右の「投票内容」を確かめて「購入する」と、{cfg.ticket}が出てきます。</li>
-          <li>{iconText("「発走！」でレースが始まります。当たれば、オッズ × 賭け金が払い戻されます。")}</li>
+          <li>
+            {iconText(
+              '「発走！」でレースが始まります。当たれば、オッズ × 賭け金が払い戻されます。',
+            )}
+          </li>
         </ol>
-        <p className="guide-note">{iconText("方式は、通常（1つの組）・ボックス（選んだ中の組み合わせを全部）・ながし（軸を1つ決めて相手と全部）・フォーメーション（着順ごとに選んで掛け合わせ）から選べます。点数 × 金額がかかります。")}</p>
+        <p className="guide-note">
+          {iconText(
+            '方式は、通常（1つの組）・ボックス（選んだ中の組み合わせを全部）・ながし（軸を1つ決めて相手と全部）・フォーメーション（着順ごとに選んで掛け合わせ）から選べます。点数 × 金額がかかります。',
+          )}
+        </p>
       </Section>
       <Section title="券の種類">
         <Table
@@ -242,12 +303,18 @@ function RaceGuide({ kind }: { kind: RaceKind }) {
           rows={cfg.bets.map((b) => [
             <b key="n">{iconText(cfg.betNames[b])}</b>,
             BET_DESC[b](kind) + (BET_SHAPE[b].k > 1 ? `（${BET_SHAPE[b].k}つ選ぶ）` : ''),
-            <span key="e" className="guide-stars">{iconText('★'.repeat(BET_LEVEL[b].easy))}{'☆'.repeat(5 - BET_LEVEL[b].easy)}</span>,
+            <span key="e" className="guide-stars">
+              {iconText('★'.repeat(BET_LEVEL[b].easy))}
+              {'☆'.repeat(5 - BET_LEVEL[b].easy)}
+            </span>,
             BET_LEVEL[b].pay,
           ])}
         />
         <p className="guide-note">
-          売り上げのうち {Math.round(Math.min(...cfg.bets.map((b) => cfg.payout[b] ?? 0)) * 1000) / 10}〜{Math.round(Math.max(...cfg.bets.map((b) => cfg.payout[b] ?? 0)) * 1000) / 10}% が払い戻しに回ります（実際の{iconText(cfg.title)}と同じ割合）。
+          売り上げのうち{' '}
+          {Math.round(Math.min(...cfg.bets.map((b) => cfg.payout[b] ?? 0)) * 1000) / 10}〜
+          {Math.round(Math.max(...cfg.bets.map((b) => cfg.payout[b] ?? 0)) * 1000) / 10}%
+          が払い戻しに回ります（実際の{iconText(cfg.title)}と同じ割合）。
         </p>
       </Section>
       <Section title="出走表の見方">
@@ -288,7 +355,9 @@ export function Guide({ game }: { game: GuideGame }) {
   return (
     <div className={`guide${open ? ' open' : ''}${fresh ? ' fresh' : ''}`}>
       <button className="guide-toggle" onClick={toggle} aria-expanded={open}>
-        <span><IconLabel icon="book" text={`${TITLES[game]}（はじめての方へ）`} pcIcon short="遊び方" /></span>
+        <span>
+          <IconLabel icon="book" text={`${TITLES[game]}（はじめての方へ）`} pcIcon short="遊び方" />
+        </span>
         <span className="guide-arrow">{iconText(open ? '閉じる ▲' : '開く ▼')}</span>
       </button>
       {open && (
@@ -296,13 +365,20 @@ export function Guide({ game }: { game: GuideGame }) {
           <div className="guide-backdrop" onPointerDown={() => setOpen(false)} />
           <div className="guide-body" role="dialog" aria-label={TITLES[game]}>
             <div className="guide-sheet-head">
-              <b>{iconText("📖 ")}{TITLES[game]}</b>
-              <button className="btn guide-close" onClick={() => setOpen(false)}>{iconText('✕ 閉じる')}</button>
+              <b>
+                {iconText('📖 ')}
+                {TITLES[game]}
+              </b>
+              <button className="btn guide-close" onClick={() => setOpen(false)}>
+                {iconText('✕ 閉じる')}
+              </button>
             </div>
             {game === 'slots' && <SlotsGuide />}
             {game === 'roulette' && <RouletteGuide />}
             {game === 'highlow' && <HighLowGuide />}
-            {(game === 'horse' || game === 'keirin' || game === 'boat') && <RaceGuide kind={game} />}
+            {(game === 'horse' || game === 'keirin' || game === 'boat') && (
+              <RaceGuide kind={game} />
+            )}
           </div>
         </>
       )}

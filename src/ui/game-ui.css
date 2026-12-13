@@ -19,7 +19,7 @@
   font-family: 'MS Gothic', 'BIZ UDGothic', 'Hiragino Kaku Gothic ProN', monospace;
 }
 
-#root :is(.app,.world-launch,.world-session,.world-disconnected) {
+#root :is(.app, .world-launch, .world-session, .world-disconnected) {
   --game-bg: var(--pocket-ink);
   --game-panel: var(--pocket-paper);
   --game-panel-border: var(--pocket-ink);
@@ -33,94 +33,223 @@
 }
 
 /* Physical panels: hard edges, double rims and small, stationary shadows. */
-#root :is(.topbar,.panel,.modal,.save-menu,.controls-help,.levelbar,
-  .toast,.sheet,.build-menu,.walk-menu-list,.world-session-panel,.world-session-toggle,
-  .drive-hud,.vehicle-roster,.touch-cash,.walk-cash,.quick-tools,.world-network-warning,
-  .furniture-edit-hint,.modal-network-warning,.guide-card) {
+#root
+  :is(
+    .topbar,
+    .panel,
+    .modal,
+    .save-menu,
+    .controls-help,
+    .levelbar,
+    .toast,
+    .sheet,
+    .build-menu,
+    .walk-menu-list,
+    .world-session-panel,
+    .world-session-toggle,
+    .drive-hud,
+    .vehicle-roster,
+    .touch-cash,
+    .walk-cash,
+    .quick-tools,
+    .world-network-warning,
+    .furniture-edit-hint,
+    .modal-network-warning,
+    .guide-card
+  ) {
   background: var(--pocket-paper);
   color: var(--pocket-ink);
   border: 2px solid var(--pocket-ink);
   border-radius: 3px;
-  box-shadow: 3px 3px 0 #29392f70, inset 0 0 0 2px #fffbed;
+  box-shadow:
+    3px 3px 0 #29392f70,
+    inset 0 0 0 2px #fffbed;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   text-shadow: none;
 }
-#root :is(.brand,.panel-title,.modal-title,.card-title,.build-menu-title,.mat-name) {
+#root :is(.brand, .panel-title, .modal-title, .card-title, .build-menu-title, .mat-name) {
   color: var(--pocket-ink);
   font-family: inherit;
   font-weight: 700;
   text-shadow: none;
-  letter-spacing: .035em;
+  letter-spacing: 0.035em;
 }
-#root :is(.help,.info,.muted,.field-label,.choice small,.slot small,.levelbar-label,
-  .tool-card-desc,.world-note,.world-subtitle,.world-field,.drive-keyboard-help) {
+#root
+  :is(
+    .help,
+    .info,
+    .muted,
+    .field-label,
+    .choice small,
+    .slot small,
+    .levelbar-label,
+    .tool-card-desc,
+    .world-note,
+    .world-subtitle,
+    .world-field,
+    .drive-keyboard-help
+  ) {
   color: var(--pocket-muted);
 }
-#root :is(.modal-head,.build-menu-head,.sheet-head,.designer-foot,.guide-head) {
+#root :is(.modal-head, .build-menu-head, .sheet-head, .designer-foot, .guide-head) {
   background: var(--pocket-lcd);
   color: var(--pocket-ink);
   border-bottom: 2px solid var(--pocket-ink);
 }
-#root .modal-title { font-size: 17px; }
-#root :is(.modal-body,.modal-body h3,.money .cash,.money .sub,.sheet-arrow) { color: var(--pocket-ink); text-shadow: none; }
-#root :is(.modal,.build-menu) { background: var(--pocket-panel); }
-#root .overlay { background: #23352c8c; backdrop-filter: none; }
+#root .modal-title {
+  font-size: 17px;
+}
+#root :is(.modal-body, .modal-body h3, .money .cash, .money .sub, .sheet-arrow) {
+  color: var(--pocket-ink);
+  text-shadow: none;
+}
+#root :is(.modal, .build-menu) {
+  background: var(--pocket-panel);
+}
+#root .overlay {
+  background: #23352c8c;
+  backdrop-filter: none;
+}
 
 /* A/B-like controls; no size or positioning changes to movement pads. */
-#root :is(.tool,.btn,.choice,.seg button,.world-choice,.world-actions button,
-  .world-import,.world-session button,.world-disconnected button,.version-button,
-  .version-update,.walk-menu-item,.quick-slots button,.quick-options button,
-  .build-history button,.aim-buttons button,.tool-card,.dealer-model,.tuner-option,
-  .ex-row,.job-card,.looks-chip,.looks-primary,.drive-actions button,.build-fab,.map-fab,.erase-fab,.drive-view,
-  .quick-meta button,.door-prompt) {
+#root
+  :is(
+    .tool,
+    .btn,
+    .choice,
+    .seg button,
+    .world-choice,
+    .world-actions button,
+    .world-import,
+    .world-session button,
+    .world-disconnected button,
+    .version-button,
+    .version-update,
+    .walk-menu-item,
+    .quick-slots button,
+    .quick-options button,
+    .build-history button,
+    .aim-buttons button,
+    .tool-card,
+    .dealer-model,
+    .tuner-option,
+    .ex-row,
+    .job-card,
+    .looks-chip,
+    .looks-primary,
+    .drive-actions button,
+    .build-fab,
+    .map-fab,
+    .erase-fab,
+    .drive-view,
+    .quick-meta button,
+    .door-prompt
+  ) {
   background: var(--pocket-paper);
   border: 2px solid var(--pocket-line);
   border-radius: 3px;
-  box-shadow: 0 3px 0 var(--pocket-line), inset 1px 1px 0 #fffdf4;
+  box-shadow:
+    0 3px 0 var(--pocket-line),
+    inset 1px 1px 0 #fffdf4;
   color: var(--pocket-ink);
   font-family: inherit;
   text-shadow: none;
   transition: none;
 }
-#root :is(.tool,.btn,.choice,.world-choice,.world-actions button,.world-import,
-  .walk-menu-item,.tool-card,.dealer-model,.tuner-option,.version-button):hover:not(:disabled) {
+#root
+  :is(
+    .tool,
+    .btn,
+    .choice,
+    .world-choice,
+    .world-actions button,
+    .world-import,
+    .walk-menu-item,
+    .tool-card,
+    .dealer-model,
+    .tuner-option,
+    .version-button
+  ):hover:not(:disabled) {
   background: #e0e5bd;
   border-color: var(--pocket-ink);
   color: var(--pocket-ink);
 }
-#root :is(.tool.on,.btn.on,.choice.on,.seg button.on,.tool-card.on,
-  .quick-slots button[aria-pressed=true],.dealer-model.on,.tuner-option.on,.ex-row.on,
-  .looks-chip[aria-pressed=true]) {
+#root
+  :is(
+    .tool.on,
+    .btn.on,
+    .choice.on,
+    .seg button.on,
+    .tool-card.on,
+    .quick-slots button[aria-pressed='true'],
+    .dealer-model.on,
+    .tuner-option.on,
+    .ex-row.on,
+    .looks-chip[aria-pressed='true']
+  ) {
   background: var(--pocket-selected);
   border-color: var(--pocket-ink);
-  box-shadow: 0 3px 0 var(--pocket-ink), inset 1px 1px 0 #90ae75;
+  box-shadow:
+    0 3px 0 var(--pocket-ink),
+    inset 1px 1px 0 #90ae75;
   color: #faf7de;
 }
-#root :is(.tool.on,.btn.on,.choice.on,.tool-card.on,.world-primary):hover:not(:disabled) {
+#root :is(.tool.on, .btn.on, .choice.on, .tool-card.on, .world-primary):hover:not(:disabled) {
   background: var(--pocket-selected);
   color: #faf7de;
 }
-#root :is(.choice.on small,.tool-card.on .tool-card-desc,.dealer-model.on small,
-  .dealer-model.on span,.tuner-option.on small,.tuner-option.on span) { color: #e1e9be; }
-#root :is(.btn.primary,.world-primary,.build-menu-done,.aim-place,.build-fab.holding) {
+#root
+  :is(
+    .choice.on small,
+    .tool-card.on .tool-card-desc,
+    .dealer-model.on small,
+    .dealer-model.on span,
+    .tuner-option.on small,
+    .tuner-option.on span
+  ) {
+  color: #e1e9be;
+}
+#root :is(.btn.primary, .world-primary, .build-menu-done, .aim-place, .build-fab.holding) {
   background: var(--pocket-selected);
   border-color: var(--pocket-ink);
   color: #faf7de;
   font-weight: 700;
 }
-#root :is(.btn.danger,.tool.danger) { border-color: var(--pocket-red); color: var(--pocket-red); }
-#root :is(.tool,.btn,.choice,.world-choice,.tool-card,.walk-menu-item,.quick-slots button,
-  .quick-options button,.build-history button,.aim-buttons button,.build-fab,.map-fab,.erase-fab):active:not(:disabled) {
+#root :is(.btn.danger, .tool.danger) {
+  border-color: var(--pocket-red);
+  color: var(--pocket-red);
+}
+#root
+  :is(
+    .tool,
+    .btn,
+    .choice,
+    .world-choice,
+    .tool-card,
+    .walk-menu-item,
+    .quick-slots button,
+    .quick-options button,
+    .build-history button,
+    .aim-buttons button,
+    .build-fab,
+    .map-fab,
+    .erase-fab
+  ):active:not(:disabled) {
   box-shadow: inset 2px 2px 0 #29392f50;
 }
-#root :is(button,input,select,textarea,summary,a):focus-visible {
+#root :is(button, input, select, textarea, summary, a):focus-visible {
   outline: 3px solid var(--pocket-red);
   outline-offset: 3px;
 }
-#root button:disabled { opacity: .45; box-shadow: none; }
-#root :is(.btn,.tool,.world-choice,.world-actions button,.world-import) { overflow-wrap: anywhere; }
-#root :is(.tool .key,kbd) {
+#root button:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+}
+#root :is(.btn, .tool, .world-choice, .world-actions button, .world-import) {
+  overflow-wrap: anywhere;
+}
+#root :is(.tool .key, kbd) {
   color: var(--pocket-ink);
   background: var(--pocket-lcd);
   border: 1px solid var(--pocket-line);
@@ -130,15 +259,35 @@
 }
 
 /* LCD-style lists and fields. Real-world prices and colour swatches keep their meaning. */
-#root :is(.card,.mat-current,.mat-picker,.swatches,.dealer-confirm,.ride-stage,
-  .tuner-quote,.ex-summary,.designer-controls,.world-member,.shop-item) {
+#root
+  :is(
+    .card,
+    .mat-current,
+    .mat-picker,
+    .swatches,
+    .dealer-confirm,
+    .ride-stage,
+    .tuner-quote,
+    .ex-summary,
+    .designer-controls,
+    .world-member,
+    .shop-item
+  ) {
   background: #f9f6e7;
   color: var(--pocket-ink);
   border-color: var(--pocket-line);
   border-radius: 2px;
   box-shadow: none;
 }
-#root :is(input[type=text],input[type=url],input[type=number],select,textarea,.designer-name),
+#root
+  :is(
+    input[type='text'],
+    input[type='url'],
+    input[type='number'],
+    select,
+    textarea,
+    .designer-name
+  ),
 #root .world-field input {
   color: var(--pocket-ink);
   background: #dbe3ba;
@@ -147,32 +296,91 @@
   box-shadow: inset 2px 2px 0 #29392f20;
   font-family: inherit;
 }
-#root input::placeholder { color: #637557; }
-#root :is(.link-btn,.shop-kind,.mat-current.open) { color: var(--pocket-selected); }
-#root :is(.swatch,.car-colors button) { border-radius: 2px; }
-#root :is(.swatch.on,.car-colors button[aria-pressed=true]) { outline: 2px solid var(--pocket-ink); outline-offset: 2px; }
-#root input:is([type=range],[type=checkbox]) { accent-color: var(--pocket-selected); }
-#root .bar { background: #c0c6a5; border-radius: 0; }
-#root .bar i { background: var(--pocket-selected); }
-#root .seg { border-radius: 2px; }
+#root input::placeholder {
+  color: #637557;
+}
+#root :is(.link-btn, .shop-kind, .mat-current.open) {
+  color: var(--pocket-selected);
+}
+#root :is(.swatch, .car-colors button) {
+  border-radius: 2px;
+}
+#root :is(.swatch.on, .car-colors button[aria-pressed='true']) {
+  outline: 2px solid var(--pocket-ink);
+  outline-offset: 2px;
+}
+#root input:is([type='range'], [type='checkbox']) {
+  accent-color: var(--pocket-selected);
+}
+#root .bar {
+  background: #c0c6a5;
+  border-radius: 0;
+}
+#root .bar i {
+  background: var(--pocket-selected);
+}
+#root .seg {
+  border-radius: 2px;
+}
 
 /* In-game readouts: keep the scene clear; only the HUD has an LCD surface. */
-#root :is(.topbar .money,.touch-cash,.walk-cash,.drive-hud,.quick-meta,.levelbar) { background: var(--pocket-lcd); }
-#root :is(.chip.building,.tool.chip.go) { background: #e7d592; color: var(--pocket-ink); border-color: #947944; }
-#root .tool.chip.warn { background: #f2d3b3; color: var(--pocket-red); }
-#root .controls-help { background: var(--pocket-paper); }
-#root .controls-help summary { color: var(--pocket-selected); }
-#root .quick-slots { background: var(--pocket-panel); }
-#root .quick-tools:empty { display: none; }
+#root :is(.topbar .money, .touch-cash, .walk-cash, .drive-hud, .quick-meta, .levelbar) {
+  background: var(--pocket-lcd);
+}
+#root :is(.chip.building, .tool.chip.go) {
+  background: #e7d592;
+  color: var(--pocket-ink);
+  border-color: #947944;
+}
+#root .tool.chip.warn {
+  background: #f2d3b3;
+  color: var(--pocket-red);
+}
+#root .controls-help {
+  background: var(--pocket-paper);
+}
+#root .controls-help summary {
+  color: var(--pocket-selected);
+}
+#root .quick-slots {
+  background: var(--pocket-panel);
+}
+#root .quick-tools:empty {
+  display: none;
+}
 /* スマホは道具バーが無いので、上の帯そのものは枠を描かない（中身が無いと緑の横線だけが残る） */
-#root .app.touch .quick-tools { background: transparent; border: 0; box-shadow: none; width: max-content; max-width: calc(100% - 16px); }
-#root .quick-meta { border-color: var(--pocket-line); border-radius: 0; }
-#root .quick-meta span { color: var(--pocket-ink); }
-#root .app.walk:not(.touch) .door-prompts { bottom: calc(var(--quick-tools-h,104px) + 22px); }
-#root .quick-swipe-hint { color: var(--pocket-muted); }
-#root .build-history { background: var(--pocket-panel); }
-#root .aim-message { background: var(--pocket-paper); color: var(--pocket-ink); border: 2px solid var(--pocket-ink); border-radius: 2px; }
-#root .drive-hud p { color: var(--pocket-ink); }
+#root .app.touch .quick-tools {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  width: max-content;
+  max-width: calc(100% - 16px);
+}
+#root .quick-meta {
+  border-color: var(--pocket-line);
+  border-radius: 0;
+}
+#root .quick-meta span {
+  color: var(--pocket-ink);
+}
+#root .app.walk:not(.touch) .door-prompts {
+  bottom: calc(var(--quick-tools-h, 104px) + 22px);
+}
+#root .quick-swipe-hint {
+  color: var(--pocket-muted);
+}
+#root .build-history {
+  background: var(--pocket-panel);
+}
+#root .aim-message {
+  background: var(--pocket-paper);
+  color: var(--pocket-ink);
+  border: 2px solid var(--pocket-ink);
+  border-radius: 2px;
+}
+#root .drive-hud p {
+  color: var(--pocket-ink);
+}
 #root .app.touch .drive-hud {
   background: transparent;
   border: 0;
@@ -186,37 +394,84 @@
   border-radius: 3px;
   box-shadow: 2px 2px 0 #29392f60;
 }
-#root .app.touch .drive-model { color: var(--pocket-ink); }
-#root .drive-speed { font-family: 'MS Gothic', monospace; letter-spacing: .04em; }
-#root .vehicle-roster { background: var(--pocket-paper); }
-#root :is(.touch-btn,.touch-stick,.touch-stick-knob) { backdrop-filter: none; }
-#root .touch-btn { background: var(--pocket-paper); color: var(--pocket-ink); border: 2px solid var(--pocket-ink); box-shadow: 2px 2px 0 #29392f60; }
-#root .touch-btn:active { background: var(--pocket-lcd); }
-#root .joystick { background: #e8e8cd70; border-color: var(--pocket-ink); box-shadow: 2px 2px 0 #29392f60; }
-#root .joystick-knob { background: var(--pocket-paper); box-shadow: 2px 2px 0 #29392f80; }
-#root :is(.build-fab,.map-fab,.erase-fab) { background: var(--pocket-lcd); }
-#root .erase-fab.on { background: var(--pocket-red); border-color: var(--pocket-ink); color: #faf7de; }
+#root .app.touch .drive-model {
+  color: var(--pocket-ink);
+}
+#root .drive-speed {
+  font-family: 'MS Gothic', monospace;
+  letter-spacing: 0.04em;
+}
+#root .vehicle-roster {
+  background: var(--pocket-paper);
+}
+#root :is(.touch-btn, .touch-stick, .touch-stick-knob) {
+  backdrop-filter: none;
+}
+#root .touch-btn {
+  background: var(--pocket-paper);
+  color: var(--pocket-ink);
+  border: 2px solid var(--pocket-ink);
+  box-shadow: 2px 2px 0 #29392f60;
+}
+#root .touch-btn:active {
+  background: var(--pocket-lcd);
+}
+#root .joystick {
+  background: #e8e8cd70;
+  border-color: var(--pocket-ink);
+  box-shadow: 2px 2px 0 #29392f60;
+}
+#root .joystick-knob {
+  background: var(--pocket-paper);
+  box-shadow: 2px 2px 0 #29392f80;
+}
+#root :is(.build-fab, .map-fab, .erase-fab) {
+  background: var(--pocket-lcd);
+}
+#root .erase-fab.on {
+  background: var(--pocket-red);
+  border-color: var(--pocket-ink);
+  color: #faf7de;
+}
 
 /* Shop screens are game menus as well, rather than separate web storefronts. */
-#root :is(.boutique-modal,.looks-modal,.exchange-modal,.dealer-detail,.dealer-models) { color: var(--pocket-ink); }
-#root :is(.boutique-masthead,.looks-header,.ex-status) { background: var(--pocket-lcd); border-color: var(--pocket-line); }
-#root :is(.boutique-masthead h1,.dealer-intro,.boutique-modal .modal-title,.dealer-detail h2) { font-family: inherit; color: var(--pocket-ink); font-weight: 700; }
-#root :is(.boutique-masthead,.boutique-balance) { padding: 12px; }
-#root :is(.store-eyebrow,.boutique-masthead p,.boutique-balance small,.shop-note) { color: var(--pocket-muted); }
-#root :is(.dealer-preview,.boutique-preview,.looks-preview) { border: 2px solid var(--pocket-line); border-radius: 2px; }
+#root :is(.boutique-modal, .looks-modal, .exchange-modal, .dealer-detail, .dealer-models) {
+  color: var(--pocket-ink);
+}
+#root :is(.boutique-masthead, .looks-header, .ex-status) {
+  background: var(--pocket-lcd);
+  border-color: var(--pocket-line);
+}
+#root :is(.boutique-masthead h1, .dealer-intro, .boutique-modal .modal-title, .dealer-detail h2) {
+  font-family: inherit;
+  color: var(--pocket-ink);
+  font-weight: 700;
+}
+#root :is(.boutique-masthead, .boutique-balance) {
+  padding: 12px;
+}
+#root :is(.store-eyebrow, .boutique-masthead p, .boutique-balance small, .shop-note) {
+  color: var(--pocket-muted);
+}
+#root :is(.dealer-preview, .boutique-preview, .looks-preview) {
+  border: 2px solid var(--pocket-line);
+  border-radius: 2px;
+}
 
 /* Cartridge title screen: the small pixel town is UI artwork, not a scene filter. */
 #root .world-launch {
   background-color: #d5d2bd;
-  background-image: radial-gradient(#9aab862e 1px,transparent 1px);
+  background-image: radial-gradient(#9aab862e 1px, transparent 1px);
   background-size: 6px 6px;
   padding: 24px 18px;
 }
 #root .world-launch::before,
 #root .world-card::before,
-#root .world-glow { display: none; }
+#root .world-glow {
+  display: none;
+}
 #root .world-card {
-  width: min(100%,560px);
+  width: min(100%, 560px);
   padding: 22px;
   border: 4px double var(--pocket-ink);
   border-radius: 4px;
@@ -234,89 +489,246 @@
   text-align: center;
   overflow: hidden;
 }
-#root .world-eyebrow { margin: 0 0 10px; color: var(--pocket-ink); font-size: 11px; letter-spacing: .14em; }
+#root .world-eyebrow {
+  margin: 0 0 10px;
+  color: var(--pocket-ink);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+}
 #root .world-card h1 {
   margin: 0;
   color: var(--pocket-ink);
-  font-family: 'Consolas','MS Gothic',monospace;
-  font-size: clamp(28px,5.5vw,46px);
+  font-family: 'Consolas', 'MS Gothic', monospace;
+  font-size: clamp(28px, 5.5vw, 46px);
   font-weight: 900;
   line-height: 1.12;
-  letter-spacing: -.04em;
+  letter-spacing: -0.04em;
   text-shadow: 2px 2px 0 #eef0cb;
   background: none;
   -webkit-background-clip: border-box;
   -webkit-text-fill-color: var(--pocket-ink);
   filter: none;
 }
-#root .world-subtitle { margin: 10px 0 6px; font-size: 13px; }
-#root .pocket-town { display: block; width: 100%; height: 68px; color: var(--pocket-ink); image-rendering: pixelated; }
-#root .world-field { gap: 6px; font-size: 13px; }
-#root .world-field input { font-size: 16px; padding: 11px 12px; }
-#root .world-choices { gap: 12px; margin: 14px 0 22px; }
-#root .world-choice { padding: 14px 12px; gap: 12px; text-align: left; min-height: 76px; }
-#root .world-choice::before { display: none; }
-#root .world-choice strong { font-size: 16px; letter-spacing: .025em; }
-#root .world-choice span span { font-size: 11px; color: var(--pocket-muted); }
-#root .world-primary span span { color: #e4edc4; }
-#root .world-choice .choice-icon {
-  display: grid; place-items: center; width: 34px; height: 34px; flex: 0 0 34px;
-  background: var(--pocket-lcd); color: var(--pocket-ink); border: 2px solid var(--pocket-ink); border-radius: 2px;
-  font: 700 20px 'Courier New',monospace;
+#root .world-subtitle {
+  margin: 10px 0 6px;
+  font-size: 13px;
 }
-#root .world-primary .choice-icon { background: #dfd5a1; color: var(--pocket-ink); }
-#root .world-card details { padding: 10px 0; border-color: var(--pocket-line); }
-#root .world-card summary { color: var(--pocket-ink); }
-#root .world-card summary::before { color: var(--pocket-selected); }
-#root .world-note { line-height: 1.7; }
-#root .world-error { background: #f2d5bc; color: #76343d; border: 2px solid var(--pocket-red); border-radius: 2px; }
-#root .world-launch .app-version { border-color: var(--pocket-line); color: var(--pocket-muted); }
-#root .world-launch .version-button { color: var(--pocket-ink); }
-#root .world-launch .version-current strong { color: var(--pocket-ink); }
-#root .world-launch .version-status.current { color: var(--pocket-selected); }
-#root .world-launch :is(.version-status.update,.version-error) { color: var(--pocket-red); }
-#root :is(.ex-row,.garment,.job-card) {
+#root .pocket-town {
+  display: block;
+  width: 100%;
+  height: 68px;
+  color: var(--pocket-ink);
+  image-rendering: pixelated;
+}
+#root .world-field {
+  gap: 6px;
+  font-size: 13px;
+}
+#root .world-field input {
+  font-size: 16px;
+  padding: 11px 12px;
+}
+#root .world-choices {
+  gap: 12px;
+  margin: 14px 0 22px;
+}
+#root .world-choice {
+  padding: 14px 12px;
+  gap: 12px;
+  text-align: left;
+  min-height: 76px;
+}
+#root .world-choice::before {
+  display: none;
+}
+#root .world-choice strong {
+  font-size: 16px;
+  letter-spacing: 0.025em;
+}
+#root .world-choice span span {
+  font-size: 11px;
+  color: var(--pocket-muted);
+}
+#root .world-primary span span {
+  color: #e4edc4;
+}
+#root .world-choice .choice-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  background: var(--pocket-lcd);
+  color: var(--pocket-ink);
+  border: 2px solid var(--pocket-ink);
+  border-radius: 2px;
+  font:
+    700 20px 'Courier New',
+    monospace;
+}
+#root .world-primary .choice-icon {
+  background: #dfd5a1;
+  color: var(--pocket-ink);
+}
+#root .world-card details {
+  padding: 10px 0;
+  border-color: var(--pocket-line);
+}
+#root .world-card summary {
+  color: var(--pocket-ink);
+}
+#root .world-card summary::before {
+  color: var(--pocket-selected);
+}
+#root .world-note {
+  line-height: 1.7;
+}
+#root .world-error {
+  background: #f2d5bc;
+  color: #76343d;
+  border: 2px solid var(--pocket-red);
+  border-radius: 2px;
+}
+#root .world-launch .app-version {
+  border-color: var(--pocket-line);
+  color: var(--pocket-muted);
+}
+#root .world-launch .version-button {
+  color: var(--pocket-ink);
+}
+#root .world-launch .version-current strong {
+  color: var(--pocket-ink);
+}
+#root .world-launch .version-status.current {
+  color: var(--pocket-selected);
+}
+#root .world-launch :is(.version-status.update, .version-error) {
+  color: var(--pocket-red);
+}
+#root :is(.ex-row, .garment, .job-card) {
   background: var(--pocket-paper);
   color: var(--pocket-ink);
   border: 2px solid var(--pocket-line);
   border-radius: 2px;
   box-shadow: 0 2px 0 var(--pocket-line);
 }
-#root .ex-row.on { background: var(--pocket-selected); color: #faf7de; border-color: var(--pocket-ink); }
-#root :is(.ex-chart,.ex-trade>div,.garment-image) { border-radius: 2px; border-color: var(--pocket-line); }
-#root .world-import { padding: 8px 12px; }
+#root .ex-row.on {
+  background: var(--pocket-selected);
+  color: #faf7de;
+  border-color: var(--pocket-ink);
+}
+#root :is(.ex-chart, .ex-trade > div, .garment-image) {
+  border-radius: 2px;
+  border-color: var(--pocket-line);
+}
+#root .world-import {
+  padding: 8px 12px;
+}
 
 @media (max-width: 480px) {
-  #root .world-launch { padding: 16px 12px; }
-  #root .world-card { padding: 16px; }
-  #root .pocket-title-screen { padding: 12px 10px 0; margin-bottom: 16px; }
-  #root .world-choice { padding: 12px 10px; }
-  #root .world-choice strong { font-size: 14px; }
-  #root :is(.world-actions button,.world-import) { min-height: 44px; }
+  #root .world-launch {
+    padding: 16px 12px;
+  }
+  #root .world-card {
+    padding: 16px;
+  }
+  #root .pocket-title-screen {
+    padding: 12px 10px 0;
+    margin-bottom: 16px;
+  }
+  #root .world-choice {
+    padding: 12px 10px;
+  }
+  #root .world-choice strong {
+    font-size: 14px;
+  }
+  #root :is(.world-actions button, .world-import) {
+    min-height: 44px;
+  }
 }
 @media (max-height: 500px) and (orientation: landscape) {
-  #root .world-launch { padding-block: 10px; }
-  #root .pocket-title-screen { padding-top: 8px; }
-  #root .pocket-town { height: 40px; }
+  #root .world-launch {
+    padding-block: 10px;
+  }
+  #root .pocket-title-screen {
+    padding-top: 8px;
+  }
+  #root .pocket-town {
+    height: 40px;
+  }
   /* 横向きのスマホ：左に題字、右に名前と「ひとりで遊ぶ」「みんなのワールドで遊ぶ」を並べて、2つとも最初の画面に入れる（#174 の横向きの2列と同じ考え） */
-  #root .world-card { width: min(100%, 800px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 20px; align-items: start; }
-  #root .world-card > * { grid-column: 2; min-width: 0; }
+  #root .world-card {
+    width: min(100%, 800px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 20px;
+    align-items: start;
+  }
+  #root .world-card > * {
+    grid-column: 2;
+    min-width: 0;
+  }
   /* 左の題字の枠は右の列の高さいっぱいに伸ばす（下が空かないように）。題字・ひとこと・家の絵は、最初に見えている部分の上下の真ん中に置く */
-  #root .world-card > .pocket-title-screen { grid-column: 1; grid-row: 1 / span 20; align-self: stretch; margin: 0; padding: 16px; box-sizing: border-box; }
-  #root .pocket-title-body { height: calc(100dvh - 72px); max-height: 100%; display: flex; flex-direction: column; justify-content: center; }
-  #root .world-card > .pocket-title-screen .pocket-town { height: 56px; margin-top: 10px; }
-  #root .world-card > .world-field { margin-top: 0; }
-  #root .world-choices { margin: 12px 0 14px; }
-  #root .world-choice { min-height: 64px; padding-block: 10px; }
+  #root .world-card > .pocket-title-screen {
+    grid-column: 1;
+    grid-row: 1 / span 20;
+    align-self: stretch;
+    margin: 0;
+    padding: 16px;
+    box-sizing: border-box;
+  }
+  #root .pocket-title-body {
+    height: calc(100dvh - 72px);
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  #root .world-card > .pocket-title-screen .pocket-town {
+    height: 56px;
+    margin-top: 10px;
+  }
+  #root .world-card > .world-field {
+    margin-top: 0;
+  }
+  #root .world-choices {
+    margin: 12px 0 14px;
+  }
+  #root .world-choice {
+    min-height: 64px;
+    padding-block: 10px;
+  }
 }
-@media (prefers-reduced-motion: reduce) { #root :is(button,.choice,.tool) { transition: none; } }
+@media (prefers-reduced-motion: reduce) {
+  #root :is(button, .choice, .tool) {
+    transition: none;
+  }
+}
 
 /* スマホ：ドアを開ける・座る・クローゼットなどのボタンは右手の親指で押せるよう、右下の 削除・建てる の列のすぐ左に置く（しんご 2026-11-09） */
-#root .app.touch.walk .door-prompts { left: auto; right: calc(104px + var(--safe-r)); transform: none; bottom: calc(96px + var(--safe-b)); flex-direction: column; align-items: flex-end; }
+#root .app.touch.walk .door-prompts {
+  left: auto;
+  right: calc(104px + var(--safe-r));
+  transform: none;
+  bottom: calc(96px + var(--safe-b));
+  flex-direction: column;
+  align-items: flex-end;
+}
 /* 縦持ちは横に余裕がないので、削除・建てる の列の真上に置く（スティックにも重ならない） */
-@media (orientation: portrait) { #root .app.touch.walk .door-prompts { right: calc(16px + var(--safe-r)); bottom: calc(164px + var(--safe-b)); } }
-@media (orientation: portrait) { #root .app.touch.walk:has(.aim-buttons button) .door-prompts { bottom: calc(226px + var(--safe-b)); } }
+@media (orientation: portrait) {
+  #root .app.touch.walk .door-prompts {
+    right: calc(16px + var(--safe-r));
+    bottom: calc(164px + var(--safe-b));
+  }
+}
+@media (orientation: portrait) {
+  #root .app.touch.walk:has(.aim-buttons button) .door-prompts {
+    bottom: calc(226px + var(--safe-b));
+  }
+}
 
 /* パネル（不動産屋・カジノ・バイトなど）を開いている間は、後ろの画面のボタンや文字（上のバー・所持金・地図ボタン・歩きモードの説明など）を隠す。
    パネルの端から半分だけはみ出して重なって見えていた（2026-11-10）。3D画面（canvas）とお知らせ（toast）はそのまま */
-#root .app.has-overlay:not(.photo-mode) > :not(.overlay):not(.toast):not(:has(canvas)) { visibility: hidden; }
+#root .app.has-overlay:not(.photo-mode) > :not(.overlay):not(.toast):not(:has(canvas)) {
+  visibility: hidden;
+}

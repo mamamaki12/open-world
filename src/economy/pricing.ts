@@ -55,22 +55,41 @@ export function partCosts(house: House): PartCost[] {
   const area = (r: { x0: number; z0: number; x1: number; z1: number }) =>
     Math.abs(r.x1 - r.x0) * Math.abs(r.z1 - r.z0) * GRID * GRID;
   for (const f of house.floors) {
-    const unit = (f.level === 0 ? STRUCTURE.groundFloor : STRUCTURE.upperFloor) + materialPrice(f.finish.material);
+    const unit =
+      (f.level === 0 ? STRUCTURE.groundFloor : STRUCTURE.upperFloor) +
+      materialPrice(f.finish.material);
     out.push({ category: 'floor', id: f.id, cost: area(f) * unit, key: JSON.stringify(f) });
   }
   for (const w of house.walls) {
     const side = wallOutsideSide(house, w);
     // 屋外に面する側には外壁材、室内側には内装材がかかる
     const outsideFaces = side === 2 ? 2 : side === 0 ? 0 : 1;
-    const finishUnit = outsideFaces * materialPrice(w.exterior.material) + (2 - outsideFaces) * materialPrice(w.interior.material);
+    const finishUnit =
+      outsideFaces * materialPrice(w.exterior.material) +
+      (2 - outsideFaces) * materialPrice(w.interior.material);
     const face = wallLength(w) * wallHeight(w);
-    out.push({ category: 'wall', id: w.id, cost: face * (STRUCTURE.wall + finishUnit), key: JSON.stringify(w) });
+    out.push({
+      category: 'wall',
+      id: w.id,
+      cost: face * (STRUCTURE.wall + finishUnit),
+      key: JSON.stringify(w),
+    });
   }
   for (const o of house.openings) {
-    out.push({ category: 'opening', id: o.id, cost: openingPrice(o.type) * getSashType(o.sash).priceRate, key: JSON.stringify(o) });
+    out.push({
+      category: 'opening',
+      id: o.id,
+      cost: openingPrice(o.type) * getSashType(o.sash).priceRate,
+      key: JSON.stringify(o),
+    });
   }
   for (const s of house.stairs) {
-    out.push({ category: 'stair', id: s.id, cost: STRUCTURE.stair + STRUCTURE.stairFinishArea * materialPrice(s.finish.material), key: JSON.stringify(s) });
+    out.push({
+      category: 'stair',
+      id: s.id,
+      cost: STRUCTURE.stair + STRUCTURE.stairFinishArea * materialPrice(s.finish.material),
+      key: JSON.stringify(s),
+    });
   }
   for (const r of house.roofs) {
     const w = Math.abs(r.x1 - r.x0) * GRID + 2 * r.overhang;
@@ -81,7 +100,12 @@ export function partCosts(house: House): PartCost[] {
   }
   for (const f of house.furniture) {
     // 位置や向きを変えるだけならお金はかからない（種類と色だけを比べる）
-    out.push({ category: 'furniture', id: f.id, cost: f.design ? designPrice(furnitureDef(f)) : furniturePrice(f.type), key: `${f.type}:${f.color}` });
+    out.push({
+      category: 'furniture',
+      id: f.id,
+      cost: f.design ? designPrice(furnitureDef(f)) : furniturePrice(f.type),
+      key: `${f.type}:${f.color}`,
+    });
   }
   for (const p of out) p.cost = Math.round(p.cost / 1000) * 1000;
   return out;
@@ -95,7 +119,10 @@ export interface Estimate {
 }
 
 function sum(list: PartCost[]): Estimate {
-  const byCategory = { floor: 0, wall: 0, opening: 0, stair: 0, roof: 0, furniture: 0 } as Record<CostCategory, number>;
+  const byCategory = { floor: 0, wall: 0, opening: 0, stair: 0, roof: 0, furniture: 0 } as Record<
+    CostCategory,
+    number
+  >;
   let total = 0;
   for (const p of list) {
     byCategory[p.category] += p.cost;
@@ -151,7 +178,9 @@ export interface Quality {
 /** 家の品質係数。設備がそろっていて、明るく、屋根がちゃんとかかっているほど高い */
 export function quality(house: House): Quality {
   const has = (type: string) => house.furniture.some((f) => f.type === type);
-  const floorArea = house.floors.filter((f) => f.kind !== 'terrace').reduce((a, f) => a + Math.abs(f.x1 - f.x0) * Math.abs(f.z1 - f.z0) * GRID * GRID, 0);
+  const floorArea = house.floors
+    .filter((f) => f.kind !== 'terrace')
+    .reduce((a, f) => a + Math.abs(f.x1 - f.x0) * Math.abs(f.z1 - f.z0) * GRID * GRID, 0);
   const windows = house.openings.filter((o) => o.kind === 'window').length;
   const entrance = house.openings.some((o) => o.type.startsWith('entrance'));
   const topLevel = house.floors.reduce((m, f) => Math.max(m, f.level), 0);
@@ -164,7 +193,9 @@ export function quality(house: House): Quality {
   const roofed = topArea > 0 && roofArea >= topArea * 0.9;
   const needsStair = topLevel > 0;
   const exteriorMaterials = new Set(house.walls.map((w) => w.exterior.material));
-  const decor = house.furniture.filter((f) => ['plant', 'rug', 'shelf', 'sofa', 'tv'].includes(f.type)).length;
+  const decor = house.furniture.filter((f) =>
+    ['plant', 'rug', 'shelf', 'sofa', 'tv'].includes(f.type),
+  ).length;
 
   const items: QualityItem[] = [
     { label: '玄関ドアがある', ok: entrance, value: 0.05 },
@@ -172,12 +203,21 @@ export function quality(house: House): Quality {
     { label: 'お風呂がある', ok: has('bath'), value: 0.1 },
     { label: 'トイレがある', ok: has('toilet'), value: 0.08 },
     { label: 'ベッドがある', ok: has('bed-double') || has('bed-single'), value: 0.05 },
-    { label: '窓が十分ある（床15m²に1つ以上）', ok: floorArea > 0 && windows >= floorArea / 15, value: 0.07 },
+    {
+      label: '窓が十分ある（床15m²に1つ以上）',
+      ok: floorArea > 0 && windows >= floorArea / 15,
+      value: 0.07,
+    },
     { label: '家具・インテリアが充実（4つ以上）', ok: decor >= 4, value: 0.05 },
-    { label: '外壁の素材が2種類以内（統一感）', ok: house.walls.length > 0 && exteriorMaterials.size <= 2, value: 0.05 },
+    {
+      label: '外壁の素材が2種類以内（統一感）',
+      ok: house.walls.length > 0 && exteriorMaterials.size <= 2,
+      value: 0.05,
+    },
     { label: '屋根がかかっている', ok: roofed, value: -0.3 },
   ];
-  if (needsStair) items.push({ label: '2階へ上がる階段がある', ok: house.stairs.length > 0, value: -0.3 });
+  if (needsStair)
+    items.push({ label: '2階へ上がる階段がある', ok: house.stairs.length > 0, value: -0.3 });
 
   let factor = 0.75;
   for (const it of items) {

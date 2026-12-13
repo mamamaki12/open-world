@@ -58,8 +58,10 @@ export function RaceGame({ kind }: { kind: RaceKind }) {
   unraced.current = phase === 'card' ? tickets.reduce((a, t) => a + t.stake, 0) : 0;
   useEffect(
     () => () => {
-      if (pending.current) useEconomy.getState().collect(pending.current.amount, pending.current.label);
-      if (unraced.current > 0) useEconomy.getState().collect(unraced.current, `${RACES[kind].title} 発売取り消し（返金）`);
+      if (pending.current)
+        useEconomy.getState().collect(pending.current.amount, pending.current.label);
+      if (unraced.current > 0)
+        useEconomy.getState().collect(unraced.current, `${RACES[kind].title} 発売取り消し（返金）`);
     },
     [kind],
   );
@@ -69,7 +71,8 @@ export function RaceGame({ kind }: { kind: RaceKind }) {
     const order = drawOrder(race, rng);
     const motion = makeMotion(race, order, rng);
     const total = tickets.reduce((a, t) => a + ticketPayout(race, probs, order, t), 0);
-    pending.current = total > 0 ? { amount: total, label: `${cfg.title} ${race.venue}${race.no}R 払戻` } : null;
+    pending.current =
+      total > 0 ? { amount: total, label: `${cfg.title} ${race.venue}${race.no}R 払戻` } : null;
     setResult({ order, motion, kimarite: kind === 'boat' ? boatKimarite(order[0], rng) : '' });
     setPhase('running');
   };
@@ -95,16 +98,38 @@ export function RaceGame({ kind }: { kind: RaceKind }) {
       {/* 横向きのスマホでは出走表・レース映像を左、券売機・払戻を右の列に並べる（ほかの画面では包みは無いのと同じ） */}
       <div className="casino-table-side">
         <RaceHeader race={race} />
-        {phase === 'card' && tickets.length > 0 && <RaceMoney spent={tickets.reduce((s,t)=>s+t.stake,0)} />}
-        {phase !== 'card' && result && <RaceView race={race} motion={result.motion} order={result.order} onDone={onDone} ticketPanel={<RaceTickets race={race} probs={probs} tickets={tickets} />} />}
+        {phase === 'card' && tickets.length > 0 && (
+          <RaceMoney spent={tickets.reduce((s, t) => s + t.stake, 0)} />
+        )}
+        {phase !== 'card' && result && (
+          <RaceView
+            race={race}
+            motion={result.motion}
+            order={result.order}
+            onDone={onDone}
+            ticketPanel={<RaceTickets race={race} probs={probs} tickets={tickets} />}
+          />
+        )}
         {phase === 'card' && <RaceCard race={race} probs={probs} />}
       </div>
       {phase !== 'running' && (
         <div className="casino-side">
-          {phase === 'done' && result && <ResultBoard race={race} probs={probs} result={result} tickets={tickets} onNext={next} />}
+          {phase === 'done' && result && (
+            <ResultBoard
+              race={race}
+              probs={probs}
+              result={result}
+              tickets={tickets}
+              onNext={next}
+            />
+          )}
           {phase === 'card' && (
             <>
-              <TicketMachine race={race} probs={probs} onBuy={(ts) => setTickets((cur) => [...cur, ...ts])} />
+              <TicketMachine
+                race={race}
+                probs={probs}
+                onBuy={(ts) => setTickets((cur) => [...cur, ...ts])}
+              />
               <PrintedTickets race={race} probs={probs} tickets={tickets} />
               <div className="row">
                 <button className="btn primary big-btn" onClick={start}>
@@ -210,15 +235,18 @@ function RaceCard({ race, probs }: { race: Race; probs: Probs }) {
                 <td className="mark">{r.mark}</td>
                 <td className="runner-name">
                   {r.name}
-                  {r.info['毛色'] && <small className="muted">（{iconText(r.info['毛色'])}）</small>}
+                  {r.info['毛色'] && (
+                    <small className="muted">（{iconText(r.info['毛色'])}）</small>
+                  )}
                 </td>
                 <td className="num">{popularity[r.index]}</td>
-                {showWin && <td className="num">{comboOdds(race, probs, 'win', [r.index])?.toFixed(1)}</td>}
+                {showWin && (
+                  <td className="num">{comboOdds(race, probs, 'win', [r.index])?.toFixed(1)}</td>
+                )}
                 {race.kind === 'horse' && <td>{r.style}</td>}
                 {infoKeys.map((k) => (
                   <td key={k}>{iconText(r.info[k])}</td>
                 ))}
-
               </tr>
             ))}
           </tbody>
@@ -260,7 +288,8 @@ function ResultBoard({
       <RaceMoney spent={spent} payout={total} />
       <section className="card">
         <div className="card-title">
-          着順（確定）{result.kimarite && <span className="kimarite">決まり手：{result.kimarite}</span>}
+          着順（確定）
+          {result.kimarite && <span className="kimarite">決まり手：{result.kimarite}</span>}
         </div>
         <table className="ledger compact">
           <thead>
@@ -320,10 +349,34 @@ function ResultBoard({
 }
 
 /** 全画面のレース内にも置くので、映像を止めずに買い目を見られる。 */
-export function RaceTickets({race,probs,tickets}:{race:Race;probs:Probs;tickets:Ticket[]}) {
-  if(!tickets.length)return <p>このレースの券は購入していません。</p>;
-  return <><RaceMoney spent={tickets.reduce((s,t)=>s+t.stake,0)}/><PrintedTickets race={race} probs={probs} tickets={tickets}/>
-    <details className="race-all-tickets"><summary>全ての買い目・金額（{tickets.length}通り）</summary><ul>
-    {tickets.map((t,i)=><li key={i}><b>{iconText(RACES[race.kind].betNames[t.type])}</b> {comboLabel(race,t.type,t.combo)} <span>{yen(t.stake)} · {comboOdds(race,probs,t.type,t.combo)?.toFixed(1)}倍</span></li>)}
-    </ul></details></>;
+export function RaceTickets({
+  race,
+  probs,
+  tickets,
+}: {
+  race: Race;
+  probs: Probs;
+  tickets: Ticket[];
+}) {
+  if (!tickets.length) return <p>このレースの券は購入していません。</p>;
+  return (
+    <>
+      <RaceMoney spent={tickets.reduce((s, t) => s + t.stake, 0)} />
+      <PrintedTickets race={race} probs={probs} tickets={tickets} />
+      <details className="race-all-tickets">
+        <summary>全ての買い目・金額（{tickets.length}通り）</summary>
+        <ul>
+          {tickets.map((t, i) => (
+            <li key={i}>
+              <b>{iconText(RACES[race.kind].betNames[t.type])}</b>{' '}
+              {comboLabel(race, t.type, t.combo)}{' '}
+              <span>
+                {yen(t.stake)} · {comboOdds(race, probs, t.type, t.combo)?.toFixed(1)}倍
+              </span>
+            </li>
+          ))}
+        </ul>
+      </details>
+    </>
+  );
 }

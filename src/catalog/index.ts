@@ -65,13 +65,7 @@ export interface SashTypeDef {
 }
 
 export type OpeningStyle =
-  | 'entrance'
-  | 'entranceDouble'
-  | 'swing'
-  | 'sliding'
-  | 'slidingWindow'
-  | 'casement'
-  | 'fix';
+  'entrance' | 'entranceDouble' | 'swing' | 'sliding' | 'slidingWindow' | 'casement' | 'fix';
 
 export interface OpeningDef {
   id: string;
@@ -89,8 +83,19 @@ export interface NamedColor {
 }
 
 export type Paint =
-  | 'main' | 'wood' | 'white' | 'black' | 'dark' | 'accent' | 'counter' | 'steel'
-  | 'water' | 'green' | 'soil' | 'stone' | 'terracotta';
+  | 'main'
+  | 'wood'
+  | 'white'
+  | 'black'
+  | 'dark'
+  | 'accent'
+  | 'counter'
+  | 'steel'
+  | 'water'
+  | 'green'
+  | 'soil'
+  | 'stone'
+  | 'terracotta';
 
 export interface FurniturePiece {
   shape: 'box' | 'cylinder' | 'sphere';
@@ -112,7 +117,12 @@ export interface FurnitureDef {
   mount?: { width: number; height: number; back: number };
   /** 原点を天井下面に置き、部品は下向きに配置する。 */
   ceiling?: boolean;
-  light?: { position: [number, number, number]; color: string; intensity: number; distance: number };
+  light?: {
+    position: [number, number, number];
+    color: string;
+    intensity: number;
+    distance: number;
+  };
   /** 外構・ガレージ部材は地面基準。部品ごとの衝突判定で車庫の内部を通れる。 */
   grounded?: boolean;
   collisionParts?: boolean;
@@ -131,10 +141,23 @@ export const SASH_COLORS = openingsData.sashColors as NamedColor[];
 export const PANEL_COLORS = openingsData.panelColors as NamedColor[];
 export const SASH_TYPES = openingsData.sashTypes as SashTypeDef[];
 export const FURNITURE: FurnitureDef[] = [
-  ...(furnitureData.types as FurnitureDef[]).map(f => f.id === 'nameplate' ? { ...f, mount: { width: .34, height: .13, back: .0125 } } :
-    f.id === 'floor-lamp' ? { ...f, category: 'lighting' as const,
-      light: { position: [0, 1.55, 0] as [number, number, number], color: '#ffd6a0', intensity: 3, distance: 5 },
-      parts: f.parts.map((p, i) => i === 2 ? { ...p, glow: true } : p) } : f),
+  ...(furnitureData.types as FurnitureDef[]).map((f) =>
+    f.id === 'nameplate'
+      ? { ...f, mount: { width: 0.34, height: 0.13, back: 0.0125 } }
+      : f.id === 'floor-lamp'
+        ? {
+            ...f,
+            category: 'lighting' as const,
+            light: {
+              position: [0, 1.55, 0] as [number, number, number],
+              color: '#ffd6a0',
+              intensity: 3,
+              distance: 5,
+            },
+            parts: f.parts.map((p, i) => (i === 2 ? { ...p, glow: true } : p)),
+          }
+        : f,
+  ),
   ...LIGHTING,
 ];
 
@@ -193,7 +216,10 @@ export const hasMovingParts = (def: FurnitureDef) => def.parts.some((p) => p.mov
 
 /** 家具の床面での大きさ（回転前、m）。部品の外形から求める */
 export function furnitureFootprint(def: FurnitureDef): { w: number; d: number } {
-  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  let minX = Infinity,
+    maxX = -Infinity,
+    minZ = Infinity,
+    maxZ = -Infinity;
   for (const p of def.parts) {
     minX = Math.min(minX, p.pos[0] - p.size[0] / 2);
     maxX = Math.max(maxX, p.pos[0] + p.size[0] / 2);
@@ -204,8 +230,18 @@ export function furnitureFootprint(def: FurnitureDef): { w: number; d: number } 
 }
 
 /** 家具の外形（回転前のローカル座標、m） */
-export function furnitureBounds(def: FurnitureDef): { minX: number; maxX: number; minZ: number; maxZ: number; top: number } {
-  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity, top = 0;
+export function furnitureBounds(def: FurnitureDef): {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+  top: number;
+} {
+  let minX = Infinity,
+    maxX = -Infinity,
+    minZ = Infinity,
+    maxZ = -Infinity,
+    top = 0;
   for (const p of def.parts) {
     minX = Math.min(minX, p.pos[0] - p.size[0] / 2);
     maxX = Math.max(maxX, p.pos[0] + p.size[0] / 2);

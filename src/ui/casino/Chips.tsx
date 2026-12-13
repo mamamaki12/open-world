@@ -28,7 +28,15 @@ function colorFor(v: number) {
   return CHIP_COLORS[c];
 }
 
-export function Chip({ value, size = 48, label, on, onClick, disabled, title }: {
+export function Chip({
+  value,
+  size = 48,
+  label,
+  on,
+  onClick,
+  disabled,
+  title,
+}: {
   value: number;
   size?: number;
   label?: string;
@@ -41,11 +49,29 @@ export function Chip({ value, size = 48, label, on, onClick, disabled, title }: 
   const light = bg === CHIP_COLORS[1_000] || bg === CHIP_COLORS[10_000_000];
   const text = label ?? chipLabel(value);
   const fontSize = Math.round(size * (text.length >= 4 ? 0.19 : text.length === 3 ? 0.23 : 0.27));
-  const style = { '--chip': bg, '--chip-ink': light ? '#222' : '#fff', width: size, height: size, fontSize } as CSSProperties;
+  const style = {
+    '--chip': bg,
+    '--chip-ink': light ? '#222' : '#fff',
+    width: size,
+    height: size,
+    fontSize,
+  } as CSSProperties;
   const content = <span>{iconText(text)}</span>;
-  if (!onClick) return <span className="ow-chip" style={style} title={title}>{content}</span>;
+  if (!onClick)
+    return (
+      <span className="ow-chip" style={style} title={title}>
+        {content}
+      </span>
+    );
   return (
-    <button type="button" className={`ow-chip${on ? ' on' : ''}`} style={style} onClick={onClick} disabled={disabled} title={title ?? yen(value)}>
+    <button
+      type="button"
+      className={`ow-chip${on ? ' on' : ''}`}
+      style={style}
+      onClick={onClick}
+      disabled={disabled}
+      title={title ?? yen(value)}
+    >
       {content}
     </button>
   );
@@ -67,14 +93,26 @@ export function ChipStack({ amount, max = 10 }: { amount: number; max?: number }
   return (
     <span className="chip-stack" aria-hidden>
       {chips.map((v, i) => (
-        <span key={i} className="stack-chip" style={{ '--chip': CHIP_COLORS[v], bottom: i * 4 } as CSSProperties} />
+        <span
+          key={i}
+          className="stack-chip"
+          style={{ '--chip': CHIP_COLORS[v], bottom: i * 4 } as CSSProperties}
+        />
       ))}
     </span>
   );
 }
 
 /** 当たったときに降ってくるコインと、真ん中の文字。key を変えると何度でも出る */
-export function WinBurst({ text, amount, level }: { text: string; amount: number; level: 0 | 1 | 2 }) {
+export function WinBurst({
+  text,
+  amount,
+  level,
+}: {
+  text: string;
+  amount: number;
+  level: 0 | 1 | 2;
+}) {
   const [alive, setAlive] = useState(true);
   useEffect(() => {
     const t = setTimeout(() => setAlive(false), level === 2 ? 4200 : 2600);
@@ -98,7 +136,16 @@ export function WinBurst({ text, amount, level }: { text: string; amount: number
         <i
           key={i}
           className="coin"
-          style={{ left: `${c.left}%`, animationDelay: `${c.delay}s`, animationDuration: `${c.dur}s`, width: c.size, height: c.size, '--spin': c.spin } as CSSProperties}
+          style={
+            {
+              left: `${c.left}%`,
+              animationDelay: `${c.delay}s`,
+              animationDuration: `${c.dur}s`,
+              width: c.size,
+              height: c.size,
+              '--spin': c.spin,
+            } as CSSProperties
+          }
         />
       ))}
       <div className="win-text">

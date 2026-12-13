@@ -1,7 +1,13 @@
 import { iconText } from '../AppIcon';
 // ルーレット（ヨーロピアン、0〜36）。台にチップを何か所でも置いて、ホイールに玉を投げる
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { WHEEL_ORDER, rouletteBetName, rouletteColor, roulettePayout, spinRoulette } from '../../economy/casino';
+import {
+  WHEEL_ORDER,
+  rouletteBetName,
+  rouletteColor,
+  roulettePayout,
+  spinRoulette,
+} from '../../economy/casino';
 import type { RouletteBet } from '../../economy/casino';
 import { yen } from '../../economy/money';
 import { useEconomy } from '../../state/economy';
@@ -33,10 +39,28 @@ const SPOTS: Spot[] = [
   { bet: { kind: 'number', number: 0 }, label: '0', col: '1', row: '1 / 4', cls: 'num green zero' },
   ...Array.from({ length: 36 }, (_, i) => {
     const n = i + 1;
-    return { bet: { kind: 'number', number: n } as RouletteBet, label: String(n), col: String(2 + Math.floor(i / 3)), row: String(3 - (i % 3)), cls: `num ${rouletteColor(n)}` };
+    return {
+      bet: { kind: 'number', number: n } as RouletteBet,
+      label: String(n),
+      col: String(2 + Math.floor(i / 3)),
+      row: String(3 - (i % 3)),
+      cls: `num ${rouletteColor(n)}`,
+    };
   }),
-  ...([3, 2, 1] as const).map((c, i) => ({ bet: { kind: 'column', column: c } as RouletteBet, label: '2 to 1', col: '14', row: String(i + 1), cls: 'outside col' })),
-  ...([1, 2, 3] as const).map((d) => ({ bet: { kind: 'dozen', dozen: d } as RouletteBet, label: ['1st 12', '2nd 12', '3rd 12'][d - 1], col: `${2 + (d - 1) * 4} / span 4`, row: '4', cls: 'outside' })),
+  ...([3, 2, 1] as const).map((c, i) => ({
+    bet: { kind: 'column', column: c } as RouletteBet,
+    label: '2 to 1',
+    col: '14',
+    row: String(i + 1),
+    cls: 'outside col',
+  })),
+  ...([1, 2, 3] as const).map((d) => ({
+    bet: { kind: 'dozen', dozen: d } as RouletteBet,
+    label: ['1st 12', '2nd 12', '3rd 12'][d - 1],
+    col: `${2 + (d - 1) * 4} / span 4`,
+    row: '4',
+    cls: 'outside',
+  })),
   { bet: { kind: 'low' }, label: '1-18', col: '2 / span 2', row: '5', cls: 'outside' },
   { bet: { kind: 'even' }, label: 'EVEN', col: '4 / span 2', row: '5', cls: 'outside' },
   { bet: { kind: 'red' }, label: '◆', col: '6 / span 2', row: '5', cls: 'outside diamond red' },
@@ -45,7 +69,8 @@ const SPOTS: Spot[] = [
   { bet: { kind: 'high' }, label: '19-36', col: '12 / span 2', row: '5', cls: 'outside' },
 ];
 
-const payoutOf = (b: RouletteBet) => (b.kind === 'number' ? 36 : b.kind === 'dozen' || b.kind === 'column' ? 3 : 2);
+const payoutOf = (b: RouletteBet) =>
+  b.kind === 'number' ? 36 : b.kind === 'dozen' || b.kind === 'column' ? 3 : 2;
 
 interface Placement {
   key: string;
@@ -59,11 +84,23 @@ export function Roulette() {
   const [placed, setPlaced] = useState<Placement[]>([]);
   const [lastPlaced, setLastPlaced] = useState<Placement[]>([]);
   const [spinning, setSpinning] = useState(false);
-  const [result, setResult] = useState<{ n: number; win: number; stake: number; id: number } | null>(null);
+  const [result, setResult] = useState<{
+    n: number;
+    win: number;
+    stake: number;
+    id: number;
+  } | null>(null);
   const [history, setHistory] = useState<number[]>([]);
   const money = useEconomy((s) => s.money);
   const notify = useGame((s) => s.notify);
-  const motion = useRef({ wheel: 0, omega: 0.7, ballRel: pocketAngle(0), ballR: R.rest, ballVisible: false, spin: null as null | { t0: number; relEnd: number; delta: number; done: () => void } });
+  const motion = useRef({
+    wheel: 0,
+    omega: 0.7,
+    ballRel: pocketAngle(0),
+    ballR: R.rest,
+    ballVisible: false,
+    spin: null as null | { t0: number; relEnd: number; delta: number; done: () => void },
+  });
   const pending = useRef(0);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
@@ -84,7 +121,8 @@ export function Roulette() {
         if (t < 0.62) m.ballR = R.track;
         else {
           const u = (t - 0.62) / 0.38;
-          m.ballR = R.rest + (R.track - R.rest) * (1 - u) ** 2 * Math.abs(Math.cos(u * Math.PI * 2.5));
+          m.ballR =
+            R.rest + (R.track - R.rest) * (1 - u) ** 2 * Math.abs(Math.cos(u * Math.PI * 2.5));
         }
         if (t >= 1) {
           m.ballRel = m.spin.relEnd;
@@ -127,7 +165,8 @@ export function Roulette() {
 
   const spin = () => {
     if (spinning || total <= 0) return;
-    if (!useEconomy.getState().placeBet(total, `ルーレット（${totals.size}か所）`)) return notify('賭け金が所持金を超えています');
+    if (!useEconomy.getState().placeBet(total, `ルーレット（${totals.size}か所）`))
+      return notify('賭け金が所持金を超えています');
     const n = spinRoulette(Math.random);
     const win = placed.reduce((s, p) => s + p.amount * roulettePayout(p.bet, n), 0);
     pending.current = win;
@@ -155,117 +194,199 @@ export function Roulette() {
         setSpinning(false);
         if (win > 0) sfxWin(win >= stake * 10 ? 2 : win > stake ? 1 : 0);
         else sfxLose();
-        speak(n === 0 ? 'ゼロ、グリーン' : `${n}、${rouletteColor(n) === 'red' ? 'レッド' : 'ブラック'}${n % 2 ? '、オッド' : '、イーブン'}`, { rate: 1, interrupt: true });
+        speak(
+          n === 0
+            ? 'ゼロ、グリーン'
+            : `${n}、${rouletteColor(n) === 'red' ? 'レッド' : 'ブラック'}${n % 2 ? '、オッド' : '、イーブン'}`,
+          { rate: 1, interrupt: true },
+        );
       },
     };
   };
 
   const hit = (b: RouletteBet) => result !== null && roulettePayout(b, result.n) > 0;
-  const level: 0 | 1 | 2 = result && result.win > 0 ? (result.win >= result.stake * 10 ? 2 : result.win > result.stake ? 1 : 0) : 0;
+  const level: 0 | 1 | 2 =
+    result && result.win > 0
+      ? result.win >= result.stake * 10
+        ? 2
+        : result.win > result.stake
+          ? 1
+          : 0
+      : 0;
 
   return (
     <div className="game roulette">
       {/* 横向きのスマホでは盤を左、チップ・賭け台・スピンを右の列に並べる（ほかの画面では包みは無いのと同じ） */}
       <div className="casino-table-side">
-      <div className="roulette-top">
-        <div className="wheel-wrap">
-          <Stage camera={{ position: [0, 1.5, 1.55], fov: 42 }} target={[0, 0, 0.08]} height={360} label="ルーレットのホイール">
-            <RouletteWheel3D motion={motion} />
-          </Stage>
-          {result && (
-            <div key={result.id} className={`winning-number ${rouletteColor(result.n)}`}>
-              {result.n}
-            </div>
-          )}
-        </div>
-        <div className="roulette-side">
-          <div className="tote">
-            <div className="tote-title">これまでの出目</div>
-            <div className="tote-list">
-              {history.length === 0 && <span className="muted">まだありません</span>}
-              {history.map((n, i) => (
-                <span key={i} className={`tote-n ${rouletteColor(n)}${i === 0 ? ' latest' : ''}`}>
-                  {n}
-                </span>
-              ))}
-            </div>
-          </div>
-          <div className="roulette-result">
-            {spinning ? (
-              <span className="blink">ノー・モア・ベット</span>
-            ) : result ? (
-              result.win > 0 ? (
-                <b className="plus">
-                  {result.n} {result.n === 0 ? '' : rouletteColor(result.n) === 'red' ? '赤' : '黒'}！ {yen(result.win)} の払い戻し
-                </b>
-              ) : (
-                <span>
-                  {result.n} {result.n === 0 ? '' : rouletteColor(result.n) === 'red' ? '赤' : '黒'}　はずれ
-                </span>
-              )
-            ) : (
-              <span>チップを選んで、台に置いてください</span>
+        <div className="roulette-top">
+          <div className="wheel-wrap">
+            <Stage
+              camera={{ position: [0, 1.5, 1.55], fov: 42 }}
+              target={[0, 0, 0.08]}
+              height={360}
+              label="ルーレットのホイール"
+            >
+              <RouletteWheel3D motion={motion} />
+            </Stage>
+            {result && (
+              <div key={result.id} className={`winning-number ${rouletteColor(result.n)}`}>
+                {result.n}
+              </div>
             )}
           </div>
-          <div className="bet-total">
-            賭け金 <b className={total > money ? 'minus' : ''}>{yen(total)}</b>
-            <small>（{totals.size}か所）</small>
+          <div className="roulette-side">
+            <div className="tote">
+              <div className="tote-title">これまでの出目</div>
+              <div className="tote-list">
+                {history.length === 0 && <span className="muted">まだありません</span>}
+                {history.map((n, i) => (
+                  <span key={i} className={`tote-n ${rouletteColor(n)}${i === 0 ? ' latest' : ''}`}>
+                    {n}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div className="roulette-result">
+              {spinning ? (
+                <span className="blink">ノー・モア・ベット</span>
+              ) : result ? (
+                result.win > 0 ? (
+                  <b className="plus">
+                    {result.n}{' '}
+                    {result.n === 0 ? '' : rouletteColor(result.n) === 'red' ? '赤' : '黒'}！{' '}
+                    {yen(result.win)} の払い戻し
+                  </b>
+                ) : (
+                  <span>
+                    {result.n}{' '}
+                    {result.n === 0 ? '' : rouletteColor(result.n) === 'red' ? '赤' : '黒'}　はずれ
+                  </span>
+                )
+              ) : (
+                <span>チップを選んで、台に置いてください</span>
+              )}
+            </div>
+            <div className="bet-total">
+              賭け金 <b className={total > money ? 'minus' : ''}>{yen(total)}</b>
+              <small>（{totals.size}か所）</small>
+            </div>
           </div>
+          {level > 0 && result && (
+            <WinBurst
+              key={result.id}
+              level={level}
+              amount={result.win}
+              text={level === 2 ? 'BIG WIN!!' : 'WIN!'}
+            />
+          )}
         </div>
-        {level > 0 && result && <WinBurst key={result.id} level={level} amount={result.win} text={level === 2 ? 'BIG WIN!!' : 'WIN!'} />}
-      </div>
       </div>
 
       <div className="casino-side">
-      <div className="roulette-touch-tools">
-        <p className="scroll-hint">{iconText("← 台を左右になぞると、残りの数字・賭け方を表示できます →")}</p>
-        <button className="btn small" aria-pressed={removing} disabled={spinning} onClick={() => setRemoving(v => !v)}>{removing ? 'チップを外す：ON（マスをタップ）' : 'チップを外すモード'}</button>
-      </div>
-      <div className="felt-scroll" tabIndex={0} aria-label="ルーレットの賭け台。左右にスクロールできます">
-        <div className="roulette-table">
-          {SPOTS.map((s) => {
-            const k = keyOf(s.bet);
-            const amt = totals.get(k) ?? 0;
-            return (
-              <button
-                key={k}
-                className={`spot ${s.cls}${hit(s.bet) ? ' hit' : ''}${result && amt > 0 && !hit(s.bet) ? ' lost' : ''}`}
-                style={{ gridColumn: s.col, gridRow: s.row }}
-                onClick={() => removing ? removeSpot(s.bet) : place(s.bet)}
-                aria-label={`${rouletteBetName(s.bet)}（×${payoutOf(s.bet)}）${amt ? ` ${yen(amt)}` : ''}`}
-                onContextMenu={(e) => {
-                  e.preventDefault();
-                  removeSpot(s.bet);
-                }}
-                disabled={spinning}
-                title={`${rouletteBetName(s.bet)}（×${payoutOf(s.bet)}）${amt ? `　${yen(amt)}` : ''}`}
-              >
-                <span className="spot-label">{iconText(s.label)}</span>
-                {amt > 0 && <Chip value={amt} size={26} label={chipLabel(amt)} />}
-              </button>
-            );
-          })}
+        <div className="roulette-touch-tools">
+          <p className="scroll-hint">
+            {iconText('← 台を左右になぞると、残りの数字・賭け方を表示できます →')}
+          </p>
+          <button
+            className="btn small"
+            aria-pressed={removing}
+            disabled={spinning}
+            onClick={() => setRemoving((v) => !v)}
+          >
+            {removing ? 'チップを外す：ON（マスをタップ）' : 'チップを外すモード'}
+          </button>
         </div>
-      </div>
+        <div
+          className="felt-scroll"
+          tabIndex={0}
+          aria-label="ルーレットの賭け台。左右にスクロールできます"
+        >
+          <div className="roulette-table">
+            {SPOTS.map((s) => {
+              const k = keyOf(s.bet);
+              const amt = totals.get(k) ?? 0;
+              return (
+                <button
+                  key={k}
+                  className={`spot ${s.cls}${hit(s.bet) ? ' hit' : ''}${result && amt > 0 && !hit(s.bet) ? ' lost' : ''}`}
+                  style={{ gridColumn: s.col, gridRow: s.row }}
+                  onClick={() => (removing ? removeSpot(s.bet) : place(s.bet))}
+                  aria-label={`${rouletteBetName(s.bet)}（×${payoutOf(s.bet)}）${amt ? ` ${yen(amt)}` : ''}`}
+                  onContextMenu={(e) => {
+                    e.preventDefault();
+                    removeSpot(s.bet);
+                  }}
+                  disabled={spinning}
+                  title={`${rouletteBetName(s.bet)}（×${payoutOf(s.bet)}）${amt ? `　${yen(amt)}` : ''}`}
+                >
+                  <span className="spot-label">{iconText(s.label)}</span>
+                  {amt > 0 && <Chip value={amt} size={26} label={chipLabel(amt)} />}
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
-      <div className="chip-tray">
-        {CHIP_VALUES.map((c) => (
-          <Chip key={c} value={c} on={chip === c} onClick={() => setChip(c)} disabled={spinning} title={`${yen(c)} のチップを持つ`} />
-        ))}
-        <span className="tray-ops">
-          <button className="btn small" disabled={spinning || placed.length === 0} onClick={() => setPlaced((ps) => ps.slice(0, -1))}>1つ戻す</button>
-          <button className="btn small" disabled={spinning || placed.length === 0} onClick={() => setPlaced([])}>クリア</button>
-          <button className="btn small" disabled={spinning || placed.length === 0} onClick={() => setPlaced((ps) => [...ps, ...ps])}>{iconText("×2")}</button>
-          <button className="btn small" disabled={spinning || lastPlaced.length === 0} onClick={() => { setResult(null); setPlaced(lastPlaced); }}>前回と同じ</button>
-        </span>
-      </div>
-      {total > money && <p className="warn">所持金（{yen(money)}）より多くは賭けられません。</p>}
-      <div className="casino-go-bar">
-        <button className="btn casino-go big-btn" disabled={spinning || total <= 0 || total > money} onClick={spin}>
-          {spinning ? '回転中…' : `スピン（${yen(total)}）`}
-        </button>
-      </div>
-      <p className="muted">{iconText("マスを押すと、持っているチップを置きます。「チップを外すモード」で外したいマスを押すと取り消せます。数字 ×36、列・ダース ×3、赤黒・奇数偶数・前半後半 ×2。0 が出ると 0 以外は負け。還元率 97.3%")}</p>
+        <div className="chip-tray">
+          {CHIP_VALUES.map((c) => (
+            <Chip
+              key={c}
+              value={c}
+              on={chip === c}
+              onClick={() => setChip(c)}
+              disabled={spinning}
+              title={`${yen(c)} のチップを持つ`}
+            />
+          ))}
+          <span className="tray-ops">
+            <button
+              className="btn small"
+              disabled={spinning || placed.length === 0}
+              onClick={() => setPlaced((ps) => ps.slice(0, -1))}
+            >
+              1つ戻す
+            </button>
+            <button
+              className="btn small"
+              disabled={spinning || placed.length === 0}
+              onClick={() => setPlaced([])}
+            >
+              クリア
+            </button>
+            <button
+              className="btn small"
+              disabled={spinning || placed.length === 0}
+              onClick={() => setPlaced((ps) => [...ps, ...ps])}
+            >
+              {iconText('×2')}
+            </button>
+            <button
+              className="btn small"
+              disabled={spinning || lastPlaced.length === 0}
+              onClick={() => {
+                setResult(null);
+                setPlaced(lastPlaced);
+              }}
+            >
+              前回と同じ
+            </button>
+          </span>
+        </div>
+        {total > money && <p className="warn">所持金（{yen(money)}）より多くは賭けられません。</p>}
+        <div className="casino-go-bar">
+          <button
+            className="btn casino-go big-btn"
+            disabled={spinning || total <= 0 || total > money}
+            onClick={spin}
+          >
+            {spinning ? '回転中…' : `スピン（${yen(total)}）`}
+          </button>
+        </div>
+        <p className="muted">
+          {iconText(
+            'マスを押すと、持っているチップを置きます。「チップを外すモード」で外したいマスを押すと取り消せます。数字 ×36、列・ダース ×3、赤黒・奇数偶数・前半後半 ×2。0 が出ると 0 以外は負け。還元率 97.3%',
+          )}
+        </p>
       </div>
     </div>
   );

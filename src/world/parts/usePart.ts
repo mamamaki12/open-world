@@ -19,20 +19,48 @@ export function usePart(ref: PartRef) {
   const scope = useContext(HouseScope);
   const tool = useGame((s) => s.tool);
   const walking = useGame((s) => s.mode === 'walk');
-  const selected = useGame((s) => ref.kind === 'furniture' && !scope.activate && !!s.selection && selectionGroup(s.house, s.selection, s.groupSelection, s.marked).some(r => r.kind === ref.kind && r.id === ref.id));
-  const marked = useGame((s) => !scope.activate && s.marked.some((m) => m.kind === ref.kind && m.id === ref.id));
-  const aimed = useAim(s => !scope.activate && s.target?.kind === ref.kind && s.target.id === ref.id);
+  const selected = useGame(
+    (s) =>
+      ref.kind === 'furniture' &&
+      !scope.activate &&
+      !!s.selection &&
+      selectionGroup(s.house, s.selection, s.groupSelection, s.marked).some(
+        (r) => r.kind === ref.kind && r.id === ref.id,
+      ),
+  );
+  const marked = useGame(
+    (s) => !scope.activate && s.marked.some((m) => m.kind === ref.kind && m.id === ref.id),
+  );
+  const aimed = useAim(
+    (s) => !scope.activate && s.target?.kind === ref.kind && s.target.id === ref.id,
+  );
   const [hover, setHover] = useState(false);
   // 歩きモードでは選択はせず、削除ツールだけ効く
-  const interactive = scope.activate ? !walking : tool === 'erase' || !walking && tool === 'select' && ref.kind === 'furniture' && selected;
+  const interactive = scope.activate
+    ? !walking
+    : tool === 'erase' || (!walking && tool === 'select' && ref.kind === 'furniture' && selected);
 
-  const highlight: Highlight = marked ? (tool === 'erase' ? 'erase' : 'selected') : selected ? 'selected' : (aimed || hover && interactive) ? (tool === 'erase' ? 'erase' : 'hover') : 'none';
+  const highlight: Highlight = marked
+    ? tool === 'erase'
+      ? 'erase'
+      : 'selected'
+    : selected
+      ? 'selected'
+      : aimed || (hover && interactive)
+        ? tool === 'erase'
+          ? 'erase'
+          : 'hover'
+        : 'none';
 
   const handlers = interactive
     ? {
         onPointerDown: (e: ThreeEvent<PointerEvent>) => {
           if (e.button !== 0) return;
-          if (scope.activate) { e.stopPropagation(); scope.activate(e, ref); return; }
+          if (scope.activate) {
+            e.stopPropagation();
+            scope.activate(e, ref);
+            return;
+          }
           if (useGame.getState().tool !== 'select') return;
           e.stopPropagation();
           beginPartDrag(ref, e.ray, e.clientX, e.clientY);
@@ -62,4 +90,3 @@ export function usePart(ref: PartRef) {
 
   return { highlight, handlers: { ...handlers, userData: { partRef: ref } }, selected };
 }
-

@@ -11,16 +11,28 @@ function load(): { looks: Looks; created: boolean } {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null');
     return { looks: sanitizeLooks(raw), created: !!raw };
-  } catch { return { looks: sanitizeLooks(null), created: false }; }
+  } catch {
+    return { looks: sanitizeLooks(null), created: false };
+  }
 }
 function save(l: Looks) {
-  try { localStorage.setItem(KEY, JSON.stringify(l)); } catch { /* 保存できなくても遊べる */ }
+  try {
+    localStorage.setItem(KEY, JSON.stringify(l));
+  } catch {
+    /* 保存できなくても遊べる */
+  }
 }
 export function restoreLooks(looks: unknown, created: boolean) {
   const v = sanitizeLooks(looks);
   useLooks.setState({ looks: v, created });
   if (created) save(v);
-  else { try { localStorage.removeItem(KEY); } catch { /* 本体の保存を保持 */ } }
+  else {
+    try {
+      localStorage.removeItem(KEY);
+    } catch {
+      /* 本体の保存を保持 */
+    }
+  }
 }
 
 interface LooksState {
@@ -35,13 +47,25 @@ interface LooksState {
 
 export const useLooks = create<LooksState>((set, get) => ({
   ...load(),
-  set: (l) => { const v = sanitizeLooks(l); set({ looks: v, created: true }); save(v); },
+  set: (l) => {
+    const v = sanitizeLooks(l);
+    set({ looks: v, created: true });
+    save(v);
+  },
   salon: (hair, hairColor) => {
-    const now = get().looks, cost = salonCost(now, { hair, hairColor });
+    const now = get().looks,
+      cost = salonCost(now, { hair, hairColor });
     if (!cost) return '今と同じ髪型です';
-    if (!useEconomy.getState().pay(cost, `美容室（${getHair(hair).name}・${HAIR_COLORS[hairColor]?.name ?? ''}）`)) return 'お金が足りません';
+    if (
+      !useEconomy
+        .getState()
+        .pay(cost, `美容室（${getHair(hair).name}・${HAIR_COLORS[hairColor]?.name ?? ''}）`)
+    )
+      return 'お金が足りません';
     const v = sanitizeLooks({ ...now, hair, hairColor });
-    set({ looks: v }); save(v); saveEconomy();
+    set({ looks: v });
+    save(v);
+    saveEconomy();
     useGame.getState().notify(`💇 ${getHair(hair).name}にしました`);
     return null;
   },

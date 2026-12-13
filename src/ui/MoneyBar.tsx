@@ -24,7 +24,14 @@ export function MoneyStatus() {
     <div className="money" title="所持金">
       <span className={`cash${money < 0 ? ' minus' : ''}`}>{yen(money)}</span>
       <span className="sub">
-        {day}日目 ・ 相場 <b className={trend}>{market.toFixed(2)}<span className="trend-mark" style={trend ? undefined : { visibility: 'hidden' }}>{iconText(trend === 'down' ? '▼' : '▲')}</span></b> ・ {iconText(clockLabel(climate))}
+        {day}日目 ・ 相場{' '}
+        <b className={trend}>
+          {market.toFixed(2)}
+          <span className="trend-mark" style={trend ? undefined : { visibility: 'hidden' }}>
+            {iconText(trend === 'down' ? '▼' : '▲')}
+          </span>
+        </b>{' '}
+        ・ {iconText(clockLabel(climate))}
       </span>
     </div>
   );
@@ -38,27 +45,44 @@ export function BuildChip() {
   if (sessionGate.shared) {
     if (!lot) return <span className="chip warn">土地は不動産屋で購入できます</span>;
     const me = savedBundle().profile.id;
-    return <span className="chip">{lot.name} · {!lot.owner || lot.owner === me ? 'あなたの土地' : `${lot.ownerName || 'ほかの人'}さんの土地`} · 着工無料</span>;
+    return (
+      <span className="chip">
+        {lot.name} ·{' '}
+        {!lot.owner || lot.owner === me
+          ? 'あなたの土地'
+          : `${lot.ownerName || 'ほかの人'}さんの土地`}{' '}
+        · 着工無料
+      </span>
+    );
   }
   if (onlineWorld()) return <span className="chip">共同建築 · 着工無料</span>;
   if (!lot) {
-    return (
-      <span className="chip warn">土地は不動産屋で購入できます</span>
-    );
+    return <span className="chip warn">土地は不動産屋で購入できます</span>;
   }
   if (lot.construction) {
     const c = lot.construction;
     const pct = Math.round((1 - c.remaining / c.total) * 100);
     return (
-      <span className="chip building" title="工事が終わるまで待つ間に、バイトやカジノができます">{iconText("🏗 工事中 ")}{pct}%（あと{Math.ceil(c.remaining)}秒）
+      <span className="chip building" title="工事が終わるまで待つ間に、バイトやカジノができます">
+        {iconText('🏗 工事中 ')}
+        {pct}%（あと{Math.ceil(c.remaining)}秒）
       </span>
     );
   }
   if (!est || est.parts === 0) return null;
   return (
-    <span className="chip go" role="button" tabIndex={0} style={{ cursor: 'pointer' }} title="押すと不動産屋の前へ行きます"
-      onClick={() => warpToVenue('estate')} onKeyDown={(e) => { if (e.key === 'Enter') warpToVenue('estate'); }}>
-      {iconText("🔨 未着工の変更あり：押すと不動産屋へ（着工は無料）")}
+    <span
+      className="chip go"
+      role="button"
+      tabIndex={0}
+      style={{ cursor: 'pointer' }}
+      title="押すと不動産屋の前へ行きます"
+      onClick={() => warpToVenue('estate')}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') warpToVenue('estate');
+      }}
+    >
+      {iconText('🔨 未着工の変更あり：押すと不動産屋へ（着工は無料）')}
     </span>
   );
 }
@@ -84,5 +108,3 @@ export function useEconomyClock() {
     };
   }, []);
 }
-
-

@@ -1,11 +1,30 @@
 import { afterEach, expect, it } from 'vitest';
 import { buyStock, sellStock, useStocks } from './stocks';
 import { useEconomy } from './economy';
-const stocks = useStocks.getState(), economy = useEconomy.getState();
-afterEach(() => { useStocks.setState(stocks); useEconomy.setState(economy); });
+const stocks = useStocks.getState(),
+  economy = useEconomy.getState();
+afterEach(() => {
+  useStocks.setState(stocks);
+  useEconomy.setState(economy);
+});
 function setup() {
   useEconomy.setState({ money: 1000 });
-  useStocks.setState({ quotes: { updated: 1, quotes: { test: { price: 100000, prevClose: 100000, currency: 'JPY', time: 1, intraday: [], daily: [] } } }, holdings: { test: { units: 1, cost: 100000 } } });
+  useStocks.setState({
+    quotes: {
+      updated: 1,
+      quotes: {
+        test: {
+          price: 100000,
+          prevClose: 100000,
+          currency: 'JPY',
+          time: 1,
+          intraday: [],
+          daily: [],
+        },
+      },
+    },
+    holdings: { test: { units: 1, cost: 100000 } },
+  });
 }
 it('rejects repeated sales smaller than the minimum holding unit without crediting money', () => {
   setup();
@@ -36,7 +55,15 @@ it('does not lose a minimum unit to floating-point conversion or accept non-fini
 });
 it('cannot profit from splitting a sale into rounded yen payments', () => {
   setup();
-  useStocks.setState({ holdings: {}, quotes: { updated: 1, quotes: { test: { price: 6500, prevClose: 6500, currency: 'JPY', time: 1, intraday: [], daily: [] } } } });
+  useStocks.setState({
+    holdings: {},
+    quotes: {
+      updated: 1,
+      quotes: {
+        test: { price: 6500, prevClose: 6500, currency: 'JPY', time: 1, intraday: [], daily: [] },
+      },
+    },
+  });
   expect(buyStock('test', 'test', 100)).toBeNull();
   expect(useEconomy.getState().money).toBe(900);
   expect(sellStock('test', 'test', 0.0001)).not.toBeNull();
@@ -47,7 +74,15 @@ it('cannot profit from splitting a sale into rounded yen payments', () => {
 });
 it('does not round an exact whole-yen payment in the wrong direction', () => {
   setup();
-  useStocks.setState({ holdings: {}, quotes: { updated: 1, quotes: { test: { price: 1000, prevClose: 1000, currency: 'JPY', time: 1, intraday: [], daily: [] } } } });
+  useStocks.setState({
+    holdings: {},
+    quotes: {
+      updated: 1,
+      quotes: {
+        test: { price: 1000, prevClose: 1000, currency: 'JPY', time: 1, intraday: [], daily: [] },
+      },
+    },
+  });
   expect(buyStock('test', 'test', 7)).toBeNull();
   expect(useEconomy.getState().money).toBe(993);
   expect(sellStock('test', 'test', 0.007)).toBeNull();

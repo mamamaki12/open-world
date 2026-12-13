@@ -128,7 +128,10 @@ export function playClimbSound() {
   const a = audio();
   if (!a) return;
   const t = a.currentTime + 0.01;
-  for (const [at, len] of [[0, 0.18], [0.32, 0.22]] as const) {
+  for (const [at, len] of [
+    [0, 0.18],
+    [0.32, 0.22],
+  ] as const) {
     const src = a.createBufferSource();
     src.buffer = noiseBuffer(a, len);
     const band = a.createBiquadFilter();

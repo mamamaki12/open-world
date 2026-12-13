@@ -16,7 +16,15 @@ export interface Hole {
  * 壁の形。ローカル座標で X = 壁の長さ方向（0..length）、Y = 高さ、Z = 厚み（中心0）。
  * 窓・ドアの穴を開ける。マテリアルのグループ：0 = +Z面, 1 = -Z面, 2 = 小口（端・穴の内側）
  */
-export function wallGeometry(length: number, height: number, thickness: number, holes: Hole[], extend: number, xs = -extend, xe = length + extend) {
+export function wallGeometry(
+  length: number,
+  height: number,
+  thickness: number,
+  holes: Hole[],
+  extend: number,
+  xs = -extend,
+  xe = length + extend,
+) {
   const shape = new THREE.Shape();
   const floorHoles = holes.filter((h) => h.bottom <= 0.001).sort((a, b) => a.lo - b.lo);
   // 穴が壁の端にぴったり接するとき、端の辺が重なって厚み0の板（柱のように見える）ができるので、
@@ -52,7 +60,11 @@ export function wallGeometry(length: number, height: number, thickness: number, 
     p.lineTo(h.lo, h.bottom);
     shape.holes.push(p);
   }
-  const geo = new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false, curveSegments: 1 });
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: thickness,
+    bevelEnabled: false,
+    curveSegments: 1,
+  });
   geo.translate(0, 0, -thickness / 2);
   const out = regroupByFacing(geo);
   geo.dispose();
@@ -149,7 +161,8 @@ export function floorStrips(rect: Rect, holes: Rect[], within?: Rect[]): Rect[] 
   const strips: Rect[] = [];
   const inRect = (x: number, z: number, h: Rect) => x >= h.x0 && x < h.x1 && z >= h.z0 && z < h.z1;
   const inHole = (x: number, z: number) =>
-    holes.some((h) => inRect(x, z, h)) || (within !== undefined && !within.some((h) => inRect(x, z, h)));
+    holes.some((h) => inRect(x, z, h)) ||
+    (within !== undefined && !within.some((h) => inRect(x, z, h)));
   for (let z = rect.z0; z < rect.z1; z++) {
     let x = rect.x0;
     while (x < rect.x1) {
@@ -169,7 +182,11 @@ export function floorStrips(rect: Rect, holes: Rect[], within?: Rect[]): Rect[] 
 }
 
 /** 床の表面（上向きの板）。down = true なら下向き（天井） */
-export function floorTopGeometry(strips: Rect[], y: number, down = false): THREE.BufferGeometry | null {
+export function floorTopGeometry(
+  strips: Rect[],
+  y: number,
+  down = false,
+): THREE.BufferGeometry | null {
   if (!strips.length) return null;
   const parts = strips.map((s) => {
     const w = (s.x1 - s.x0) * GRID;
@@ -186,7 +203,11 @@ export function floorTopGeometry(strips: Rect[], y: number, down = false): THREE
 }
 
 /** 床の構造体（スラブ・基礎）の箱 */
-export function floorBodyGeometry(strips: Rect[], yBottom: number, yTop: number): THREE.BufferGeometry | null {
+export function floorBodyGeometry(
+  strips: Rect[],
+  yBottom: number,
+  yTop: number,
+): THREE.BufferGeometry | null {
   if (!strips.length) return null;
   const h = yTop - yBottom;
   const parts = strips.map((s) => {
@@ -211,4 +232,3 @@ function worldUV(geo: THREE.BufferGeometry) {
   }
   geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
 }
-

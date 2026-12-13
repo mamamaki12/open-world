@@ -1,11 +1,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-vi.mock('./database', () => ({ readSave: vi.fn(async () => undefined), writeSave: vi.fn(async () => {}) }));
+vi.mock('./database', () => ({
+  readSave: vi.fn(async () => undefined),
+  writeSave: vi.fn(async () => {}),
+}));
 import { initializeSave, persist } from './saves';
 import { writeSave } from './database';
 import { sessionGate } from './gate';
 import { useEconomy } from '../state/economy';
 
-afterEach(() => { sessionGate.superseded = false; });
+afterEach(() => {
+  sessionGate.superseded = false;
+});
 describe('a replaced browser cannot overwrite the active browser save', () => {
   it('skips both queued and subsequent saves after replacement', async () => {
     sessionGate.superseded = false;

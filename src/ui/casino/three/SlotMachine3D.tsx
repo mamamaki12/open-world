@@ -24,17 +24,32 @@ const WIN_W = REEL_W * 3 + GAP * 4;
 const CELL = (Math.PI * 2 * REEL_R) / 20;
 const WIN_H = CELL * 3;
 
-const RED = { color: '#a30f1c', metalness: 0.55, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.08 };
+const RED = {
+  color: '#a30f1c',
+  metalness: 0.55,
+  roughness: 0.28,
+  clearcoat: 1,
+  clearcoatRoughness: 0.08,
+};
 const CHROME = { color: '#e8e8ea', metalness: 1, roughness: 0.12 };
 const GOLD = { color: '#d8ac48', metalness: 1, roughness: 0.22 };
 
-function Reel({ strip, index, reels }: { strip: SlotSymbol[]; index: number; reels: MutableRefObject<ReelState[]> }) {
+function Reel({
+  strip,
+  index,
+  reels,
+}: {
+  strip: SlotSymbol[];
+  index: number;
+  reels: MutableRefObject<ReelState[]>;
+}) {
   const mesh = useRef<THREE.Mesh>(null);
   const tex = useMemo(() => reelTexture(strip, String(index)), [strip, index]);
   const n = strip.length;
   useFrame(() => {
     const r = reels.current[index];
-    if (mesh.current && r) mesh.current.rotation.set(((r.pos + 0.5) * Math.PI * 2) / n, 0, Math.PI / 2);
+    if (mesh.current && r)
+      mesh.current.rotation.set(((r.pos + 0.5) * Math.PI * 2) / n, 0, Math.PI / 2);
   });
   const x = (index - 1) * (REEL_W + GAP);
   return (
@@ -46,9 +61,33 @@ function Reel({ strip, index, reels }: { strip: SlotSymbol[]; index: number; ree
 }
 
 /** 点滅する電球の列 */
-function Bulbs({ points, fast, size = 0.022 }: { points: [number, number, number][]; fast: boolean; size?: number }) {
-  const on = useMemo(() => new THREE.MeshStandardMaterial({ color: '#fff4cf', emissive: '#ffcf6a', emissiveIntensity: 3 }), []);
-  const off = useMemo(() => new THREE.MeshStandardMaterial({ color: '#d8c79a', emissive: '#ffcf6a', emissiveIntensity: 0.25 }), []);
+function Bulbs({
+  points,
+  fast,
+  size = 0.022,
+}: {
+  points: [number, number, number][];
+  fast: boolean;
+  size?: number;
+}) {
+  const on = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: '#fff4cf',
+        emissive: '#ffcf6a',
+        emissiveIntensity: 3,
+      }),
+    [],
+  );
+  const off = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: '#d8c79a',
+        emissive: '#ffcf6a',
+        emissiveIntensity: 0.25,
+      }),
+    [],
+  );
   const refs = useRef<(THREE.Mesh | null)[]>([]);
   useFrame(({ clock }) => {
     const p = Math.floor(clock.elapsedTime / (fast ? 0.12 : 0.45)) % 2;
@@ -67,7 +106,15 @@ function Bulbs({ points, fast, size = 0.022 }: { points: [number, number, number
   );
 }
 
-function Lever({ pulled, onPull, disabled }: { pulled: boolean; onPull: () => void; disabled: boolean }) {
+function Lever({
+  pulled,
+  onPull,
+  disabled,
+}: {
+  pulled: boolean;
+  onPull: () => void;
+  disabled: boolean;
+}) {
   const arm = useRef<THREE.Group>(null);
   useFrame((_, dt) => {
     if (!arm.current) return;
@@ -103,7 +150,19 @@ function Lever({ pulled, onPull, disabled }: { pulled: boolean; onPull: () => vo
   );
 }
 
-export function SlotMachine3D({ strips, reels, spinning, win, big, pulled, onPull, color = RED.color, position = [0, 0, 0], rotationY = 0, floor = true }: {
+export function SlotMachine3D({
+  strips,
+  reels,
+  spinning,
+  win,
+  big,
+  pulled,
+  onPull,
+  color = RED.color,
+  position = [0, 0, 0],
+  rotationY = 0,
+  floor = true,
+}: {
   strips: SlotSymbol[][];
   reels: MutableRefObject<ReelState[]>;
   spinning: boolean;
@@ -144,7 +203,8 @@ export function SlotMachine3D({ strips, reels, spinning, win, big, pulled, onPul
   }, []);
   const glow = useRef<THREE.MeshStandardMaterial>(null);
   useFrame(({ clock }) => {
-    if (glow.current) glow.current.emissiveIntensity = win ? 1.5 + Math.sin(clock.elapsedTime * 18) * 1.2 : 0.9;
+    if (glow.current)
+      glow.current.emissiveIntensity = win ? 1.5 + Math.sin(clock.elapsedTime * 18) * 1.2 : 0.9;
   });
 
   const side = (WIN_W / 2 + 0.1 + W / 2) / 2;
@@ -195,26 +255,55 @@ export function SlotMachine3D({ strips, reels, spinning, win, big, pulled, onPul
         <Reel key={i} strip={st} index={i} reels={reels} />
       ))}
       {/* リールを照らす内側の明かり */}
-      <pointLight position={[0, WIN_Y + WIN_H / 2 - 0.02, -0.02]} intensity={1.6} distance={1.4} color="#fff2d6" />
+      <pointLight
+        position={[0, WIN_Y + WIN_H / 2 - 0.02, -0.02]}
+        intensity={1.6}
+        distance={1.4}
+        color="#fff2d6"
+      />
       {/* 当たりの線 */}
       <mesh position={[0, WIN_Y, -0.025]}>
         <boxGeometry args={[WIN_W, 0.008, 0.004]} />
-        <meshStandardMaterial ref={glow} color="#ff3030" emissive={win ? '#ffd86b' : '#ff2020'} emissiveIntensity={0.9} />
+        <meshStandardMaterial
+          ref={glow}
+          color="#ff3030"
+          emissive={win ? '#ffd86b' : '#ff2020'}
+          emissiveIntensity={0.9}
+        />
       </mesh>
       {/* ガラス */}
       <mesh position={[0, WIN_Y, 0.005]}>
         <planeGeometry args={[WIN_W, WIN_H]} />
-        <meshPhysicalMaterial color="#ffffff" transparent opacity={0.1} roughness={0.03} metalness={0} clearcoat={1} depthWrite={false} />
+        <meshPhysicalMaterial
+          color="#ffffff"
+          transparent
+          opacity={0.1}
+          roughness={0.03}
+          metalness={0}
+          clearcoat={1}
+          depthWrite={false}
+        />
       </mesh>
       <Bulbs points={windowBulbs} fast={spinning || win} />
 
       {/* 上の看板 */}
-      <RoundedBox args={[W, 0.5, D * 0.9]} radius={0.04} position={[0, TOP + 0.23, -D * 0.45]} castShadow>
+      <RoundedBox
+        args={[W, 0.5, D * 0.9]}
+        radius={0.04}
+        position={[0, TOP + 0.23, -D * 0.45]}
+        castShadow
+      >
         <meshPhysicalMaterial {...body} color={new THREE.Color(color).multiplyScalar(0.5)} />
       </RoundedBox>
       <mesh position={[0, TOP + 0.225, 0.006]}>
         <planeGeometry args={[W - 0.12, 0.3]} />
-        <meshStandardMaterial map={marquee} emissiveMap={marquee} emissive="#ffffff" emissiveIntensity={big ? 1.6 : 1} toneMapped={false} />
+        <meshStandardMaterial
+          map={marquee}
+          emissiveMap={marquee}
+          emissive="#ffffff"
+          emissiveIntensity={big ? 1.6 : 1}
+          toneMapped={false}
+        />
       </mesh>
       <Bulbs points={marqueeBulbs} fast={spinning || win} size={0.018} />
       {/* ふちの金の飾り */}
@@ -228,7 +317,12 @@ export function SlotMachine3D({ strips, reels, spinning, win, big, pulled, onPul
       {/* 払い戻し表 */}
       <mesh position={[0, winBottom - 0.17, 0.003]}>
         <planeGeometry args={[W - 0.16, (W - 0.16) * (300 / 1024)]} />
-        <meshStandardMaterial map={pay} emissiveMap={pay} emissive="#ffffff" emissiveIntensity={0.55} />
+        <meshStandardMaterial
+          map={pay}
+          emissiveMap={pay}
+          emissive="#ffffff"
+          emissiveIntensity={0.55}
+        />
       </mesh>
       {/* ボタン台（手前にせり出した斜めの板）とボタン */}
       <group position={[0, -0.47, 0.11]} rotation-x={-0.35}>
@@ -246,7 +340,12 @@ export function SlotMachine3D({ strips, reels, spinning, win, big, pulled, onPul
             onClick={i === 2 ? (e) => (e.stopPropagation(), !spinning && onPull()) : undefined}
           >
             <cylinderGeometry args={[r as number, r as number, 0.03, 32]} />
-            <meshStandardMaterial color={c as string} emissive={c as string} emissiveIntensity={i === 2 && !spinning ? 1.4 : 0.5} roughness={0.25} />
+            <meshStandardMaterial
+              color={c as string}
+              emissive={c as string}
+              emissiveIntensity={i === 2 && !spinning ? 1.4 : 0.5}
+              roughness={0.25}
+            />
           </mesh>
         ))}
       </group>

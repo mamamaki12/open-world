@@ -14,7 +14,8 @@ describe('quests', () => {
     const h = emptyHouse();
     expect(questDone(checkQuest(q, h, 'rural'))).toBe(false);
     h.floors.push({ id: 'f', level: 0, x0: 0, z0: 0, x1: 4, z1: 5, finish: fin });
-    for (const type of ['bed-single', 'kitchen', 'bath', 'toilet']) h.furniture.push({ id: type, level: 0, type, x: 1, z: 1, rotation: 0, color: '#fff' });
+    for (const type of ['bed-single', 'kitchen', 'bath', 'toilet'])
+      h.furniture.push({ id: type, level: 0, type, x: 1, z: 1, rotation: 0, color: '#fff' });
     const c = checkQuest(q, h, 'rural');
     expect(questDone(c)).toBe(true);
     expect(missingText(c)).toContain('条件クリア');

@@ -29,7 +29,13 @@ function gray(v: number, a = 1) {
   return `rgba(${c},${c},${c},${a})`;
 }
 
-function noise(g: CanvasRenderingContext2D, rnd: () => number, amount: number, count = 9000, size = 2) {
+function noise(
+  g: CanvasRenderingContext2D,
+  rnd: () => number,
+  amount: number,
+  count = 9000,
+  size = 2,
+) {
   for (let i = 0; i < count; i++) {
     const v = 128 + (rnd() - 0.5) * 255;
     g.fillStyle = gray(v, amount);
@@ -319,7 +325,12 @@ const PATTERNS: Record<Pattern, PatternSpec> = {
       vline(g, 0, 2, 165);
       hline(g, 0, 2, 165);
       g.fillStyle = gray(120);
-      for (const [fx, fy] of [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]]) {
+      for (const [fx, fy] of [
+        [0.25, 0.25],
+        [0.75, 0.25],
+        [0.25, 0.75],
+        [0.75, 0.75],
+      ]) {
         g.beginPath();
         g.arc(fx * SIZE, fy * SIZE, 9, 0, Math.PI * 2);
         g.fill();

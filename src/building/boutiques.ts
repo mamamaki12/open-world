@@ -24,14 +24,63 @@ export interface BoutiqueInfo {
 }
 
 export const BOUTIQUE_INFO: Record<BoutiqueId, BoutiqueInfo> = {
-  maison: { name: 'MAISON VÉRANE', tagline: 'PARIS · TOKYO', tier: 'ハイブランド', floor: '#d9d2c4', wall: '#f3efe6', trim: '#b89a5a', facade: '#1b1a1c', sign: '#1b1a1c', signText: '#d9bd7a', frame: '#b89a5a', height: 6 },
-  atelier: { name: 'ATELIER KOU', tagline: 'DESIGNERS & SELECT', tier: 'デザイナーズ', floor: '#b99a76', wall: '#ece4d7', trim: '#6e5640', facade: '#8b6d50', sign: '#efe7da', signText: '#4a3a2b', frame: '#4a3a2b', height: 5 },
-  urban: { name: 'URBAN THREAD', tagline: 'CASUAL & STREET', tier: 'カジュアル', floor: '#9fa6a8', wall: '#e8ecec', trim: '#2f6d8e', facade: '#2f6d8e', sign: '#ffffff', signText: '#2f6d8e', frame: '#24485c', height: 4.6 },
-  daily: { name: 'DAILY WEAR', tagline: '毎日の服を、毎日の値段で', tier: 'ファストファッション', floor: '#e4e1d8', wall: '#ffffff', trim: '#d6332f', facade: '#f4f1ea', sign: '#d6332f', signText: '#ffffff', frame: '#8c8c8c', height: 4.6 },
+  maison: {
+    name: 'MAISON VÉRANE',
+    tagline: 'PARIS · TOKYO',
+    tier: 'ハイブランド',
+    floor: '#d9d2c4',
+    wall: '#f3efe6',
+    trim: '#b89a5a',
+    facade: '#1b1a1c',
+    sign: '#1b1a1c',
+    signText: '#d9bd7a',
+    frame: '#b89a5a',
+    height: 6,
+  },
+  atelier: {
+    name: 'ATELIER KOU',
+    tagline: 'DESIGNERS & SELECT',
+    tier: 'デザイナーズ',
+    floor: '#b99a76',
+    wall: '#ece4d7',
+    trim: '#6e5640',
+    facade: '#8b6d50',
+    sign: '#efe7da',
+    signText: '#4a3a2b',
+    frame: '#4a3a2b',
+    height: 5,
+  },
+  urban: {
+    name: 'URBAN THREAD',
+    tagline: 'CASUAL & STREET',
+    tier: 'カジュアル',
+    floor: '#9fa6a8',
+    wall: '#e8ecec',
+    trim: '#2f6d8e',
+    facade: '#2f6d8e',
+    sign: '#ffffff',
+    signText: '#2f6d8e',
+    frame: '#24485c',
+    height: 4.6,
+  },
+  daily: {
+    name: 'DAILY WEAR',
+    tagline: '毎日の服を、毎日の値段で',
+    tier: 'ファストファッション',
+    floor: '#e4e1d8',
+    wall: '#ffffff',
+    trim: '#d6332f',
+    facade: '#f4f1ea',
+    sign: '#d6332f',
+    signText: '#ffffff',
+    frame: '#8c8c8c',
+    height: 4.6,
+  },
 };
 
 /** 店の幅・奥行き（m） */
-export const BOUTIQUE_W = 9.5, BOUTIQUE_D = 9;
+export const BOUTIQUE_W = 9.5,
+  BOUTIQUE_D = 9;
 
 export const BOUTIQUES: Record<BoutiqueId, { x0: number; x1: number; z0: number; z1: number }> = {
   daily: shopSite(SHOPPING_WEST, SHOPPING_SOUTH, BOUTIQUE_W, BOUTIQUE_D),

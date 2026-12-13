@@ -11,8 +11,18 @@ export type Season = 'spring' | 'summer' | 'autumn' | 'winter';
 export type Weather = 'clear' | 'cloudy' | 'rain' | 'snow';
 
 export const SEASONS: Season[] = ['spring', 'summer', 'autumn', 'winter'];
-export const SEASON_LABEL: Record<Season, string> = { spring: '春', summer: '夏', autumn: '秋', winter: '冬' };
-export const WEATHER_LABEL: Record<Weather, string> = { clear: '☀ 晴れ', cloudy: '☁ くもり', rain: '☂ 雨', snow: '❄ 雪' };
+export const SEASON_LABEL: Record<Season, string> = {
+  spring: '春',
+  summer: '夏',
+  autumn: '秋',
+  winter: '冬',
+};
+export const WEATHER_LABEL: Record<Weather, string> = {
+  clear: '☀ 晴れ',
+  cloudy: '☁ くもり',
+  rain: '☂ 雨',
+  snow: '❄ 雪',
+};
 
 export interface Climate {
   /** ゲーム内の時刻（0〜24 時） */
@@ -41,14 +51,19 @@ export function weatherAt(now: number): Weather {
   const season = seasonAt(now);
   const r = hash(Math.floor(now / WEATHER_MS));
   // 季節ごとの くもり・雨（冬は雪）の出やすさ
-  const [cloud, wet] = { spring: [0.25, 0.2], summer: [0.15, 0.2], autumn: [0.3, 0.2], winter: [0.25, 0.35] }[season];
+  const [cloud, wet] = {
+    spring: [0.25, 0.2],
+    summer: [0.15, 0.2],
+    autumn: [0.3, 0.2],
+    winter: [0.25, 0.35],
+  }[season];
   if (r < wet) return season === 'winter' ? 'snow' : 'rain';
   if (r < wet + cloud) return 'cloudy';
   return 'clear';
 }
 
 export function climateAt(now: number): Climate {
-  const hour = (((now % DAY_MS) + DAY_MS) % DAY_MS) / DAY_MS * 24;
+  const hour = ((((now % DAY_MS) + DAY_MS) % DAY_MS) / DAY_MS) * 24;
   // 6時に日の出、18時に日の入り
   const sun = Math.sin(((hour - 6) / 24) * Math.PI * 2);
   const night = Math.min(1, Math.max(0, (0.15 - sun) / 0.3));

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { CASINO_PLOT, DISTRICTS, START_PLOT, assignPlots, districtOf, freePlot, plotsOf } from './town';
+import {
+  CASINO_PLOT,
+  DISTRICTS,
+  START_PLOT,
+  assignPlots,
+  districtOf,
+  freePlot,
+  plotsOf,
+} from './town';
 import { seeded } from './rng';
 import { LOCATIONS } from './market';
 
@@ -42,7 +50,16 @@ describe('町の区画', () => {
   });
 });
 
-import { JOINED_W, JOIN_SHIFT, joinNeighbor, joinPair, plotX as px, plotZ as pz, FIRST_PLOT as F, LAST_PLOT as L } from './town';
+import {
+  JOINED_W,
+  JOIN_SHIFT,
+  joinNeighbor,
+  joinPair,
+  plotX as px,
+  plotZ as pz,
+  FIRST_PLOT as F,
+  LAST_PLOT as L,
+} from './town';
 import { GRID, LOT_W } from '../building/dimensions';
 
 describe('土地をつなげる', () => {

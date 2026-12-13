@@ -7,7 +7,12 @@ import type { SlotSymbol } from '../../../economy/casino';
 
 const cache = new Map<string, THREE.CanvasTexture>();
 
-export function canvasTexture(key: string, w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) {
+export function canvasTexture(
+  key: string,
+  w: number,
+  h: number,
+  draw: (g: CanvasRenderingContext2D) => void,
+) {
   const hit = cache.get(key);
   if (hit) return hit;
   const c = document.createElement('canvas');
@@ -58,7 +63,12 @@ function drawSymbol(g: CanvasRenderingContext2D, s: SlotSymbol, size: number) {
 }
 
 /** 縁取り付きで塗る */
-function paint(g: CanvasRenderingContext2D, fill: string | CanvasGradient, stroke = '#2a1408', width = 3) {
+function paint(
+  g: CanvasRenderingContext2D,
+  fill: string | CanvasGradient,
+  stroke = '#2a1408',
+  width = 3,
+) {
   g.fillStyle = fill;
   g.fill();
   g.lineWidth = width;
@@ -66,7 +76,14 @@ function paint(g: CanvasRenderingContext2D, fill: string | CanvasGradient, strok
   g.stroke();
 }
 
-function shine(g: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number, rot = -0.6) {
+function shine(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  rx: number,
+  ry: number,
+  rot = -0.6,
+) {
   g.beginPath();
   g.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2);
   g.fillStyle = 'rgba(255,255,255,0.7)';
@@ -74,7 +91,10 @@ function shine(g: CanvasRenderingContext2D, x: number, y: number, rx: number, ry
 }
 
 /** 100×100 の枠（中心が 0,0）に描く */
-const DRAW_FRUIT: Record<'bell' | 'melon' | 'cherry' | 'lemon', (g: CanvasRenderingContext2D) => void> = {
+const DRAW_FRUIT: Record<
+  'bell' | 'melon' | 'cherry' | 'lemon',
+  (g: CanvasRenderingContext2D) => void
+> = {
   bell(g) {
     const grad = g.createLinearGradient(-40, 0, 40, 0);
     grad.addColorStop(0, '#c98a00');
@@ -124,7 +144,15 @@ const DRAW_FRUIT: Record<'bell' | 'melon' | 'cherry' | 'lemon', (g: CanvasRender
     g.fill();
     // 種
     g.fillStyle = '#1a1010';
-    for (const [x, y] of [[-20, -2], [-6, 6], [8, 6], [22, -2], [-12, 14], [2, 18], [14, 13]]) {
+    for (const [x, y] of [
+      [-20, -2],
+      [-6, 6],
+      [8, 6],
+      [22, -2],
+      [-12, 14],
+      [2, 18],
+      [14, 13],
+    ]) {
       g.beginPath();
       g.ellipse(x, y, 2.6, 4.2, x * 0.02, 0, Math.PI * 2);
       g.fill();
@@ -154,7 +182,10 @@ const DRAW_FRUIT: Record<'bell' | 'melon' | 'cherry' | 'lemon', (g: CanvasRender
     g.ellipse(22, -38, 16, 7, -0.4, 0, Math.PI * 2);
     paint(g, '#4caf2a', '#245c10', 2.5);
     // 実（2つ）
-    for (const [x, y] of [[-20, 24], [22, 28]]) {
+    for (const [x, y] of [
+      [-20, 24],
+      [22, 28],
+    ]) {
       const grad = g.createRadialGradient(x - 6, y - 6, 2, x, y, 20);
       grad.addColorStop(0, '#ff6b7a');
       grad.addColorStop(1, '#a8001c');
@@ -210,7 +241,12 @@ export function reelTexture(strip: SlotSymbol[], key: string) {
 }
 
 /** 文字の看板（光らせる） */
-export function signTexture(key: string, w: number, h: number, draw: (g: CanvasRenderingContext2D, w: number, h: number) => void) {
+export function signTexture(
+  key: string,
+  w: number,
+  h: number,
+  draw: (g: CanvasRenderingContext2D, w: number, h: number) => void,
+) {
   return canvasTexture(`sign:${key}`, w, h, (g) => draw(g, w, h));
 }
 
@@ -365,7 +401,9 @@ export function cardFaceTexture(rank: number, suit: string) {
   const W = 256;
   const H = 358;
   return canvasTexture(`card:${rank}${suit}`, W, H, (g) => {
-    const mark: IconName = ({ '♠': 'spade', '♥': 'heart', '♦': 'diamond', '♣': 'club' } as const)[suit as '♠'|'♥'|'♦'|'♣'];
+    const mark: IconName = ({ '♠': 'spade', '♥': 'heart', '♦': 'diamond', '♣': 'club' } as const)[
+      suit as '♠' | '♥' | '♦' | '♣'
+    ];
     const red = suit === '♥' || suit === '♦';
     const ink = red ? '#c8102e' : '#161616';
     g.fillStyle = '#fdfcf8';
@@ -413,15 +451,78 @@ export function cardFaceTexture(rank: number, suit: string) {
       const q1 = T + (B - T) / 3;
       const q3 = T + ((B - T) * 2) / 3;
       const layouts: Record<number, [number, number][]> = {
-        2: [[C, T], [C, B]],
-        3: [[C, T], [C, M], [C, B]],
-        4: [[L, T], [R, T], [L, B], [R, B]],
-        5: [[L, T], [R, T], [C, M], [L, B], [R, B]],
-        6: [[L, T], [R, T], [L, M], [R, M], [L, B], [R, B]],
-        7: [[L, T], [R, T], [C, (T + M) / 2], [L, M], [R, M], [L, B], [R, B]],
-        8: [[L, T], [R, T], [C, (T + M) / 2], [L, M], [R, M], [C, (M + B) / 2], [L, B], [R, B]],
-        9: [[L, T], [R, T], [L, q1], [R, q1], [C, M], [L, q3], [R, q3], [L, B], [R, B]],
-        10: [[L, T], [R, T], [C, (T + q1) / 2], [L, q1], [R, q1], [L, q3], [R, q3], [C, (q3 + B) / 2], [L, B], [R, B]],
+        2: [
+          [C, T],
+          [C, B],
+        ],
+        3: [
+          [C, T],
+          [C, M],
+          [C, B],
+        ],
+        4: [
+          [L, T],
+          [R, T],
+          [L, B],
+          [R, B],
+        ],
+        5: [
+          [L, T],
+          [R, T],
+          [C, M],
+          [L, B],
+          [R, B],
+        ],
+        6: [
+          [L, T],
+          [R, T],
+          [L, M],
+          [R, M],
+          [L, B],
+          [R, B],
+        ],
+        7: [
+          [L, T],
+          [R, T],
+          [C, (T + M) / 2],
+          [L, M],
+          [R, M],
+          [L, B],
+          [R, B],
+        ],
+        8: [
+          [L, T],
+          [R, T],
+          [C, (T + M) / 2],
+          [L, M],
+          [R, M],
+          [C, (M + B) / 2],
+          [L, B],
+          [R, B],
+        ],
+        9: [
+          [L, T],
+          [R, T],
+          [L, q1],
+          [R, q1],
+          [C, M],
+          [L, q3],
+          [R, q3],
+          [L, B],
+          [R, B],
+        ],
+        10: [
+          [L, T],
+          [R, T],
+          [C, (T + q1) / 2],
+          [L, q1],
+          [R, q1],
+          [L, q3],
+          [R, q3],
+          [C, (q3 + B) / 2],
+          [L, B],
+          [R, B],
+        ],
       };
       g.font = `52px ${SERIF}`;
       for (const [x, y] of layouts[rank]) {

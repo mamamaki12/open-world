@@ -52,7 +52,8 @@ export function HighLow() {
     if (flipping) return;
     let stake = pot;
     if (stake === 0) {
-      if (!useEconomy.getState().placeBet(bet, 'ハイ＆ロー')) return notify('賭け金が所持金を超えています');
+      if (!useEconomy.getState().placeBet(bet, 'ハイ＆ロー'))
+        return notify('賭け金が所持金を超えています');
       stake = bet;
     }
     const mult = highLowMultiplier(card.rank, g);
@@ -100,44 +101,81 @@ export function HighLow() {
   return (
     <div className="game highlow">
       <div className="casino-table-side">
-      <div className={`hl-table${outcome ? ` ${outcome}` : ''}`}>
-        <Stage camera={{ position: [0.15, 1.75, 1.75], fov: 40 }} target={[0.1, 0, 0.05]} height={320} label="カードテーブル">
-          <CardTable3D current={card} incoming={flipping?.card ?? null} past={past} />
-        </Stage>
-        <div className="hl-info">
-          {pot > 0 ? (
-            <>
-              <div className="streak">{iconText('★'.repeat(Math.min(streak, 10)))} {streak}連勝中！</div>
-              <div className="pot">持ち分 <b>{yen(pot)}</b></div>
-              <div className="muted">続けて当てれば、さらに倍になります。</div>
-            </>
-          ) : outcome === 'lose' ? (
-            <div className="lose-text">はずれ… 次こそ！</div>
-          ) : (
-            <div className="muted">次のカードは、この <b>{cardName(card.rank)}</b> より大きい？小さい？<br />同じ数字は負けです。</div>
-          )}
-          <div className="hl-odds">
-            <span>ハイなら <b>{hi ? yen(Math.floor(stake * hi)) : '―'}</b></span>
-            <span>ローなら <b>{lo ? yen(Math.floor(stake * lo)) : '―'}</b></span>
+        <div className={`hl-table${outcome ? ` ${outcome}` : ''}`}>
+          <Stage
+            camera={{ position: [0.15, 1.75, 1.75], fov: 40 }}
+            target={[0.1, 0, 0.05]}
+            height={320}
+            label="カードテーブル"
+          >
+            <CardTable3D current={card} incoming={flipping?.card ?? null} past={past} />
+          </Stage>
+          <div className="hl-info">
+            {pot > 0 ? (
+              <>
+                <div className="streak">
+                  {iconText('★'.repeat(Math.min(streak, 10)))} {streak}連勝中！
+                </div>
+                <div className="pot">
+                  持ち分 <b>{yen(pot)}</b>
+                </div>
+                <div className="muted">続けて当てれば、さらに倍になります。</div>
+              </>
+            ) : outcome === 'lose' ? (
+              <div className="lose-text">はずれ… 次こそ！</div>
+            ) : (
+              <div className="muted">
+                次のカードは、この <b>{cardName(card.rank)}</b> より大きい？小さい？
+                <br />
+                同じ数字は負けです。
+              </div>
+            )}
+            <div className="hl-odds">
+              <span>
+                ハイなら <b>{hi ? yen(Math.floor(stake * hi)) : '―'}</b>
+              </span>
+              <span>
+                ローなら <b>{lo ? yen(Math.floor(stake * lo)) : '―'}</b>
+              </span>
+            </div>
           </div>
+          {burst && burst.level > 0 && (
+            <WinBurst key={burst.id} level={burst.level} amount={burst.amount} text="GET!" />
+          )}
         </div>
-        {burst && burst.level > 0 && <WinBurst key={burst.id} level={burst.level} amount={burst.amount} text="GET!" />}
-      </div>
       </div>
       <div className="casino-side">
-      <div className="hl-buttons">
-        <button className="btn hl-btn high" disabled={hi === 0 || !!flipping} onClick={() => guess('high')}>{iconText("▲ ハイ")}<small>{iconText("×")}{hi || '-'}</small>
-        </button>
-        <button className="btn hl-btn low" disabled={lo === 0 || !!flipping} onClick={() => guess('low')}>{iconText("▼ ロー")}<small>{iconText("×")}{lo || '-'}</small>
-        </button>
-        {pot > 0 && !flipping && (
-          <button className="btn hl-btn take" onClick={take}>
-            受け取る<small>{yen(pot)}</small>
+        <div className="hl-buttons">
+          <button
+            className="btn hl-btn high"
+            disabled={hi === 0 || !!flipping}
+            onClick={() => guess('high')}
+          >
+            {iconText('▲ ハイ')}
+            <small>
+              {iconText('×')}
+              {hi || '-'}
+            </small>
           </button>
-        )}
-      </div>
-      {pot === 0 && !flipping && <BetInput value={bet} onChange={setBet} />}
-      <p className="muted">倍率は当たりやすさから決まります（還元率 95%）。</p>
+          <button
+            className="btn hl-btn low"
+            disabled={lo === 0 || !!flipping}
+            onClick={() => guess('low')}
+          >
+            {iconText('▼ ロー')}
+            <small>
+              {iconText('×')}
+              {lo || '-'}
+            </small>
+          </button>
+          {pot > 0 && !flipping && (
+            <button className="btn hl-btn take" onClick={take}>
+              受け取る<small>{yen(pot)}</small>
+            </button>
+          )}
+        </div>
+        {pot === 0 && !flipping && <BetInput value={bet} onChange={setBet} />}
+        <p className="muted">倍率は当たりやすさから決まります（還元率 95%）。</p>
       </div>
     </div>
   );

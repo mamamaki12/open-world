@@ -13,6 +13,10 @@ describe('床の帯分け', () => {
   it('within を渡すと、その範囲（屋根の下）のマスだけ残す', () => {
     expect(floorStrips(rect, [], [])).toEqual([]);
     expect(cells(floorStrips(rect, [], [{ x0: 2, z0: 0, x1: 10, z1: 10 }]))).toBe(4);
-    expect(cells(floorStrips(rect, [{ x0: 3, z0: 0, x1: 4, z1: 1 }], [{ x0: 2, z0: 0, x1: 10, z1: 10 }]))).toBe(3);
+    expect(
+      cells(
+        floorStrips(rect, [{ x0: 3, z0: 0, x1: 4, z1: 1 }], [{ x0: 2, z0: 0, x1: 10, z1: 10 }]),
+      ),
+    ).toBe(3);
   });
 });

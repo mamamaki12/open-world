@@ -10,13 +10,31 @@ export function GraphicsPicker({ compact = false }: { compact?: boolean }) {
   const auto = useGraphics((s) => s.auto);
   const setAuto = useGraphics((s) => s.setAuto);
   return (
-    <div className={`graphics-picker${compact ? ' compact' : ''}`} role="radiogroup" aria-label="画質">
+    <div
+      className={`graphics-picker${compact ? ' compact' : ''}`}
+      role="radiogroup"
+      aria-label="画質"
+    >
       {compact && <span className="graphics-picker-label">画質</span>}
-      <button type="button" role="radio" aria-checked={auto} className={auto ? 'on' : ''} title="重いときは自動で下げる" onClick={setAuto}>
+      <button
+        type="button"
+        role="radio"
+        aria-checked={auto}
+        className={auto ? 'on' : ''}
+        title="重いときは自動で下げる"
+        onClick={setAuto}
+      >
         {auto ? `自動(${GRAPHICS_LABEL[quality]})` : '自動'}
       </button>
       {ORDER.map((q) => (
-        <button key={q} type="button" role="radio" aria-checked={!auto && quality === q} className={!auto && quality === q ? 'on' : ''} onClick={() => setQuality(q)}>
+        <button
+          key={q}
+          type="button"
+          role="radio"
+          aria-checked={!auto && quality === q}
+          className={!auto && quality === q ? 'on' : ''}
+          onClick={() => setQuality(q)}
+        >
           {GRAPHICS_LABEL[q]}
         </button>
       ))}

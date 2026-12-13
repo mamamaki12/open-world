@@ -3,7 +3,12 @@ import { FURNITURE, MATERIALS, OPENINGS, SASH_TYPES } from '../catalog';
 import { DISTRICTS, START_PLOT, freePlot, plotsOf } from '../economy/town';
 import { GRID, LOT_D, LOT_W, MAX_LEVEL } from './dimensions';
 import { canPlaceFloor, canPlaceOpening, canPlaceRoof, canPlaceStair, canPlaceWall } from './rules';
-import { TOWN_HOUSE_DESIGNS, TOWN_HOUSE_PLOTS, exceedsPlayerLevels, townHouseAt } from './townHouses';
+import {
+  TOWN_HOUSE_DESIGNS,
+  TOWN_HOUSE_PLOTS,
+  exceedsPlayerLevels,
+  townHouseAt,
+} from './townHouses';
 import { emptyHouse } from './types';
 import type { House } from './types';
 
@@ -16,7 +21,9 @@ const sashes = new Set(SASH_TYPES.map((s) => s.id));
 function replay(house: House, fullRules: boolean): string[] {
   const errors: string[] = [];
   const h = emptyHouse();
-  const levels = [...new Set([...house.floors, ...house.walls].map((p) => p.level))].sort((a, b) => a - b);
+  const levels = [...new Set([...house.floors, ...house.walls].map((p) => p.level))].sort(
+    (a, b) => a - b,
+  );
   for (const level of levels) {
     for (const f of house.floors.filter((x) => x.level === level)) {
       const e = canPlaceFloor(h, level, f);
@@ -54,8 +61,10 @@ describe('町に最初から建っている家', () => {
     for (const d of TOWN_HOUSE_DESIGNS) {
       const h = d.build();
       const finishes = [
-        ...h.floors.map((f) => f.finish), ...h.walls.flatMap((w) => [w.exterior, w.interior]),
-        ...h.roofs.flatMap((r) => [r.finish, r.gableFinish]), ...h.stairs.map((s) => s.finish),
+        ...h.floors.map((f) => f.finish),
+        ...h.walls.flatMap((w) => [w.exterior, w.interior]),
+        ...h.roofs.flatMap((r) => [r.finish, r.gableFinish]),
+        ...h.stairs.map((s) => s.finish),
       ];
       for (const f of finishes) expect(materials, `${d.id}: ${f.material}`).toContain(f.material);
       for (const o of h.openings) {
@@ -82,7 +91,9 @@ describe('町に最初から建っている家', () => {
         expect(f.x).toBeLessThan(LOT_W * GRID);
         expect(f.z).toBeLessThan(LOT_D * GRID);
       }
-      const ids = [h.floors, h.walls, h.openings, h.stairs, h.roofs, h.furniture].flat().map((p) => p.id);
+      const ids = [h.floors, h.walls, h.openings, h.stairs, h.roofs, h.furniture]
+        .flat()
+        .map((p) => p.id);
       expect(new Set(ids).size).toBe(ids.length);
     }
   });
@@ -92,7 +103,11 @@ describe('町に最初から建っている家', () => {
       const h = d.build();
       const has = (t: string) => h.furniture.some((f) => f.type === t || f.type.startsWith(t));
       expect(has('kitchen') && has('bath') && has('toilet') && has('bed'), d.id).toBe(true);
-      if (d.kind === 'house' && d.id !== 'narrow') expect(h.walls.every((w) => w.level <= MAX_LEVEL), d.id).toBe(true);
+      if (d.kind === 'house' && d.id !== 'narrow')
+        expect(
+          h.walls.every((w) => w.level <= MAX_LEVEL),
+          d.id,
+        ).toBe(true);
     }
   });
 

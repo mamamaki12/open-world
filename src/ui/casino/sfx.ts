@@ -34,7 +34,14 @@ function audio(): AudioContext | null {
   }
 }
 
-function tone(a: AudioContext, freq: number, at: number, dur: number, gain = 0.12, type: OscillatorType = 'square') {
+function tone(
+  a: AudioContext,
+  freq: number,
+  at: number,
+  dur: number,
+  gain = 0.12,
+  type: OscillatorType = 'square',
+) {
   const o = a.createOscillator();
   o.type = type;
   o.frequency.setValueAtTime(freq, at);
@@ -92,11 +99,24 @@ export function sfxWin(big: 0 | 1 | 2) {
   const a = audio();
   if (!a) return;
   const t = a.currentTime;
-  const notes = big === 2 ? [523, 659, 784, 1047, 784, 1047, 1319, 1568] : big === 1 ? [523, 659, 784, 1047, 1319] : [784, 1047];
+  const notes =
+    big === 2
+      ? [523, 659, 784, 1047, 784, 1047, 1319, 1568]
+      : big === 1
+        ? [523, 659, 784, 1047, 1319]
+        : [784, 1047];
   notes.forEach((f, i) => tone(a, f, t + i * 0.09, 0.16, 0.08));
   if (big > 0) {
     // コインがじゃらじゃら
-    for (let i = 0; i < (big === 2 ? 26 : 12); i++) noise(a, t + 0.3 + i * 0.05 + Math.random() * 0.03, 0.05, 5000 + Math.random() * 2000, 0.12, 10);
+    for (let i = 0; i < (big === 2 ? 26 : 12); i++)
+      noise(
+        a,
+        t + 0.3 + i * 0.05 + Math.random() * 0.03,
+        0.05,
+        5000 + Math.random() * 2000,
+        0.12,
+        10,
+      );
   }
 }
 

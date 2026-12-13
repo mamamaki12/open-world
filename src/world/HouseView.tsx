@@ -2,14 +2,21 @@ import { BuildingDetail } from './BuildingDetail';
 import { houseEnvelope, isInteriorPart } from './buildingLod';
 import { DistantHouse } from './DistantHouse';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { markInteriorSurfaces,interiorRegions } from './interiorShade';
+import { markInteriorSurfaces, interiorRegions } from './interiorShade';
 import { bakeHouse } from './bakeHouse';
 import type { BakedPart } from './bakeHouse';
 import { hasRoomCeiling } from '../building/roomLighting';
 import * as THREE from 'three';
 import { getFurniture, getOpening, furnitureFootprint } from '../catalog';
 import { GRID, MAX_LEVEL, WALL_HEIGHT, WALL_THICKNESS, floorY } from '../building/dimensions';
-import { furnitureBaseY, stairHoles, wallBaseY, wallHeight, wallLength, wallOutsideSide } from '../building/rules';
+import {
+  furnitureBaseY,
+  stairHoles,
+  wallBaseY,
+  wallHeight,
+  wallLength,
+  wallOutsideSide,
+} from '../building/rules';
 import type { House } from '../building/types';
 import { useGame } from '../state/store';
 import { useInteraction } from '../state/interaction';
@@ -36,7 +43,23 @@ export function HouseView() {
   return (
     <>
       <group name="house">
-        <BuildingDetail bounds={houseEnvelope(house).bounds} forceFull={!walking || tool !== 'select' || editingFurniture}>{tier => tier === 'distant' ? <DistantHouse house={house}/> : <HouseParts house={house} showRoofs={showRoofs} exteriorOnly={tier === 'exterior'} bakeStatic={walking && tool === 'select' && !editingFurniture && tier === 'near'}/>}</BuildingDetail>
+        <BuildingDetail
+          bounds={houseEnvelope(house).bounds}
+          forceFull={!walking || tool !== 'select' || editingFurniture}
+        >
+          {(tier) =>
+            tier === 'distant' ? (
+              <DistantHouse house={house} />
+            ) : (
+              <HouseParts
+                house={house}
+                showRoofs={showRoofs}
+                exteriorOnly={tier === 'exterior'}
+                bakeStatic={walking && tool === 'select' && !editingFurniture && tier === 'near'}
+              />
+            )
+          }
+        </BuildingDetail>
       </group>
       {/* プレビューは家の外に置く（マウスの下の面を調べるときに当たらないように） */}
       <PreviewView />
@@ -52,11 +75,19 @@ const STATIC_KINDS = new Set(['wall', 'floor', 'roof', 'stair']);
  * 歩いていて手ぶらのとき、動かない部品を材質ごとに1つのメッシュへ結合して描画コールを減らす。
  * 元の部品は消さず見えなくするだけなので、建具の動きや操作はそのまま。道具を持つと元に戻る
  */
-function useStaticBake(root: React.RefObject<THREE.Group>, house: House, enabled: boolean, deps: unknown[]): BakedPart[] {
+function useStaticBake(
+  root: React.RefObject<THREE.Group>,
+  house: House,
+  enabled: boolean,
+  deps: unknown[],
+): BakedPart[] {
   const [baked, setBaked] = useState<BakedPart[]>([]);
   useEffect(() => {
     const group = root.current;
-    if (!enabled || !group) { setBaked((b) => (b.length ? [] : b)); return; }
+    if (!enabled || !group) {
+      setBaked((b) => (b.length ? [] : b));
+      return;
+    }
     const hidden: THREE.Mesh[] = [];
     const result = bakeHouse(group, house, false, {
       splitCast: true,
@@ -64,9 +95,15 @@ function useStaticBake(root: React.RefObject<THREE.Group>, house: House, enabled
       accept: (_mesh, part) => !!part && STATIC_KINDS.has(part.kind),
       onBaked: (mesh) => hidden.push(mesh),
     }).full;
-    hidden.forEach((m) => { m.visible = false; });
+    hidden.forEach((m) => {
+      m.visible = false;
+    });
     setBaked(result);
-    return () => { hidden.forEach((m) => { m.visible = true; }); };
+    return () => {
+      hidden.forEach((m) => {
+        m.visible = true;
+      });
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, house, ...deps]);
   // 描かれなくなった結合メッシュの GPU メモリを捨てる
@@ -74,9 +111,29 @@ function useStaticBake(root: React.RefObject<THREE.Group>, house: House, enabled
   return baked;
 }
 
-export function HouseParts({ house, showRoofs = true, activate, exteriorOnly = false, bakeStatic = false }: { house: House; showRoofs?: boolean; activate?: ActivateHouse; exteriorOnly?: boolean; bakeStatic?: boolean }) {
-  const root=useRef<THREE.Group>(null);
-  useLayoutEffect(()=>{const group=root.current;if(!group)return;markInteriorSurfaces(group,house);interiorRegions.set(group,house);return()=>{interiorRegions.delete(group);};},[house,showRoofs,exteriorOnly]);
+export function HouseParts({
+  house,
+  showRoofs = true,
+  activate,
+  exteriorOnly = false,
+  bakeStatic = false,
+}: {
+  house: House;
+  showRoofs?: boolean;
+  activate?: ActivateHouse;
+  exteriorOnly?: boolean;
+  bakeStatic?: boolean;
+}) {
+  const root = useRef<THREE.Group>(null);
+  useLayoutEffect(() => {
+    const group = root.current;
+    if (!group) return;
+    markInteriorSurfaces(group, house);
+    interiorRegions.set(group, house);
+    return () => {
+      interiorRegions.delete(group);
+    };
+  }, [house, showRoofs, exteriorOnly]);
   const baked = useStaticBake(root, house, bakeStatic && !activate, [showRoofs, exteriorOnly]);
   const openingsByWall = useMemo(() => {
     const m = new Map<string, House['openings']>();
@@ -87,34 +144,72 @@ export function HouseParts({ house, showRoofs = true, activate, exteriorOnly = f
   return (
     <HouseScope.Provider value={{ house, activate }}>
       <group ref={root}>
-      {house.floors.map((f) => (
-        <Floor key={f.id} floor={f} holes={stairHoles(house, f.level)} stairwells={stairHoles(house, f.level + 1)} roofs={house.roofs.filter((r) => r.level === f.level)} />
-      ))}
-      {house.walls.filter(w => !exteriorOnly || !isInteriorPart(house, {kind:'wall',id:w.id})).map((w) => (
-        <Wall key={w.id} wall={w} openings={openingsByWall.get(w.id) ?? []} outside={wallOutsideSide(house, w)} />
-      ))}
-      {house.stairs.filter(s => !exteriorOnly || !isInteriorPart(house, {kind:'stair',id:s.id})).map((s) => (
-        <Stair key={s.id} stair={s} />
-      ))}
-      {house.furniture.filter(f => !exteriorOnly || !isInteriorPart(house, {kind:'furniture',id:f.id})).map((f) => (
-        <Furniture key={f.id} item={f} />
-      ))}
-      {showRoofs && house.roofs.map((r) => (
-        <Roof key={r.id} roof={r} />
-      ))}
-      {baked.length > 0 && (
-        <group name="baked-static" dispose={null}>
-          {baked.map((p, i) => <mesh key={i} geometry={p.geometry} material={p.material} castShadow={p.cast} receiveShadow />)}
-        </group>
-      )}
+        {house.floors.map((f) => (
+          <Floor
+            key={f.id}
+            floor={f}
+            holes={stairHoles(house, f.level)}
+            stairwells={stairHoles(house, f.level + 1)}
+            roofs={house.roofs.filter((r) => r.level === f.level)}
+          />
+        ))}
+        {house.walls
+          .filter((w) => !exteriorOnly || !isInteriorPart(house, { kind: 'wall', id: w.id }))
+          .map((w) => (
+            <Wall
+              key={w.id}
+              wall={w}
+              openings={openingsByWall.get(w.id) ?? []}
+              outside={wallOutsideSide(house, w)}
+            />
+          ))}
+        {house.stairs
+          .filter((s) => !exteriorOnly || !isInteriorPart(house, { kind: 'stair', id: s.id }))
+          .map((s) => (
+            <Stair key={s.id} stair={s} />
+          ))}
+        {house.furniture
+          .filter((f) => !exteriorOnly || !isInteriorPart(house, { kind: 'furniture', id: f.id }))
+          .map((f) => (
+            <Furniture key={f.id} item={f} />
+          ))}
+        {showRoofs && house.roofs.map((r) => <Roof key={r.id} roof={r} />)}
+        {baked.length > 0 && (
+          <group name="baked-static" dispose={null}>
+            {baked.map((p, i) => (
+              <mesh
+                key={i}
+                geometry={p.geometry}
+                material={p.material}
+                castShadow={p.cast}
+                receiveShadow
+              />
+            ))}
+          </group>
+        )}
       </group>
     </HouseScope.Provider>
   );
 }
 
-const okMat = new THREE.MeshBasicMaterial({ color: '#3d8bff', transparent: true, opacity: 0.35, depthWrite: false });
-const badMat = new THREE.MeshBasicMaterial({ color: '#ff4a3d', transparent: true, opacity: 0.4, depthWrite: false });
-const eraseMat = new THREE.MeshBasicMaterial({ color: '#ff4a3d', transparent: true, opacity: 0.18, depthWrite: false });
+const okMat = new THREE.MeshBasicMaterial({
+  color: '#3d8bff',
+  transparent: true,
+  opacity: 0.35,
+  depthWrite: false,
+});
+const badMat = new THREE.MeshBasicMaterial({
+  color: '#ff4a3d',
+  transparent: true,
+  opacity: 0.4,
+  depthWrite: false,
+});
+const eraseMat = new THREE.MeshBasicMaterial({
+  color: '#ff4a3d',
+  transparent: true,
+  opacity: 0.18,
+  depthWrite: false,
+});
 
 /** 置く前の半透明のプレビュー */
 function PreviewView() {
@@ -129,11 +224,22 @@ function PreviewView() {
 
   switch (preview.kind) {
     case 'nameplate': {
-      const def = getFurniture(preview.type ?? 'nameplate'), transform = mountedTransform(house, preview.mount, def.id);
+      const def = getFurniture(preview.type ?? 'nameplate'),
+        transform = mountedTransform(house, preview.mount, def.id);
       if (!transform) return null;
-      return <group position={[transform.x, transform.y, transform.z]} rotation={[0, transform.rotation * Math.PI / 180, 0]}>
-        <FurnitureModel def={def} color={def.id === 'nameplate' ? '#f2efe8' : def.colors[0]} label={defaults.nameplateText} highlight="hover" />
-      </group>;
+      return (
+        <group
+          position={[transform.x, transform.y, transform.z]}
+          rotation={[0, (transform.rotation * Math.PI) / 180, 0]}
+        >
+          <FurnitureModel
+            def={def}
+            color={def.id === 'nameplate' ? '#f2efe8' : def.colors[0]}
+            label={defaults.nameplateText}
+            highlight="hover"
+          />
+        </group>
+      );
     }
     case 'rect': {
       const { rect } = preview;
@@ -143,7 +249,10 @@ function PreviewView() {
         // まとめて消す範囲：地面から最上階の上までの赤い箱
         const top = floorY(MAX_LEVEL + 1) + 0.5;
         return (
-          <mesh position={[rect.x0 * GRID + w / 2, top / 2, rect.z0 * GRID + d / 2]} material={eraseMat}>
+          <mesh
+            position={[rect.x0 * GRID + w / 2, top / 2, rect.z0 * GRID + d / 2]}
+            material={eraseMat}
+          >
             <boxGeometry args={[w, top, d]} />
           </mesh>
         );
@@ -151,19 +260,29 @@ function PreviewView() {
       const h = preview.tool === 'roof' ? 0.1 : 0.05;
       const py = preview.tool === 'roof' ? y + WALL_HEIGHT + h / 2 : y + h / 2;
       return (
-        <mesh position={[rect.x0 * GRID + w / 2, py, rect.z0 * GRID + d / 2]} material={preview.valid ? okMat : badMat}>
+        <mesh
+          position={[rect.x0 * GRID + w / 2, py, rect.z0 * GRID + d / 2]}
+          material={preview.valid ? okMat : badMat}
+        >
           <boxGeometry args={[w, h, d]} />
         </mesh>
       );
     }
     case 'wall': {
-      const len = Math.max(Math.hypot(preview.x1 - preview.x0, preview.z1 - preview.z0) * GRID, 0.05);
+      const len = Math.max(
+        Math.hypot(preview.x1 - preview.x0, preview.z1 - preview.z0) * GRID,
+        0.05,
+      );
       const cx = ((preview.x0 + preview.x1) / 2) * GRID;
       const cz = ((preview.z0 + preview.z1) / 2) * GRID;
       const angle = -Math.atan2(preview.z1 - preview.z0, preview.x1 - preview.x0);
       const h = wallHeight({ height: defaults.wallHeight });
       return (
-        <mesh position={[cx, wallBaseY({ level, height: defaults.wallHeight }) + h / 2, cz]} rotation={[0, angle, 0]} material={preview.valid ? okMat : badMat}>
+        <mesh
+          position={[cx, wallBaseY({ level, height: defaults.wallHeight }) + h / 2, cz]}
+          rotation={[0, angle, 0]}
+          material={preview.valid ? okMat : badMat}
+        >
           <boxGeometry args={[len + WALL_THICKNESS, h, WALL_THICKNESS + 0.02]} />
         </mesh>
       );
@@ -171,9 +290,23 @@ function PreviewView() {
     case 'stair':
       return (
         <group>
-          <StairModel stair={{ level, x: preview.x, z: preview.z, rot: stairRot, shape: defaults.stairShape, finish: defaults.stairFinish, rail: defaults.stairRail }} ghost />
+          <StairModel
+            stair={{
+              level,
+              x: preview.x,
+              z: preview.z,
+              rot: stairRot,
+              shape: defaults.stairShape,
+              finish: defaults.stairFinish,
+              rail: defaults.stairRail,
+            }}
+            ghost
+          />
           {!preview.valid && (
-            <mesh position={[(preview.x + 0.5) * GRID, y + 0.05, (preview.z + 0.5) * GRID]} material={badMat}>
+            <mesh
+              position={[(preview.x + 0.5) * GRID, y + 0.05, (preview.z + 0.5) * GRID]}
+              material={badMat}
+            >
               <boxGeometry args={[GRID, 0.1, GRID]} />
             </mesh>
           )}
@@ -183,9 +316,26 @@ function PreviewView() {
       const def = getFurniture(defaults.furnitureType);
       const fp = furnitureFootprint(def);
       return (
-        <group position={[preview.x, furnitureBaseY(house, { level, type: defaults.furnitureType, x: preview.x, z: preview.z }), preview.z]} rotation={[0, (defaults.furnitureRotation * Math.PI) / 180, 0]}>
+        <group
+          position={[
+            preview.x,
+            furnitureBaseY(house, {
+              level,
+              type: defaults.furnitureType,
+              x: preview.x,
+              z: preview.z,
+            }),
+            preview.z,
+          ]}
+          rotation={[0, (defaults.furnitureRotation * Math.PI) / 180, 0]}
+        >
           <FurnitureModel def={def} color={def.colors[0]} label={defaults.nameplateText} />
-          <mesh position={[0, 0.01, 0]} material={def.ceiling&&!hasRoomCeiling(house,level,preview.x,preview.z)?badMat:okMat}>
+          <mesh
+            position={[0, 0.01, 0]}
+            material={
+              def.ceiling && !hasRoomCeiling(house, level, preview.x, preview.z) ? badMat : okMat
+            }
+          >
             <boxGeometry args={[fp.w, 0.02, fp.d]} />
           </mesh>
         </group>
@@ -200,8 +350,14 @@ function PreviewView() {
       const len = wallLength(wall);
       const offset = Math.min(preview.offset, len);
       return (
-        <group position={[wall.x0 * GRID, wallBaseY(wall), wall.z0 * GRID]} rotation={[0, angle, 0]}>
-          <mesh position={[offset, def.sill + def.height / 2, 0]} material={preview.valid ? okMat : badMat}>
+        <group
+          position={[wall.x0 * GRID, wallBaseY(wall), wall.z0 * GRID]}
+          rotation={[0, angle, 0]}
+        >
+          <mesh
+            position={[offset, def.sill + def.height / 2, 0]}
+            material={preview.valid ? okMat : badMat}
+          >
             <boxGeometry args={[def.width, def.height, WALL_THICKNESS + 0.06]} />
           </mesh>
         </group>
@@ -209,5 +365,3 @@ function PreviewView() {
     }
   }
 }
-
-

@@ -18,11 +18,19 @@ describe('furniture alignment', () => {
   });
   it('does not align to itself or furniture on another floor', () => {
     const house = { ...emptyHouse(), furniture: [chair] };
-    expect(snapFurniturePlacement(house, { ...item, id: chair.id }, 2.12, 2.12)).toEqual({ x: 2.1, z: 2.1 });
-    expect(snapFurniturePlacement(house, { ...item, level: 1 }, 2.12, 2.12)).toEqual({ x: 2.1, z: 2.1 });
+    expect(snapFurniturePlacement(house, { ...item, id: chair.id }, 2.12, 2.12)).toEqual({
+      x: 2.1,
+      z: 2.1,
+    });
+    expect(snapFurniturePlacement(house, { ...item, level: 1 }, 2.12, 2.12)).toEqual({
+      x: 2.1,
+      z: 2.1,
+    });
   });
   it('allows 5cm fine movement without magnetic alignment', () => {
-    expect(snapFurniturePlacement({ ...emptyHouse(), furniture: [chair] }, item, 4.14, 2.12, true)).toEqual({ x: 4.15, z: 2.1 });
+    expect(
+      snapFurniturePlacement({ ...emptyHouse(), furniture: [chair] }, item, 4.14, 2.12, true),
+    ).toEqual({ x: 4.15, z: 2.1 });
   });
   it('accounts for rotated furniture when aligning edges', () => {
     const sofa = { ...chair, type: 'sofa', rotation: 90, x: 3, z: 3 };

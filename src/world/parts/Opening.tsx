@@ -18,7 +18,14 @@ const DEPTH = 0.08;
 /** 枠と障子の質感（サッシの種類で変わる） */
 const SashLook = createContext<SashTypeDef>(getSashType(undefined));
 
-function Box({ size, pos, color, highlight, metal = false, sash = false }: {
+function Box({
+  size,
+  pos,
+  color,
+  highlight,
+  metal = false,
+  sash = false,
+}: {
   size: [number, number, number];
   pos: [number, number, number];
   color: string;
@@ -32,7 +39,11 @@ function Box({ size, pos, color, highlight, metal = false, sash = false }: {
     ? look.material
       ? finishMaterial({ material: look.material, color }, highlight)
       : plainMaterial(color, highlight, { roughness: look.roughness, metalness: look.metalness })
-    : plainMaterial(color, highlight, metal ? { roughness: 0.35, metalness: 0.6 } : { roughness: 0.55 });
+    : plainMaterial(
+        color,
+        highlight,
+        metal ? { roughness: 0.35, metalness: 0.6 } : { roughness: 0.55 },
+      );
   return (
     <mesh position={pos} castShadow receiveShadow material={material}>
       <boxGeometry args={size} />
@@ -49,7 +60,15 @@ function Glass({ w, h, pos }: { w: number; h: number; pos: [number, number, numb
 }
 
 /** 開口の内側に沿った四角い枠 */
-function Frame({ w, h, color, highlight, depth = DEPTH, z = 0, bottom = true }: {
+function Frame({
+  w,
+  h,
+  color,
+  highlight,
+  depth = DEPTH,
+  z = 0,
+  bottom = true,
+}: {
   w: number;
   h: number;
   color: string;
@@ -60,23 +79,75 @@ function Frame({ w, h, color, highlight, depth = DEPTH, z = 0, bottom = true }: 
 }) {
   return (
     <>
-      <Box size={[w, FRAME, depth]} pos={[0, h - FRAME / 2, z]} color={color} highlight={highlight} sash />
-      {bottom && <Box size={[w, FRAME, depth]} pos={[0, FRAME / 2, z]} color={color} highlight={highlight} sash />}
-      <Box size={[FRAME, h, depth]} pos={[-w / 2 + FRAME / 2, h / 2, z]} color={color} highlight={highlight} sash />
-      <Box size={[FRAME, h, depth]} pos={[w / 2 - FRAME / 2, h / 2, z]} color={color} highlight={highlight} sash />
+      <Box
+        size={[w, FRAME, depth]}
+        pos={[0, h - FRAME / 2, z]}
+        color={color}
+        highlight={highlight}
+        sash
+      />
+      {bottom && (
+        <Box
+          size={[w, FRAME, depth]}
+          pos={[0, FRAME / 2, z]}
+          color={color}
+          highlight={highlight}
+          sash
+        />
+      )}
+      <Box
+        size={[FRAME, h, depth]}
+        pos={[-w / 2 + FRAME / 2, h / 2, z]}
+        color={color}
+        highlight={highlight}
+        sash
+      />
+      <Box
+        size={[FRAME, h, depth]}
+        pos={[w / 2 - FRAME / 2, h / 2, z]}
+        color={color}
+        highlight={highlight}
+        sash
+      />
     </>
   );
 }
 
 /** 引き違いの障子1枚 */
-function Sash({ w, h, x, z, color, highlight }: { w: number; h: number; x: number; z: number; color: string; highlight: Highlight }) {
+function Sash({
+  w,
+  h,
+  x,
+  z,
+  color,
+  highlight,
+}: {
+  w: number;
+  h: number;
+  x: number;
+  z: number;
+  color: string;
+  highlight: Highlight;
+}) {
   const f = 0.035;
   return (
     <group position={[x, 0, z]}>
       <Box size={[w, f, 0.03]} pos={[0, h - f / 2, 0]} color={color} highlight={highlight} sash />
       <Box size={[w, f, 0.03]} pos={[0, f / 2, 0]} color={color} highlight={highlight} sash />
-      <Box size={[f, h, 0.03]} pos={[-w / 2 + f / 2, h / 2, 0]} color={color} highlight={highlight} sash />
-      <Box size={[f, h, 0.03]} pos={[w / 2 - f / 2, h / 2, 0]} color={color} highlight={highlight} sash />
+      <Box
+        size={[f, h, 0.03]}
+        pos={[-w / 2 + f / 2, h / 2, 0]}
+        color={color}
+        highlight={highlight}
+        sash
+      />
+      <Box
+        size={[f, h, 0.03]}
+        pos={[w / 2 - f / 2, h / 2, 0]}
+        color={color}
+        highlight={highlight}
+        sash
+      />
       <Glass w={w - f * 2} h={h - f * 2} pos={[0, h / 2, 0]} />
     </group>
   );
@@ -111,7 +182,10 @@ function useOpenAnimation(motion: Motion, baseX: number, hingeSide: 1 | -1) {
     const goal = dir !== undefined && useGame.getState().mode === 'walk' ? 1 : 0;
     if (goal === progress.current) return;
     const step = Math.min(dt, 0.1) / OPEN_SECONDS;
-    progress.current = goal > progress.current ? Math.min(goal, progress.current + step) : Math.max(goal, progress.current - step);
+    progress.current =
+      goal > progress.current
+        ? Math.min(goal, progress.current + step)
+        : Math.max(goal, progress.current - step);
     const e = ease(progress.current);
     if (motion.kind === 'swing') {
       // プレイヤーから遠ざかる向きに開く。閉じる途中も最後に開いた向きを使う
@@ -129,7 +203,13 @@ function useOpenAnimation(motion: Motion, baseX: number, hingeSide: 1 | -1) {
 }
 
 /** 動く建具：回るものは蝶番の位置を軸にする（handleSide の反対側が蝶番） */
-function Moving({ motion, x, w, handleSide, children }: {
+function Moving({
+  motion,
+  x,
+  w,
+  handleSide,
+  children,
+}: {
   motion: Motion;
   x: number;
   w: number;
@@ -153,7 +233,16 @@ function Moving({ motion, x, w, handleSide, children }: {
 }
 
 /** ドアの扉（パネル＋取っ手、縦長のガラススリットつきも）。歩きモードで開いたドアは動かす */
-function DoorLeaf({ w, h, x, color, handleSide, slit, highlight, motion = null }: {
+function DoorLeaf({
+  w,
+  h,
+  x,
+  color,
+  handleSide,
+  slit,
+  highlight,
+  motion = null,
+}: {
   w: number;
   h: number;
   x: number;
@@ -165,12 +254,26 @@ function DoorLeaf({ w, h, x, color, handleSide, slit, highlight, motion = null }
 }) {
   return (
     <Moving motion={motion} x={x} w={w} handleSide={handleSide}>
-      <DoorPanel w={w} h={h} color={color} handleSide={handleSide} slit={slit} highlight={highlight} />
+      <DoorPanel
+        w={w}
+        h={h}
+        color={color}
+        handleSide={handleSide}
+        slit={slit}
+        highlight={highlight}
+      />
     </Moving>
   );
 }
 
-function DoorPanel({ w, h, color, handleSide, slit, highlight }: {
+function DoorPanel({
+  w,
+  h,
+  color,
+  handleSide,
+  slit,
+  highlight,
+}: {
   w: number;
   h: number;
   color: string;
@@ -181,15 +284,31 @@ function DoorPanel({ w, h, color, handleSide, slit, highlight }: {
   const t = 0.045;
   const children: ReactNode[] = [];
   if (slit) {
-    children.push(<Glass key="g" w={0.1} h={h * 0.8} pos={[-handleSide * w * 0.25, h / 2, 0.025]} />);
-    children.push(<Glass key="g2" w={0.1} h={h * 0.8} pos={[-handleSide * w * 0.25, h / 2, -0.025]} />);
+    children.push(
+      <Glass key="g" w={0.1} h={h * 0.8} pos={[-handleSide * w * 0.25, h / 2, 0.025]} />,
+    );
+    children.push(
+      <Glass key="g2" w={0.1} h={h * 0.8} pos={[-handleSide * w * 0.25, h / 2, -0.025]} />,
+    );
   }
   return (
     <group>
       <Box size={[w, h, t]} pos={[0, h / 2, 0]} color={color} highlight={highlight} />
       {children}
-      <Box size={[0.025, slit ? 0.9 : 0.12, 0.04]} pos={[handleSide * (w / 2 - 0.08), 1.0, 0.045]} color="#9a9ea3" highlight={highlight} metal />
-      <Box size={[0.025, slit ? 0.9 : 0.12, 0.04]} pos={[handleSide * (w / 2 - 0.08), 1.0, -0.045]} color="#9a9ea3" highlight={highlight} metal />
+      <Box
+        size={[0.025, slit ? 0.9 : 0.12, 0.04]}
+        pos={[handleSide * (w / 2 - 0.08), 1.0, 0.045]}
+        color="#9a9ea3"
+        highlight={highlight}
+        metal
+      />
+      <Box
+        size={[0.025, slit ? 0.9 : 0.12, 0.04]}
+        pos={[handleSide * (w / 2 - 0.08), 1.0, -0.045]}
+        color="#9a9ea3"
+        highlight={highlight}
+        metal
+      />
     </group>
   );
 }
@@ -218,10 +337,22 @@ export function Opening({ opening, outside = 1 }: { opening: OpeningPart; outsid
           <Frame w={w} h={h} color={sash} highlight={highlight} />
           <group position={[0, FRAME, 0]}>
             {/* 左の障子が右へすべって、左半分が空く */}
-            <Moving motion={{ id: opening.id, kind: 'slide', distance: inner / 2 - 0.03 }} x={-inner / 4 + 0.015} w={sw} handleSide={1}>
+            <Moving
+              motion={{ id: opening.id, kind: 'slide', distance: inner / 2 - 0.03 }}
+              x={-inner / 4 + 0.015}
+              w={sw}
+              handleSide={1}
+            >
               <Sash w={sw} h={innerH} x={0} z={0.02} color={sash} highlight={highlight} />
             </Moving>
-            <Sash w={sw} h={innerH} x={inner / 4 - 0.015} z={-0.02} color={sash} highlight={highlight} />
+            <Sash
+              w={sw}
+              h={innerH}
+              x={inner / 4 - 0.015}
+              z={-0.02}
+              color={sash}
+              highlight={highlight}
+            />
           </group>
         </>
       );
@@ -233,9 +364,20 @@ export function Opening({ opening, outside = 1 }: { opening: OpeningPart; outsid
           <Frame w={w} h={h} color={sash} highlight={highlight} />
           <group position={[0, FRAME, 0]}>
             {/* 縦すべり出し：左側を軸に外へ押し出す */}
-            <Moving motion={{ id: opening.id, kind: 'outward', outside }} x={0} w={inner} handleSide={1}>
+            <Moving
+              motion={{ id: opening.id, kind: 'outward', outside }}
+              x={0}
+              w={inner}
+              handleSide={1}
+            >
               <Sash w={inner} h={innerH} x={0} z={0} color={sash} highlight={highlight} />
-              <Box size={[0.02, 0.12, 0.03]} pos={[inner / 2 - 0.05, innerH / 2, -0.035 * outside]} color="#9a9ea3" highlight={highlight} metal />
+              <Box
+                size={[0.02, 0.12, 0.03]}
+                pos={[inner / 2 - 0.05, innerH / 2, -0.035 * outside]}
+                color="#9a9ea3"
+                highlight={highlight}
+                metal
+              />
             </Moving>
           </group>
         </>
@@ -253,7 +395,16 @@ export function Opening({ opening, outside = 1 }: { opening: OpeningPart; outsid
       body = (
         <>
           <Frame w={w} h={h} color={sash} highlight={highlight} bottom={false} />
-          <DoorLeaf w={inner} h={h - FRAME} x={0} color={panel} handleSide={1} slit highlight={highlight} motion={swing} />
+          <DoorLeaf
+            w={inner}
+            h={h - FRAME}
+            x={0}
+            color={panel}
+            handleSide={1}
+            slit
+            highlight={highlight}
+            motion={swing}
+          />
         </>
       );
       break;
@@ -263,8 +414,25 @@ export function Opening({ opening, outside = 1 }: { opening: OpeningPart; outsid
       body = (
         <>
           <Frame w={w} h={h} color={sash} highlight={highlight} bottom={false} />
-          <DoorLeaf w={main} h={h - FRAME} x={-inner / 2 + main / 2} color={panel} handleSide={1} slit highlight={highlight} motion={swing} />
-          <DoorLeaf w={sub - 0.005} h={h - FRAME} x={inner / 2 - sub / 2} color={panel} handleSide={-1} slit={false} highlight={highlight} />
+          <DoorLeaf
+            w={main}
+            h={h - FRAME}
+            x={-inner / 2 + main / 2}
+            color={panel}
+            handleSide={1}
+            slit
+            highlight={highlight}
+            motion={swing}
+          />
+          <DoorLeaf
+            w={sub - 0.005}
+            h={h - FRAME}
+            x={inner / 2 - sub / 2}
+            color={panel}
+            handleSide={-1}
+            slit={false}
+            highlight={highlight}
+          />
         </>
       );
       break;
@@ -273,7 +441,16 @@ export function Opening({ opening, outside = 1 }: { opening: OpeningPart; outsid
       body = (
         <>
           <Frame w={w} h={h} color={panel} highlight={highlight} bottom={false} depth={0.16} />
-          <DoorLeaf w={inner} h={h - FRAME} x={0} color={panel} handleSide={1} slit={false} highlight={highlight} motion={swing} />
+          <DoorLeaf
+            w={inner}
+            h={h - FRAME}
+            x={0}
+            color={panel}
+            handleSide={1}
+            slit={false}
+            highlight={highlight}
+            motion={swing}
+          />
         </>
       );
       break;
@@ -295,7 +472,15 @@ export function Opening({ opening, outside = 1 }: { opening: OpeningPart; outsid
             />
           </group>
           <group position={[0, 0, -0.025]}>
-            <DoorLeaf w={lw} h={h - FRAME} x={inner / 4} color={panel} handleSide={-1} slit={false} highlight={highlight} />
+            <DoorLeaf
+              w={lw}
+              h={h - FRAME}
+              x={inner / 4}
+              color={panel}
+              handleSide={-1}
+              slit={false}
+              highlight={highlight}
+            />
           </group>
         </>
       );

@@ -34,7 +34,13 @@ interface FamilyHouseStyle {
   exterior: Finish;
   /** 2階の外壁（省略は1階と同じ） */
   upper?: Finish;
-  roof: { type: 'gable' | 'hip' | 'flat' | 'shed'; finish: Finish; pitch: number; axis?: 'x' | 'z'; overhang?: number };
+  roof: {
+    type: 'gable' | 'hip' | 'flat' | 'shed';
+    finish: Finish;
+    pitch: number;
+    axis?: 'x' | 'z';
+    overhang?: number;
+  };
   floor: Finish;
   sash: { sashColor: string; panelColor: string; sash?: string };
   /** 居間の掃き出し窓の代わりに大きなFIX窓を使う */
@@ -109,14 +115,24 @@ function familyHouse(st: FamilyHouseStyle): House {
     k.item(1, 'flowerpot', 12, 14.3, 0, '#f2c230');
   }
   const r = st.roof;
-  k.roof(1, 4, 4, 18, 13, r.type, r.finish, up, { pitch: r.pitch, axis: r.axis ?? 'x', overhang: r.overhang ?? 0.6 });
+  k.roof(1, 4, 4, 18, 13, r.type, r.finish, up, {
+    pitch: r.pitch,
+    axis: r.axis ?? 'x',
+    overhang: r.overhang ?? 0.6,
+  });
 
   // ---- 家具：1階 ----
   k.item(0, 'kitchen-island', 9, 5.9, 0);
   k.item(0, 'cupboard', 7, 4.33, 0);
   k.item(0, 'fridge', 12.3, 4.47, 0);
   k.item(0, 'dining', 9, 8, 0, '#c8a57a');
-  for (const [x, z, rot] of [[8.5, 7.4, 0], [9.5, 7.4, 0], [8.5, 8.6, 180], [9.5, 8.6, 180]]) k.item(0, 'chair', x, z, rot, '#2f3133');
+  for (const [x, z, rot] of [
+    [8.5, 7.4, 0],
+    [9.5, 7.4, 0],
+    [8.5, 8.6, 180],
+    [9.5, 8.6, 180],
+  ])
+    k.item(0, 'chair', x, z, rot, '#2f3133');
   k.item(0, 'tv', 4.31, 10.2, 90, '#4e3626');
   k.item(0, 'rug', 6.3, 10.2, 90, '#b9ab97');
   k.item(0, 'low-table', 6.3, 10.2, 90);
@@ -226,7 +242,13 @@ function japaneseHouse(): House {
   k.item(0, 'kitchen', 11.5, 5.44, 0, '#c8a57a');
   k.item(0, 'fridge', 13.4, 5.47, 0);
   k.item(0, 'dining', 11.5, 8.3, 90, '#7c5534');
-  for (const [x, z, r] of [[10.9, 7.9, 90], [10.9, 8.7, 90], [12.1, 7.9, 270], [12.1, 8.7, 270]]) k.item(0, 'chair', x, z, r, '#7c5534');
+  for (const [x, z, r] of [
+    [10.9, 7.9, 90],
+    [10.9, 8.7, 90],
+    [12.1, 7.9, 270],
+    [12.1, 8.7, 270],
+  ])
+    k.item(0, 'chair', x, z, r, '#7c5534');
   k.item(0, 'tv', 4.31, 12.5, 90, '#4e3626');
   k.item(0, 'sofa', 8, 12.5, 270, '#4f5b52');
   k.item(0, 'low-table', 6.2, 12.5, 90, '#7c5534');
@@ -304,7 +326,13 @@ function singleStoryHouse(): House {
   k.item(0, 'cupboard', 11.5, 4.33, 0, '#c8a57a');
   k.item(0, 'fridge', 13.8, 4.47, 0);
   k.item(0, 'dining', 11.5, 8.6, 0, '#7c5534');
-  for (const [x, z, r] of [[11, 8.0, 0], [12, 8.0, 0], [11, 9.2, 180], [12, 9.2, 180]]) k.item(0, 'chair', x, z, r, '#7c5534');
+  for (const [x, z, r] of [
+    [11, 8.0, 0],
+    [12, 8.0, 0],
+    [11, 9.2, 180],
+    [12, 9.2, 180],
+  ])
+    k.item(0, 'chair', x, z, r, '#7c5534');
   k.item(0, 'sofa', 8.58, 7.2, 90, '#e9e4da');
   k.item(0, 'low-table', 9.9, 7.2, 90, '#c8a57a');
   k.item(0, 'tv', 14.69, 7.2, 270, '#c8a57a');
@@ -335,7 +363,10 @@ function narrowTownhouse(): House {
   const accent = fin('woodboard', '#7a5535');
   const floor = fin('flooring', '#a77b52');
   const door = { panelColor: WHITE };
-  const x0 = 8, x1 = 15, z0 = 4, z1 = 16;
+  const x0 = 8,
+    x1 = 15,
+    z0 = 4,
+    z1 = 16;
   // 1階：前半分はビルトインガレージ（道路側の壁はシャッターのところだけ開けておく）、奥に浴室・洗面・トイレと玄関ホール
   k.floor(0, x0, z0, x1, z1, fin('mortar', '#9a9a96'));
   const back = k.wall(0, x0, z0, x1, z0, ext, inner);
@@ -369,7 +400,13 @@ function narrowTownhouse(): House {
   k.item(1, 'kitchen', 11.5, 4.44, 0);
   k.item(1, 'fridge', 9, 4.47, 0);
   k.item(1, 'dining', 11.5, 6.4, 0, '#c8a57a');
-  for (const [x, z, r] of [[11, 5.8, 0], [12, 5.8, 0], [11, 7.0, 180], [12, 7.0, 180]]) k.item(1, 'chair', x, z, r);
+  for (const [x, z, r] of [
+    [11, 5.8, 0],
+    [12, 5.8, 0],
+    [11, 7.0, 180],
+    [12, 7.0, 180],
+  ])
+    k.item(1, 'chair', x, z, r);
   k.item(1, 'sofa', 11.5, 15.4, 180, '#4f5b52');
   k.item(1, 'low-table', 11.5, 14, 0);
   k.item(1, 'tv', 14.65, 13, 270, '#2f3133');
@@ -390,7 +427,11 @@ function narrowTownhouse(): House {
   k.item(2, 'bed-single', 13, 5.21, 0, '#e9e4da');
   k.item(2, 'desk', 9.5, 4.42, 0);
   k.item(2, 'bed-single', 9.5, 7.6, 90, '#c9b8a4');
-  k.roof(2, x0, z0, x1, z1, 'shed', fin('standing', '#5d6166'), ext, { axis: 'x', pitch: 2, overhang: 0.4 });
+  k.roof(2, x0, z0, x1, z1, 'shed', fin('standing', '#5d6166'), ext, {
+    axis: 'x',
+    pitch: 2,
+    overhang: 0.4,
+  });
   k.item(0, 'flowerpot', 7.4, 17);
   k.item(0, 'nameplate-post', 16, 17.5, 0, '#2f2a26', '中村');
   return k.finish();
@@ -430,7 +471,16 @@ function apartment(st: ApartmentStyle): House {
   const corridor = fin('terrace-tile', '#a9a49b');
   const stairFinish = fin('mortar', '#9a9a96');
   for (let level = 0; level < st.floors; level++) {
-    const box = k.box(level, x0, c, x1, zf, st.exterior, inner, level === 0 && st.lobby ? undefined : st.floor);
+    const box = k.box(
+      level,
+      x0,
+      c,
+      x1,
+      zf,
+      st.exterior,
+      inner,
+      level === 0 && st.lobby ? undefined : st.floor,
+    );
     for (let u = 0; u < st.units; u++) {
       const ux = x0 + u * W;
       const rel = u * W;
@@ -453,7 +503,8 @@ function apartment(st: ApartmentStyle): House {
       k.wall(level, x0, c - 2, x0, c, st.railing, st.railing, 'half');
       k.floor(level, x0, zf, x1, zf + 2, fin('terrace-tile', '#c9c5bb'), 'terrace');
       k.wall(level, x0, zf + 2, x1, zf + 2, st.railing, st.railing, 'half');
-      for (let u = 0; u <= st.units; u++) k.wall(level, x0 + u * W, zf, x0 + u * W, zf + 2, st.railing, st.railing, 'half');
+      for (let u = 0; u <= st.units; u++)
+        k.wall(level, x0 + u * W, zf, x0 + u * W, zf + 2, st.railing, st.railing, 'half');
     }
     if (level < st.floors - 1) {
       // 各階で同じ階段室を使い、2マス幅の踊り場から折り返す。
@@ -467,12 +518,26 @@ function apartment(st: ApartmentStyle): House {
     if (u === lobbyUnit) continue;
     const ux = x0 + u * W;
     k.floor(0, ux, zf, ux + W, zf + 2, fin('deck', '#8a6240'), 'terrace');
-    k.wall(0, ux, zf + 2, ux + W, zf + 2, fin('galvalume', '#5d6166'), fin('galvalume', '#5d6166'), 'fence');
+    k.wall(
+      0,
+      ux,
+      zf + 2,
+      ux + W,
+      zf + 2,
+      fin('galvalume', '#5d6166'),
+      fin('galvalume', '#5d6166'),
+      'fence',
+    );
   }
   const top = st.floors - 1;
   const r = st.roof;
-  if (r.type === 'flat') k.roof(top, x0, c, x1, zf, 'flat', r.finish, st.exterior, { overhang: 0.3 });
-  else k.roof(top, x0, c, x1, zf, r.type, r.finish, st.exterior, { pitch: r.pitch ?? 3, overhang: 0.6 });
+  if (r.type === 'flat')
+    k.roof(top, x0, c, x1, zf, 'flat', r.finish, st.exterior, { overhang: 0.3 });
+  else
+    k.roof(top, x0, c, x1, zf, r.type, r.finish, st.exterior, {
+      pitch: r.pitch ?? 3,
+      overhang: 0.6,
+    });
   // 外まわり
   k.item(0, 'mailbox', x1 + 1, Math.min(19.5, zf + 3.2), 0);
   k.item(0, 'tree', 1.2, Math.min(18.8, zf + 3.5));
@@ -482,7 +547,15 @@ function apartment(st: ApartmentStyle): House {
 }
 
 /** 1部屋ぶん（1LDK、幅が8マス以上なら寝室つきの2LDK） */
-function unit(k: HouseKit, st: ApartmentStyle, box: Box, level: number, ux: number, rel: number, W: number) {
+function unit(
+  k: HouseKit,
+  st: ApartmentStyle,
+  box: Box,
+  level: number,
+  ux: number,
+  rel: number,
+  W: number,
+) {
   const { zBack: c, zFront: zf } = st;
   const door = { panelColor: WHITE };
   const bedroom = W >= 8;
@@ -516,7 +589,15 @@ function unit(k: HouseKit, st: ApartmentStyle, box: Box, level: number, ux: numb
   k.item(level, 'low-table', ux + 1.9, lz, 90);
   k.item(level, 'tv', ux + W - 0.31, lz, 270);
   k.item(level, 'aircon', ux + W / 2, zf - 0.22, 180);
-  for (const at of ats) k.item(level, 'curtain', ux + at, zf - 0.13, 180, ['#e9e4da', '#9aa7b3', '#c9b8a4'][(level + u0(ux)) % 3]);
+  for (const at of ats)
+    k.item(
+      level,
+      'curtain',
+      ux + at,
+      zf - 0.13,
+      180,
+      ['#e9e4da', '#9aa7b3', '#c9b8a4'][(level + u0(ux)) % 3],
+    );
   if (bedroom) {
     k.item(level, 'dining', ux + W - 2.2, c + 6.6, 0, '#c8a57a');
     k.item(level, 'chair', ux + W - 2.7, c + 6.0, 0);
@@ -552,110 +633,292 @@ function lobby(k: HouseKit, st: ApartmentStyle, box: Box, ux: number, rel: numbe
 // ---------------------------------------------------------------------------
 // 一覧
 // ---------------------------------------------------------------------------
-const sash = (sashColor: string, panelColor: string, s?: string) => ({ sashColor, panelColor, ...(s ? { sash: s } : {}) });
+const sash = (sashColor: string, panelColor: string, s?: string) => ({
+  sashColor,
+  panelColor,
+  ...(s ? { sash: s } : {}),
+});
 
 export const TOWN_HOUSE_DESIGNS: TownHouseDesign[] = [
   {
-    id: 'steel-family', name: '鉄骨2階建ての家', model: '大手ハウスメーカーの鉄骨住宅（彫りの深いコンクリート外壁・低い寄棟）', kind: 'house',
-    build: () => familyHouse({
-      key: 'steel', exterior: fin('deep-concrete', '#cbbfa8'), floor: fin('flooring', '#c8a57a'),
-      roof: { type: 'hip', finish: fin('slate', '#3b3d40'), pitch: 3 }, sash: sash('#6f7377', '#3b2c22', 'alu-resin'),
-      living: ['patio', 'patio', 'big-fix'], bedroomWindow: 'sliding', balcony: fin('terrace-tile', '#c9c5bb'), carport: true,
-      family: '佐藤', sofa: 'sofa-l',
-    }),
+    id: 'steel-family',
+    name: '鉄骨2階建ての家',
+    model: '大手ハウスメーカーの鉄骨住宅（彫りの深いコンクリート外壁・低い寄棟）',
+    kind: 'house',
+    build: () =>
+      familyHouse({
+        key: 'steel',
+        exterior: fin('deep-concrete', '#cbbfa8'),
+        floor: fin('flooring', '#c8a57a'),
+        roof: { type: 'hip', finish: fin('slate', '#3b3d40'), pitch: 3 },
+        sash: sash('#6f7377', '#3b2c22', 'alu-resin'),
+        living: ['patio', 'patio', 'big-fix'],
+        bedroomWindow: 'sliding',
+        balcony: fin('terrace-tile', '#c9c5bb'),
+        carport: true,
+        family: '佐藤',
+        sofa: 'sofa-l',
+      }),
   },
   {
-    id: 'wood-ceramic', name: '陶版外壁の木造住宅', model: '大手ハウスメーカーの木造住宅（陶版外壁・平板瓦の切妻）', kind: 'house',
-    build: () => familyHouse({
-      key: 'ceramic', exterior: fin('ceramic-wall', '#9b8670'), upper: fin('ceramic-wall', '#ece6da'), floor: fin('walnut-floor', '#6b4a33'),
-      roof: { type: 'gable', finish: fin('kawara-flat', '#3a3c3f'), pitch: 4, axis: 'x', overhang: 0.75 },
-      sash: sash('#3b2c22', '#5a3e2b', 'wood'), living: ['patio', 'patio', 'patio'], bedroomWindow: 'sliding',
-      balcony: fin('deck', '#8a6240'), carport: true, family: '鈴木', sofa: 'sofa', accent: '#5a3e2b',
-    }),
+    id: 'wood-ceramic',
+    name: '陶版外壁の木造住宅',
+    model: '大手ハウスメーカーの木造住宅（陶版外壁・平板瓦の切妻）',
+    kind: 'house',
+    build: () =>
+      familyHouse({
+        key: 'ceramic',
+        exterior: fin('ceramic-wall', '#9b8670'),
+        upper: fin('ceramic-wall', '#ece6da'),
+        floor: fin('walnut-floor', '#6b4a33'),
+        roof: {
+          type: 'gable',
+          finish: fin('kawara-flat', '#3a3c3f'),
+          pitch: 4,
+          axis: 'x',
+          overhang: 0.75,
+        },
+        sash: sash('#3b2c22', '#5a3e2b', 'wood'),
+        living: ['patio', 'patio', 'patio'],
+        bedroomWindow: 'sliding',
+        balcony: fin('deck', '#8a6240'),
+        carport: true,
+        family: '鈴木',
+        sofa: 'sofa',
+        accent: '#5a3e2b',
+      }),
   },
   {
-    id: 'provence', name: '南欧風の家', model: '南欧（プロヴァンス）風の注文住宅（塗り壁・S形瓦の寄棟）', kind: 'house',
-    build: () => familyHouse({
-      key: 'nanou', exterior: fin('stucco', '#f1e3c8'), floor: fin('cushion-floor', '#c8a57a'),
-      roof: { type: 'hip', finish: fin('kawara-s', '#b8613f'), pitch: 4, overhang: 0.5 }, sash: sash('#f1f1ef', '#8a5236'),
-      living: ['patio', 'patio', 'sliding'], bedroomWindow: 'casement-tall', balcony: null, carport: false,
-      family: '伊藤', sofa: 'sofa',
-    }),
+    id: 'provence',
+    name: '南欧風の家',
+    model: '南欧（プロヴァンス）風の注文住宅（塗り壁・S形瓦の寄棟）',
+    kind: 'house',
+    build: () =>
+      familyHouse({
+        key: 'nanou',
+        exterior: fin('stucco', '#f1e3c8'),
+        floor: fin('cushion-floor', '#c8a57a'),
+        roof: { type: 'hip', finish: fin('kawara-s', '#b8613f'), pitch: 4, overhang: 0.5 },
+        sash: sash('#f1f1ef', '#8a5236'),
+        living: ['patio', 'patio', 'sliding'],
+        bedroomWindow: 'casement-tall',
+        balcony: null,
+        carport: false,
+        family: '伊藤',
+        sofa: 'sofa',
+      }),
   },
   {
-    id: 'nordic', name: '北欧風の木の家', model: '北欧住宅（白い板張り・木製トリプルガラス窓・急勾配の切妻）', kind: 'house',
-    build: () => familyHouse({
-      key: 'nordic', exterior: fin('cedar', '#e8dcc6'), floor: fin('hinoki-floor', '#d8b98f'),
-      roof: { type: 'gable', finish: fin('shingle', '#3b3d40'), pitch: 7, axis: 'x', overhang: 0.45 },
-      sash: sash('#f1f1ef', '#2d3b52', 'resin-triple'), living: ['patio', 'big-fix', 'patio'], bedroomWindow: 'casement-tall',
-      balcony: null, carport: false, family: '渡辺', sofa: 'sofa',
-    }),
+    id: 'nordic',
+    name: '北欧風の木の家',
+    model: '北欧住宅（白い板張り・木製トリプルガラス窓・急勾配の切妻）',
+    kind: 'house',
+    build: () =>
+      familyHouse({
+        key: 'nordic',
+        exterior: fin('cedar', '#e8dcc6'),
+        floor: fin('hinoki-floor', '#d8b98f'),
+        roof: {
+          type: 'gable',
+          finish: fin('shingle', '#3b3d40'),
+          pitch: 7,
+          axis: 'x',
+          overhang: 0.45,
+        },
+        sash: sash('#f1f1ef', '#2d3b52', 'resin-triple'),
+        living: ['patio', 'big-fix', 'patio'],
+        bedroomWindow: 'casement-tall',
+        balcony: null,
+        carport: false,
+        family: '渡辺',
+        sofa: 'sofa',
+      }),
   },
   {
-    id: 'cube', name: 'キューブ型のモダン住宅', model: '箱型のシンプルモダン住宅（ガルバリウム外壁・陸屋根）', kind: 'house',
-    build: () => familyHouse({
-      key: 'cube', exterior: fin('galvalume', '#2c2e31'), upper: fin('woodboard', '#a0754d'), floor: fin('big-tile', '#d9d6cf'),
-      roof: { type: 'flat', finish: fin('sheet', '#6e6a64'), pitch: 0, overhang: 0.3 }, sash: sash('#26282b', '#2a2b2d', 'resin'),
-      living: ['big-fix', 'patio', 'big-fix'], bedroomWindow: 'sliding', balcony: fin('terrace-tile', '#8d8c88'), carport: true,
-      family: '小林', sofa: 'sofa-l',
-    }),
-  },
-  { id: 'japanese', name: '和風の家', model: '瓦屋根の日本家屋（焼杉と漆喰・いぶし瓦・縁側）', kind: 'house', build: japaneseHouse },
-  { id: 'hiraya', name: '平屋の家', model: 'L字の平屋（ガルバリウム立平葺き・ウッドデッキ）', kind: 'house', build: singleStoryHouse },
-  { id: 'narrow', name: '3階建ての家', model: '都市型の狭小3階建て（ビルトインガレージ）', kind: 'house', build: narrowTownhouse },
-  {
-    id: 'wood-apartment', name: 'ハイツ・コーポ（木造アパート）', model: '2階建ての木造アパート（外廊下・外階段）', kind: 'apartment',
-    build: () => apartment({
-      key: 'wapt', name: 'コーポ桜', floors: 2, units: 3, x0: 3, x1: 21, zBack: 4, zFront: 15,
-      exterior: fin('siding', '#d9d2c3'), railing: fin('siding', '#6e6a64'),
-      roof: { type: 'gable', finish: fin('slate', '#3a4a5c'), pitch: 3 }, frontWindows: ['patio'], sash: sash('#b8bcc0', '#a69d92'),
-      floor: fin('cushion-floor', '#c8a57a'), lobby: false,
-    }),
-  },
-  {
-    id: 'steel-apartment', name: 'ALCの鉄骨アパート', model: '3階建ての鉄骨アパート（ALCパネル・陸屋根）', kind: 'apartment',
-    build: () => apartment({
-      key: 'sapt', name: 'メゾン青葉', floors: 3, units: 3, x0: 3, x1: 21, zBack: 4, zFront: 15,
-      exterior: fin('alc', '#e9e6df'), railing: fin('alc', '#7a7772'),
-      roof: { type: 'flat', finish: fin('sheet', '#7d7a74') }, frontWindows: ['patio'], sash: sash('#b8bcc0', '#2d3b52', 'alu-resin'),
-      floor: fin('flooring', '#c8a57a'), lobby: false,
-    }),
+    id: 'cube',
+    name: 'キューブ型のモダン住宅',
+    model: '箱型のシンプルモダン住宅（ガルバリウム外壁・陸屋根）',
+    kind: 'house',
+    build: () =>
+      familyHouse({
+        key: 'cube',
+        exterior: fin('galvalume', '#2c2e31'),
+        upper: fin('woodboard', '#a0754d'),
+        floor: fin('big-tile', '#d9d6cf'),
+        roof: { type: 'flat', finish: fin('sheet', '#6e6a64'), pitch: 0, overhang: 0.3 },
+        sash: sash('#26282b', '#2a2b2d', 'resin'),
+        living: ['big-fix', 'patio', 'big-fix'],
+        bedroomWindow: 'sliding',
+        balcony: fin('terrace-tile', '#8d8c88'),
+        carport: true,
+        family: '小林',
+        sofa: 'sofa-l',
+      }),
   },
   {
-    id: 'mansion', name: '分譲マンション', model: '5階建ての分譲マンション（タイル張り・エントランスホール）', kind: 'mansion',
-    build: () => apartment({
-      key: 'mansion', name: 'パークハイム', floors: 5, units: 3, x0: 3, x1: 21, zBack: 3, zFront: 15,
-      exterior: fin('border-tile', '#b8a68c'), railing: fin('concrete', '#d2d0ca'),
-      roof: { type: 'flat', finish: fin('sheet', '#7d7a74') }, frontWindows: ['patio'], sash: sash('#6f7377', '#3b2c22', 'alu-resin'),
-      floor: fin('flooring', '#a77b52'), lobby: true,
-    }),
+    id: 'japanese',
+    name: '和風の家',
+    model: '瓦屋根の日本家屋（焼杉と漆喰・いぶし瓦・縁側）',
+    kind: 'house',
+    build: japaneseHouse,
   },
   {
-    id: 'designers', name: 'デザイナーズマンション', model: 'コンクリート打ち放しの4階建てマンション（大開口のFIX窓）', kind: 'mansion',
-    build: () => apartment({
-      key: 'designers', name: 'RC SQUARE', floors: 4, units: 2, x0: 3, x1: 21, zBack: 3, zFront: 14,
-      exterior: fin('concrete', '#bdbcb8'), railing: fin('concrete', '#a5a49f'),
-      roof: { type: 'flat', finish: fin('sheet', '#8d8c88') }, frontWindows: ['big-fix', 'patio', 'big-fix'], sash: sash('#26282b', '#2a2b2d', 'resin'),
-      floor: fin('mortar', '#a9a6a0'), lobby: true,
-    }),
+    id: 'hiraya',
+    name: '平屋の家',
+    model: 'L字の平屋（ガルバリウム立平葺き・ウッドデッキ）',
+    kind: 'house',
+    build: singleStoryHouse,
   },
   {
-    id: 'tower', name: 'タワーマンション', model: '9階建ての都心のマンション（白いタイル・ガラスの手すり壁風）', kind: 'mansion',
-    build: () => apartment({
-      key: 'tower', name: 'ザ・タワー', floors: 9, units: 2, x0: 4, x1: 20, zBack: 3, zFront: 14,
-      exterior: fin('tile', '#e8e2d6'), railing: fin('alc', '#cfc9bd'),
-      roof: { type: 'flat', finish: fin('sheet', '#7d7a74') }, frontWindows: ['patio', 'big-fix', 'patio'], sash: sash('#8e9296', '#26282b', 'alu-resin'),
-      floor: fin('herringbone', '#a77b52'), lobby: true,
-    }),
+    id: 'narrow',
+    name: '3階建ての家',
+    model: '都市型の狭小3階建て（ビルトインガレージ）',
+    kind: 'house',
+    build: narrowTownhouse,
   },
   {
-    id: 'residence', name: '低層の高級レジデンス', model: '3階建ての低層高級マンション（天然石張り・屋上緑化）', kind: 'mansion',
-    build: () => apartment({
-      key: 'residence', name: 'グランレジデンス', floors: 3, units: 2, x0: 3, x1: 21, zBack: 3, zFront: 14,
-      exterior: fin('natural-stone', '#cfc8bb'), railing: fin('natural-stone', '#8c7d6a'),
-      roof: { type: 'flat', finish: fin('green-roof', '#6c8f4e') }, frontWindows: ['patio', 'patio', 'patio'], sash: sash('#5a4636', '#3b2c22', 'alu-resin'),
-      floor: fin('walnut-floor', '#6b4a33'), lobby: true,
-    }),
+    id: 'wood-apartment',
+    name: 'ハイツ・コーポ（木造アパート）',
+    model: '2階建ての木造アパート（外廊下・外階段）',
+    kind: 'apartment',
+    build: () =>
+      apartment({
+        key: 'wapt',
+        name: 'コーポ桜',
+        floors: 2,
+        units: 3,
+        x0: 3,
+        x1: 21,
+        zBack: 4,
+        zFront: 15,
+        exterior: fin('siding', '#d9d2c3'),
+        railing: fin('siding', '#6e6a64'),
+        roof: { type: 'gable', finish: fin('slate', '#3a4a5c'), pitch: 3 },
+        frontWindows: ['patio'],
+        sash: sash('#b8bcc0', '#a69d92'),
+        floor: fin('cushion-floor', '#c8a57a'),
+        lobby: false,
+      }),
+  },
+  {
+    id: 'steel-apartment',
+    name: 'ALCの鉄骨アパート',
+    model: '3階建ての鉄骨アパート（ALCパネル・陸屋根）',
+    kind: 'apartment',
+    build: () =>
+      apartment({
+        key: 'sapt',
+        name: 'メゾン青葉',
+        floors: 3,
+        units: 3,
+        x0: 3,
+        x1: 21,
+        zBack: 4,
+        zFront: 15,
+        exterior: fin('alc', '#e9e6df'),
+        railing: fin('alc', '#7a7772'),
+        roof: { type: 'flat', finish: fin('sheet', '#7d7a74') },
+        frontWindows: ['patio'],
+        sash: sash('#b8bcc0', '#2d3b52', 'alu-resin'),
+        floor: fin('flooring', '#c8a57a'),
+        lobby: false,
+      }),
+  },
+  {
+    id: 'mansion',
+    name: '分譲マンション',
+    model: '5階建ての分譲マンション（タイル張り・エントランスホール）',
+    kind: 'mansion',
+    build: () =>
+      apartment({
+        key: 'mansion',
+        name: 'パークハイム',
+        floors: 5,
+        units: 3,
+        x0: 3,
+        x1: 21,
+        zBack: 3,
+        zFront: 15,
+        exterior: fin('border-tile', '#b8a68c'),
+        railing: fin('concrete', '#d2d0ca'),
+        roof: { type: 'flat', finish: fin('sheet', '#7d7a74') },
+        frontWindows: ['patio'],
+        sash: sash('#6f7377', '#3b2c22', 'alu-resin'),
+        floor: fin('flooring', '#a77b52'),
+        lobby: true,
+      }),
+  },
+  {
+    id: 'designers',
+    name: 'デザイナーズマンション',
+    model: 'コンクリート打ち放しの4階建てマンション（大開口のFIX窓）',
+    kind: 'mansion',
+    build: () =>
+      apartment({
+        key: 'designers',
+        name: 'RC SQUARE',
+        floors: 4,
+        units: 2,
+        x0: 3,
+        x1: 21,
+        zBack: 3,
+        zFront: 14,
+        exterior: fin('concrete', '#bdbcb8'),
+        railing: fin('concrete', '#a5a49f'),
+        roof: { type: 'flat', finish: fin('sheet', '#8d8c88') },
+        frontWindows: ['big-fix', 'patio', 'big-fix'],
+        sash: sash('#26282b', '#2a2b2d', 'resin'),
+        floor: fin('mortar', '#a9a6a0'),
+        lobby: true,
+      }),
+  },
+  {
+    id: 'tower',
+    name: 'タワーマンション',
+    model: '9階建ての都心のマンション（白いタイル・ガラスの手すり壁風）',
+    kind: 'mansion',
+    build: () =>
+      apartment({
+        key: 'tower',
+        name: 'ザ・タワー',
+        floors: 9,
+        units: 2,
+        x0: 4,
+        x1: 20,
+        zBack: 3,
+        zFront: 14,
+        exterior: fin('tile', '#e8e2d6'),
+        railing: fin('alc', '#cfc9bd'),
+        roof: { type: 'flat', finish: fin('sheet', '#7d7a74') },
+        frontWindows: ['patio', 'big-fix', 'patio'],
+        sash: sash('#8e9296', '#26282b', 'alu-resin'),
+        floor: fin('herringbone', '#a77b52'),
+        lobby: true,
+      }),
+  },
+  {
+    id: 'residence',
+    name: '低層の高級レジデンス',
+    model: '3階建ての低層高級マンション（天然石張り・屋上緑化）',
+    kind: 'mansion',
+    build: () =>
+      apartment({
+        key: 'residence',
+        name: 'グランレジデンス',
+        floors: 3,
+        units: 2,
+        x0: 3,
+        x1: 21,
+        zBack: 3,
+        zFront: 14,
+        exterior: fin('natural-stone', '#cfc8bb'),
+        railing: fin('natural-stone', '#8c7d6a'),
+        roof: { type: 'flat', finish: fin('green-roof', '#6c8f4e') },
+        frontWindows: ['patio', 'patio', 'patio'],
+        sash: sash('#5a4636', '#3b2c22', 'alu-resin'),
+        floor: fin('walnut-floor', '#6b4a33'),
+        lobby: true,
+      }),
   },
 ];
 
@@ -679,7 +942,11 @@ export function townHouseAt(plot: number): House | null {
       openings: h.openings.map((o) => ({ ...o, id: tag(o.id), wallId: tag(o.wallId) })),
       stairs: h.stairs.map((st) => ({ ...st, id: tag(st.id) })),
       roofs: h.roofs.map((r) => ({ ...r, id: tag(r.id) })),
-      furniture: h.furniture.map((f) => ({ ...f, id: tag(f.id), ...(f.wallMount ? { wallMount: { ...f.wallMount, wallId: tag(f.wallMount.wallId) } } : {}) })),
+      furniture: h.furniture.map((f) => ({
+        ...f,
+        id: tag(f.id),
+        ...(f.wallMount ? { wallMount: { ...f.wallMount, wallId: tag(f.wallMount.wallId) } } : {}),
+      })),
     };
     cache.set(plot, house);
   }
@@ -688,16 +955,30 @@ export function townHouseAt(plot: number): House | null {
 
 /** プレイヤーの建築の上限（2階）を超える階を使っているか */
 export function exceedsPlayerLevels(house: House): boolean {
-  return house.walls.some((w) => w.level > MAX_LEVEL) || house.floors.some((f) => f.level > MAX_LEVEL);
+  return (
+    house.walls.some((w) => w.level > MAX_LEVEL) || house.floors.some((f) => f.level > MAX_LEVEL)
+  );
 }
 
 /** 町の家を編集するときの土地（持ち主なし・だれでも編集できる。売買・賃貸・お店にはできない） */
 export const townLotId = (plot: number) => 'town-' + plot;
 export function townHouseLot(plot: number): Lot | null {
-  const house = townHouseAt(plot), district = districtOf(plot);
+  const house = townHouseAt(plot),
+    district = districtOf(plot);
   if (!house || !district) return null;
-  return { id: townLotId(plot), name: townHouseDesign(TOWN_HOUSE_PLOTS[plot])?.name ?? '町の家', location: district.location, variance: 1,
-    built: JSON.parse(JSON.stringify(house)) as House, design: null, construction: null, rented: false, invested: 0, plot, town: true };
+  return {
+    id: townLotId(plot),
+    name: townHouseDesign(TOWN_HOUSE_PLOTS[plot])?.name ?? '町の家',
+    location: district.location,
+    variance: 1,
+    built: JSON.parse(JSON.stringify(house)) as House,
+    design: null,
+    construction: null,
+    rented: false,
+    invested: 0,
+    plot,
+    town: true,
+  };
 }
 
 /** 家も売地もない空き区画を、だれでも建てられる土地（みんなの土地）にする。町の家の区画なら町の家 */
@@ -706,8 +987,19 @@ export function plotLot(plot: number): Lot | null {
   if (town) return town;
   const district = districtOf(plot);
   if (!district || TOWN_HOUSE_PLOTS[plot]) return null;
-  return { id: townLotId(plot), name: 'みんなの土地', location: district.location, variance: 1,
-    built: null, design: null, construction: null, rented: false, invested: 0, plot, town: true };
+  return {
+    id: townLotId(plot),
+    name: 'みんなの土地',
+    location: district.location,
+    variance: 1,
+    built: null,
+    design: null,
+    construction: null,
+    rented: false,
+    invested: 0,
+    plot,
+    town: true,
+  };
 }
 
 export { TOWN_HOUSE_PLOTS };

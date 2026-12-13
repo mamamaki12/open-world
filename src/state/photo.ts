@@ -11,6 +11,8 @@ interface PhotoState {
 }
 
 export const usePhoto = create<PhotoState>((set) => ({
-  on: false, hour: null, weather: null,
+  on: false,
+  hour: null,
+  weather: null,
   set: (patch) => set(patch.on === false ? { on: false, hour: null, weather: null } : patch),
 }));

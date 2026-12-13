@@ -6275,7 +6275,20 @@ var LOCATIONS = [
 function getLocation(id2) {
   return LOCATIONS.find((l) => l.id === id2) ?? LOCATIONS[0];
 }
-var TOWNS = ["\u685C\u53F0", "\u7DD1\u30F6\u4E18", "\u6E2F\u5357", "\u6771\u753A", "\u82E5\u8449", "\u65ED", "\u672C\u753A", "\u9752\u8449\u53F0", "\u661F\u5DDD", "\u5927\u548C\u7530", "\u5149\u304C\u4E18", "\u4E2D\u592E"];
+var TOWNS = [
+  "\u685C\u53F0",
+  "\u7DD1\u30F6\u4E18",
+  "\u6E2F\u5357",
+  "\u6771\u753A",
+  "\u82E5\u8449",
+  "\u65ED",
+  "\u672C\u753A",
+  "\u9752\u8449\u53F0",
+  "\u661F\u5DDD",
+  "\u5927\u548C\u7530",
+  "\u5149\u304C\u4E18",
+  "\u4E2D\u592E"
+];
 function landOffers(day, rng) {
   return LOCATIONS.map((loc, i) => ({
     id: `land-${day}-${i}-${randInt(rng, 1e6).toString(36)}`,
@@ -6379,20 +6392,43 @@ var JOINED_W = JOIN_SHIFT + LOT_W;
 
 // src/building/stairs.ts
 function stairPlan(shape = "straight") {
-  if (shape === "l") return { flights: [
-    { x: 0.5, z: 0, dir: 0, length: 2, bottom: 0, top: 0.5 },
-    { x: 1, z: 2.5, dir: 1, length: 2, bottom: 0.5, top: 1 }
-  ], landings: [{ x0: 0, z0: 2, x1: 1, z1: 3, height: 0.5 }] };
-  if (shape === "u") return { flights: [
-    { x: 0.5, z: 0, dir: 0, length: 2, bottom: 0, top: 0.5 },
-    { x: 1.5, z: 2, dir: 2, length: 2, bottom: 0.5, top: 1 }
-  ], landings: [{ x0: 0, z0: 2, x1: 2, z1: 3, height: 0.5 }] };
-  return { flights: [{ x: 0.5, z: 0, dir: 0, length: shape === "compact" ? 3 : STAIR_LENGTH, bottom: 0, top: 1 }], landings: [] };
+  if (shape === "l")
+    return {
+      flights: [
+        { x: 0.5, z: 0, dir: 0, length: 2, bottom: 0, top: 0.5 },
+        { x: 1, z: 2.5, dir: 1, length: 2, bottom: 0.5, top: 1 }
+      ],
+      landings: [{ x0: 0, z0: 2, x1: 1, z1: 3, height: 0.5 }]
+    };
+  if (shape === "u")
+    return {
+      flights: [
+        { x: 0.5, z: 0, dir: 0, length: 2, bottom: 0, top: 0.5 },
+        { x: 1.5, z: 2, dir: 2, length: 2, bottom: 0.5, top: 1 }
+      ],
+      landings: [{ x0: 0, z0: 2, x1: 2, z1: 3, height: 0.5 }]
+    };
+  return {
+    flights: [
+      { x: 0.5, z: 0, dir: 0, length: shape === "compact" ? 3 : STAIR_LENGTH, bottom: 0, top: 1 }
+    ],
+    landings: []
+  };
 }
-var direction = (dir) => [[0, 1], [1, 0], [0, -1], [-1, 0]][dir];
+var direction = (dir) => [
+  [0, 1],
+  [1, 0],
+  [0, -1],
+  [-1, 0]
+][dir];
 function stairWorldGrid(s, x, z) {
   const a = x - 0.5, b = z - 0.5;
-  const [rx, rz] = [[a, b], [b, -a], [-a, -b], [-b, a]][s.rot];
+  const [rx, rz] = [
+    [a, b],
+    [b, -a],
+    [-a, -b],
+    [-b, a]
+  ][s.rot];
   return { x: s.x + 0.5 + rx, z: s.z + 0.5 + rz };
 }
 function stairRects(s) {
@@ -6408,7 +6444,12 @@ function stairRects(s) {
   });
   return [...rects, ...plan.landings].map((r) => {
     const pts = [stairWorldGrid(s, r.x0, r.z0), stairWorldGrid(s, r.x1, r.z1)];
-    return { x0: Math.min(...pts.map((p) => p.x)), x1: Math.max(...pts.map((p) => p.x)), z0: Math.min(...pts.map((p) => p.z)), z1: Math.max(...pts.map((p) => p.z)) };
+    return {
+      x0: Math.min(...pts.map((p) => p.x)),
+      x1: Math.max(...pts.map((p) => p.x)),
+      z0: Math.min(...pts.map((p) => p.z)),
+      z1: Math.max(...pts.map((p) => p.z))
+    };
   });
 }
 
@@ -10892,7 +10933,13 @@ var LIGHTING = [
       { shape: "cylinder", size: [0.16, 0.04, 0.16], pos: [0, -0.02, 0], paint: "main" },
       { shape: "cylinder", size: [0.018, 0.4, 0.018], pos: [0, -0.24, 0], paint: "dark" },
       { shape: "cylinder", size: [0.46, 0.18, 0.46], pos: [0, -0.51, 0], paint: "main" },
-      { shape: "cylinder", size: [0.4, 0.025, 0.4], pos: [0, -0.61, 0], paint: "white", glow: true }
+      {
+        shape: "cylinder",
+        size: [0.4, 0.025, 0.4],
+        pos: [0, -0.61, 0],
+        paint: "white",
+        glow: true
+      }
     ]
   },
   {
@@ -10965,7 +11012,13 @@ var LIGHTING = [
     light: { position: [0, 0.24, 0], color: "#ffd6a0", intensity: 2.6, distance: 4.2 },
     parts: [
       { shape: "cylinder", size: [0.32, 0.035, 0.32], pos: [0, 0.0175, 0], paint: "main" },
-      { shape: "cylinder", size: [0.24, 0.26, 0.24], pos: [0, 0.165, 0], paint: "white", glow: true },
+      {
+        shape: "cylinder",
+        size: [0.24, 0.26, 0.24],
+        pos: [0, 0.165, 0],
+        paint: "white",
+        glow: true
+      },
       { shape: "cylinder", size: [0.28, 0.035, 0.28], pos: [0, 0.315, 0], paint: "main" }
     ]
   },
@@ -10992,12 +11045,19 @@ var SASH_COLORS = openings_default.sashColors;
 var PANEL_COLORS = openings_default.panelColors;
 var SASH_TYPES = openings_default.sashTypes;
 var FURNITURE = [
-  ...furniture_default.types.map((f) => f.id === "nameplate" ? { ...f, mount: { width: 0.34, height: 0.13, back: 0.0125 } } : f.id === "floor-lamp" ? {
-    ...f,
-    category: "lighting",
-    light: { position: [0, 1.55, 0], color: "#ffd6a0", intensity: 3, distance: 5 },
-    parts: f.parts.map((p, i) => i === 2 ? { ...p, glow: true } : p)
-  } : f),
+  ...furniture_default.types.map(
+    (f) => f.id === "nameplate" ? { ...f, mount: { width: 0.34, height: 0.13, back: 0.0125 } } : f.id === "floor-lamp" ? {
+      ...f,
+      category: "lighting",
+      light: {
+        position: [0, 1.55, 0],
+        color: "#ffd6a0",
+        intensity: 3,
+        distance: 5
+      },
+      parts: f.parts.map((p, i) => i === 2 ? { ...p, glow: true } : p)
+    } : f
+  ),
   ...LIGHTING
 ];
 var materialById = new Map(MATERIALS.map((m) => [m.id, m]));
@@ -11062,13 +11122,16 @@ function floorSupported(house, level, r) {
 }
 function canPlaceFloor(house, level, r) {
   if (!rectInsideLot(r)) return "\u571F\u5730\u306E\u5916\u306B\u306F\u7F6E\u3051\u307E\u305B\u3093";
-  if (house.floors.some((f) => f.level === level && rectsOverlap(f, r))) return "\u3059\u3067\u306B\u5E8A\u304C\u3042\u308A\u307E\u3059";
-  if (level > 0 && !floorSupported(house, level, r)) return "\u5E8A\u306F\u5730\u9762\u30FB\u58C1\u306E\u4E0A\u304B\u3001\u58C1\u306B\u652F\u3048\u3089\u308C\u305F\u540C\u3058\u968E\u306E\u5E8A\u306B\u3064\u306A\u3052\u3066\u5F35\u308C\u307E\u3059";
+  if (house.floors.some((f) => f.level === level && rectsOverlap(f, r)))
+    return "\u3059\u3067\u306B\u5E8A\u304C\u3042\u308A\u307E\u3059";
+  if (level > 0 && !floorSupported(house, level, r))
+    return "\u5E8A\u306F\u5730\u9762\u30FB\u58C1\u306E\u4E0A\u304B\u3001\u58C1\u306B\u652F\u3048\u3089\u308C\u305F\u540C\u3058\u968E\u306E\u5E8A\u306B\u3064\u306A\u3052\u3066\u5F35\u308C\u307E\u3059";
   return null;
 }
 function canPlaceRoof(house, level, r) {
   if (!rectInsideLot(r)) return "\u571F\u5730\u306E\u5916\u306B\u306F\u7F6E\u3051\u307E\u305B\u3093";
-  if (house.roofs.some((f) => f.level === level && rectsOverlap(f, r))) return "\u3059\u3067\u306B\u5C4B\u6839\u304C\u3042\u308A\u307E\u3059";
+  if (house.roofs.some((f) => f.level === level && rectsOverlap(f, r)))
+    return "\u3059\u3067\u306B\u5C4B\u6839\u304C\u3042\u308A\u307E\u3059";
   return null;
 }
 function wallHeight(w) {
@@ -11105,7 +11168,8 @@ function canPlaceWall(house, w) {
   if (w.x0 === w.x1 && w.z0 === w.z1) return "\u58C1\u306E\u9577\u3055\u304C0\u3067\u3059";
   const pts = [w.x0, w.x1].every((x) => x >= 0 && x <= lotSize.w) && [w.z0, w.z1].every((z) => z >= 0 && z <= lotSize.d);
   if (!pts) return "\u571F\u5730\u306E\u5916\u306B\u306F\u5EFA\u3066\u3089\u308C\u307E\u305B\u3093";
-  if (house.walls.some((o) => o.level === w.level && wallsOverlap(o, w))) return "\u3059\u3067\u306B\u58C1\u304C\u3042\u308A\u307E\u3059";
+  if (house.walls.some((o) => o.level === w.level && wallsOverlap(o, w)))
+    return "\u3059\u3067\u306B\u58C1\u304C\u3042\u308A\u307E\u3059";
   return null;
 }
 function floorCovers(house, level, x, z, roomsOnly = false) {
@@ -11131,7 +11195,8 @@ function enclosedCells(house, level) {
   const hBlock = /* @__PURE__ */ new Set();
   for (const w of house.walls) {
     if (w.level !== level || wallHeight(w) !== WALL_HEIGHT) continue;
-    if (w.x0 === w.x1) for (let z = Math.min(w.z0, w.z1); z < Math.max(w.z0, w.z1); z++) vBlock.add(idx(w.x0, z));
+    if (w.x0 === w.x1)
+      for (let z = Math.min(w.z0, w.z1); z < Math.max(w.z0, w.z1); z++) vBlock.add(idx(w.x0, z));
     else for (let x = Math.min(w.x0, w.x1); x < Math.max(w.x0, w.x1); x++) hBlock.add(idx(x, w.z0));
   }
   const seen = new Uint8Array(W * D);
@@ -11155,7 +11220,8 @@ function enclosedCells(house, level) {
     go(x, z - 1, hBlock.has(idx(x, z)));
   }
   const out = new Uint8Array(LOT_W2 * LOT_D2);
-  for (let z = 0; z < LOT_D2; z++) for (let x = 0; x < LOT_W2; x++) if (!seen[idx(x, z)]) out[z * LOT_W2 + x] = 1;
+  for (let z = 0; z < LOT_D2; z++)
+    for (let x = 0; x < LOT_W2; x++) if (!seen[idx(x, z)]) out[z * LOT_W2 + x] = 1;
   byLevel.set(key, out);
   return out;
 }
@@ -11168,8 +11234,11 @@ function wallOutsideSide(house, w) {
   const inside = (x, z) => {
     const cx = Math.floor(x / GRID);
     const cz = Math.floor(z / GRID);
-    if (cx < 0 || cz < 0 || cx >= lotSize.w || cz >= lotSize.d || !enclosed[cz * lotSize.w + cx]) return false;
-    return !house.floors.some((f) => f.level === w.level && f.kind === "terrace" && cx >= f.x0 && cx < f.x1 && cz >= f.z0 && cz < f.z1);
+    if (cx < 0 || cz < 0 || cx >= lotSize.w || cz >= lotSize.d || !enclosed[cz * lotSize.w + cx])
+      return false;
+    return !house.floors.some(
+      (f) => f.level === w.level && f.kind === "terrace" && cx >= f.x0 && cx < f.x1 && cz >= f.z0 && cz < f.z1
+    );
   };
   let leftIn = false;
   let rightIn = false;
@@ -11250,7 +11319,14 @@ function hasRoomCeiling(h, level, x, z) {
   if (!levels) coverageCache.set(h, levels = /* @__PURE__ */ new Map());
   let data = levels.get(level);
   if (!data) {
-    data = { floors: h.floors.filter((f) => f.level === level && f.kind !== "terrace"), covers: [...h.roofs.filter((r) => r.level === level), ...h.floors.filter((f) => f.level === level + 1)], holes: stairHoles(h, level + 1) };
+    data = {
+      floors: h.floors.filter((f) => f.level === level && f.kind !== "terrace"),
+      covers: [
+        ...h.roofs.filter((r) => r.level === level),
+        ...h.floors.filter((f) => f.level === level + 1)
+      ],
+      holes: stairHoles(h, level + 1)
+    };
     levels.set(level, data);
   }
   return data.floors.some((f) => contains(f, x, z)) && !data.holes.some((r) => contains(r, x, z)) && data.covers.some((r) => contains(r, x, z));
@@ -11261,10 +11337,11 @@ function withDefaultRoomLights(h) {
   for (const level of levels) {
     const cells = /* @__PURE__ */ new Map();
     for (const f of h.floors.filter((f2) => f2.level === level && f2.kind !== "terrace"))
-      for (let x = Math.floor(f.x0); x < f.x1; x++) for (let z = Math.floor(f.z0); z < f.z1; z++) {
-        const p = { x: (x + 0.5) * GRID, z: (z + 0.5) * GRID };
-        if (hasRoomCeiling(h, level, p.x, p.z)) cells.set(`${x},${z}`, p);
-      }
+      for (let x = Math.floor(f.x0); x < f.x1; x++)
+        for (let z = Math.floor(f.z0); z < f.z1; z++) {
+          const p = { x: (x + 0.5) * GRID, z: (z + 0.5) * GRID };
+          if (hasRoomCeiling(h, level, p.x, p.z)) cells.set(`${x},${z}`, p);
+        }
     const walls = h.walls.filter((w) => w.level === level && !w.height);
     const blocked = (a, b) => walls.some((w) => {
       const x0 = Math.min(w.x0, w.x1) * GRID, x1 = Math.max(w.x0, w.x1) * GRID, z0 = Math.min(w.z0, w.z1) * GRID, z1 = Math.max(w.z0, w.z1) * GRID;
@@ -11277,7 +11354,12 @@ function withDefaultRoomLights(h) {
         const key = queue[i], p = cells.get(key);
         room.push(p);
         const [x, z] = key.split(",").map(Number);
-        for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        for (const [dx, dz] of [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1]
+        ]) {
           const k = `${x + dx},${z + dz}`, q = cells.get(k);
           if (q && !pending.has(k) && !blocked(p, q)) {
             pending.add(k);
@@ -11286,13 +11368,25 @@ function withDefaultRoomLights(h) {
         }
       }
       for (const key of pending) cells.delete(key);
-      const centre = { x: room.reduce((s, p) => s + p.x, 0) / room.length, z: room.reduce((s, p) => s + p.z, 0) / room.length };
-      room.sort((a, b) => Math.hypot(a.x - centre.x, a.z - centre.z) - Math.hypot(b.x - centre.x, b.z - centre.z));
+      const centre = {
+        x: room.reduce((s, p) => s + p.x, 0) / room.length,
+        z: room.reduce((s, p) => s + p.z, 0) / room.length
+      };
+      room.sort(
+        (a, b) => Math.hypot(a.x - centre.x, a.z - centre.z) - Math.hypot(b.x - centre.x, b.z - centre.z)
+      );
       const placed = [];
       for (const p of room) {
         if (placed.some((q) => Math.hypot(p.x - q.x, p.z - q.z) < 3.6)) continue;
         placed.push(p);
-        added.push({ id: `default-light-${level}-${added.length}`, level, type: room.length < 14 ? "ceiling-disc-light" : "ceiling-panel-light", ...p, rotation: 0, color: "#f0ece4" });
+        added.push({
+          id: `default-light-${level}-${added.length}`,
+          level,
+          type: room.length < 14 ? "ceiling-disc-light" : "ceiling-panel-light",
+          ...p,
+          rotation: 0,
+          color: "#f0ece4"
+        });
       }
     }
   }
@@ -11308,16 +11402,38 @@ var HouseKit = class {
   house = emptyHouse();
   count = 0;
   /** 窓・ドアのいつもの色 */
-  style = { sashColor: "#3a3c3f", panelColor: "#5a3e2b" };
+  style = {
+    sashColor: "#3a3c3f",
+    panelColor: "#5a3e2b"
+  };
   id(kind) {
     this.count += 1;
     return `town-${this.key}-${kind}-${this.count}`;
   }
   floor(level, x0, z0, x1, z1, finish, kind) {
-    this.house.floors.push({ id: this.id("floor"), level, x0, z0, x1, z1, finish, ...kind ? { kind } : {} });
+    this.house.floors.push({
+      id: this.id("floor"),
+      level,
+      x0,
+      z0,
+      x1,
+      z1,
+      finish,
+      ...kind ? { kind } : {}
+    });
   }
   wall(level, x0, z0, x1, z1, exterior, interior = exterior, height) {
-    const w = { id: this.id("wall"), level, x0, z0, x1, z1, exterior, interior, ...height ? { height } : {} };
+    const w = {
+      id: this.id("wall"),
+      level,
+      x0,
+      z0,
+      x1,
+      z1,
+      exterior,
+      interior,
+      ...height ? { height } : {}
+    };
     this.house.walls.push(w);
     return w;
   }
@@ -11353,7 +11469,16 @@ var HouseKit = class {
     for (const at of ats) this.open(wall, type, at, style);
   }
   stair(level, x, z, rot, finish, shape) {
-    this.house.stairs.push({ id: this.id("stair"), level, x, z, rot, finish, rail: "both", ...shape ? { shape } : {} });
+    this.house.stairs.push({
+      id: this.id("stair"),
+      level,
+      x,
+      z,
+      rot,
+      finish,
+      rail: "both",
+      ...shape ? { shape } : {}
+    });
   }
   /** 完成時に、上階の床端と階段穴の側面を腰壁で保護する。 */
   finish() {
@@ -11376,11 +11501,18 @@ var HouseKit = class {
     for (const level of new Set(this.house.floors.map((f) => f.level))) {
       if (level === 0) continue;
       const holes = stairHoles(this.house, level);
-      const covered = (x, z) => this.house.floors.some((f) => f.level === level && x > f.x0 && x < f.x1 && z > f.z0 && z < f.z1) && !holes.some((h) => x > h.x0 && x < h.x1 && z > h.z0 && z < h.z1);
+      const covered = (x, z) => this.house.floors.some(
+        (f) => f.level === level && x > f.x0 && x < f.x1 && z > f.z0 && z < f.z1
+      ) && !holes.some((h) => x > h.x0 && x < h.x1 && z > h.z0 && z < h.z1);
       const exits = this.house.stairs.filter((s) => s.level === level - 1).map((s) => {
         const flights = stairPlan(s.shape).flights;
         const f = flights[flights.length - 1];
-        const [dx, dz] = [[0, 1], [1, 0], [0, -1], [-1, 0]][f.dir];
+        const [dx, dz] = [
+          [0, 1],
+          [1, 0],
+          [0, -1],
+          [-1, 0]
+        ][f.dir];
         const p = stairWorldGrid(s, f.x + dx * f.length, f.z + dz * f.length);
         return { p, alongX: (f.dir + s.rot) % 2 === 1 };
       });
@@ -11388,23 +11520,28 @@ var HouseKit = class {
         const f = stairPlan(s.shape).flights[0];
         exits.push({ p: stairWorldGrid(s, f.x, f.z), alongX: (f.dir + s.rot) % 2 === 1 });
       }
-      const entrance = (x0, z0, x1, z1) => exits.some((e) => e.alongX === (x0 === x1) && Math.abs(e.p.x - (x0 + x1) / 2) < 0.01 && Math.abs(e.p.z - (z0 + z1) / 2) < 0.01);
-      for (let z = 0; z < LOT_D; z++) for (let x = 0; x < LOT_W; x++) {
-        if (!covered(x + 0.5, z + 0.5)) continue;
-        const edges = [
-          [x, z, x + 1, z, x + 0.5, z - 0.5],
-          [x, z + 1, x + 1, z + 1, x + 0.5, z + 1.5],
-          [x, z, x, z + 1, x - 0.5, z + 0.5],
-          [x + 1, z, x + 1, z + 1, x + 1.5, z + 0.5]
-        ];
-        for (const [ax, az, bx, bz, nx, nz] of edges) {
-          if (!covered(nx, nz) && !entrance(ax, az, bx, bz)) add(level, ax, az, bx, bz, "half");
+      const entrance = (x0, z0, x1, z1) => exits.some(
+        (e) => e.alongX === (x0 === x1) && Math.abs(e.p.x - (x0 + x1) / 2) < 0.01 && Math.abs(e.p.z - (z0 + z1) / 2) < 0.01
+      );
+      for (let z = 0; z < LOT_D; z++)
+        for (let x = 0; x < LOT_W; x++) {
+          if (!covered(x + 0.5, z + 0.5)) continue;
+          const edges = [
+            [x, z, x + 1, z, x + 0.5, z - 0.5],
+            [x, z + 1, x + 1, z + 1, x + 0.5, z + 1.5],
+            [x, z, x, z + 1, x - 0.5, z + 0.5],
+            [x + 1, z, x + 1, z + 1, x + 1.5, z + 0.5]
+          ];
+          for (const [ax, az, bx, bz, nx, nz] of edges) {
+            if (!covered(nx, nz) && !entrance(ax, az, bx, bz)) add(level, ax, az, bx, bz, "half");
+          }
         }
-      }
     }
     const merged = [];
     const added = this.house.walls.splice(guardStart);
-    added.sort((a, b) => a.level - b.level || String(a.height).localeCompare(String(b.height)) || Number(a.x0 === a.x1) - Number(b.x0 === b.x1) || (a.x0 === a.x1 ? a.x0 - b.x0 || a.z0 - b.z0 : a.z0 - b.z0 || a.x0 - b.x0));
+    added.sort(
+      (a, b) => a.level - b.level || String(a.height).localeCompare(String(b.height)) || Number(a.x0 === a.x1) - Number(b.x0 === b.x1) || (a.x0 === a.x1 ? a.x0 - b.x0 || a.z0 - b.z0 : a.z0 - b.z0 || a.x0 - b.x0)
+    );
     for (const w of added) {
       const prev = merged[merged.length - 1];
       if (prev && prev.level === w.level && prev.height === w.height && (prev.x0 === prev.x1 && w.x0 === w.x1 && prev.x0 === w.x0 && prev.z1 === w.z0 || prev.z0 === prev.z1 && w.z0 === w.z1 && prev.z0 === w.z0 && prev.x1 === w.x0)) {
@@ -11509,12 +11646,22 @@ function familyHouse(st) {
     k.item(1, "flowerpot", 12, 14.3, 0, "#f2c230");
   }
   const r = st.roof;
-  k.roof(1, 4, 4, 18, 13, r.type, r.finish, up, { pitch: r.pitch, axis: r.axis ?? "x", overhang: r.overhang ?? 0.6 });
+  k.roof(1, 4, 4, 18, 13, r.type, r.finish, up, {
+    pitch: r.pitch,
+    axis: r.axis ?? "x",
+    overhang: r.overhang ?? 0.6
+  });
   k.item(0, "kitchen-island", 9, 5.9, 0);
   k.item(0, "cupboard", 7, 4.33, 0);
   k.item(0, "fridge", 12.3, 4.47, 0);
   k.item(0, "dining", 9, 8, 0, "#c8a57a");
-  for (const [x, z, rot] of [[8.5, 7.4, 0], [9.5, 7.4, 0], [8.5, 8.6, 180], [9.5, 8.6, 180]]) k.item(0, "chair", x, z, rot, "#2f3133");
+  for (const [x, z, rot] of [
+    [8.5, 7.4, 0],
+    [9.5, 7.4, 0],
+    [8.5, 8.6, 180],
+    [9.5, 8.6, 180]
+  ])
+    k.item(0, "chair", x, z, rot, "#2f3133");
   k.item(0, "tv", 4.31, 10.2, 90, "#4e3626");
   k.item(0, "rug", 6.3, 10.2, 90, "#b9ab97");
   k.item(0, "low-table", 6.3, 10.2, 90);
@@ -11605,7 +11752,13 @@ function japaneseHouse() {
   k.item(0, "kitchen", 11.5, 5.44, 0, "#c8a57a");
   k.item(0, "fridge", 13.4, 5.47, 0);
   k.item(0, "dining", 11.5, 8.3, 90, "#7c5534");
-  for (const [x, z, r] of [[10.9, 7.9, 90], [10.9, 8.7, 90], [12.1, 7.9, 270], [12.1, 8.7, 270]]) k.item(0, "chair", x, z, r, "#7c5534");
+  for (const [x, z, r] of [
+    [10.9, 7.9, 90],
+    [10.9, 8.7, 90],
+    [12.1, 7.9, 270],
+    [12.1, 8.7, 270]
+  ])
+    k.item(0, "chair", x, z, r, "#7c5534");
   k.item(0, "tv", 4.31, 12.5, 90, "#4e3626");
   k.item(0, "sofa", 8, 12.5, 270, "#4f5b52");
   k.item(0, "low-table", 6.2, 12.5, 90, "#7c5534");
@@ -11675,7 +11828,13 @@ function singleStoryHouse() {
   k.item(0, "cupboard", 11.5, 4.33, 0, "#c8a57a");
   k.item(0, "fridge", 13.8, 4.47, 0);
   k.item(0, "dining", 11.5, 8.6, 0, "#7c5534");
-  for (const [x, z, r] of [[11, 8, 0], [12, 8, 0], [11, 9.2, 180], [12, 9.2, 180]]) k.item(0, "chair", x, z, r, "#7c5534");
+  for (const [x, z, r] of [
+    [11, 8, 0],
+    [12, 8, 0],
+    [11, 9.2, 180],
+    [12, 9.2, 180]
+  ])
+    k.item(0, "chair", x, z, r, "#7c5534");
   k.item(0, "sofa", 8.58, 7.2, 90, "#e9e4da");
   k.item(0, "low-table", 9.9, 7.2, 90, "#c8a57a");
   k.item(0, "tv", 14.69, 7.2, 270, "#c8a57a");
@@ -11734,7 +11893,13 @@ function narrowTownhouse() {
   k.item(1, "kitchen", 11.5, 4.44, 0);
   k.item(1, "fridge", 9, 4.47, 0);
   k.item(1, "dining", 11.5, 6.4, 0, "#c8a57a");
-  for (const [x, z, r] of [[11, 5.8, 0], [12, 5.8, 0], [11, 7, 180], [12, 7, 180]]) k.item(1, "chair", x, z, r);
+  for (const [x, z, r] of [
+    [11, 5.8, 0],
+    [12, 5.8, 0],
+    [11, 7, 180],
+    [12, 7, 180]
+  ])
+    k.item(1, "chair", x, z, r);
   k.item(1, "sofa", 11.5, 15.4, 180, "#4f5b52");
   k.item(1, "low-table", 11.5, 14, 0);
   k.item(1, "tv", 14.65, 13, 270, "#2f3133");
@@ -11754,7 +11919,11 @@ function narrowTownhouse() {
   k.item(2, "bed-single", 13, 5.21, 0, "#e9e4da");
   k.item(2, "desk", 9.5, 4.42, 0);
   k.item(2, "bed-single", 9.5, 7.6, 90, "#c9b8a4");
-  k.roof(2, x0, z0, x1, z1, "shed", fin("standing", "#5d6166"), ext, { axis: "x", pitch: 2, overhang: 0.4 });
+  k.roof(2, x0, z0, x1, z1, "shed", fin("standing", "#5d6166"), ext, {
+    axis: "x",
+    pitch: 2,
+    overhang: 0.4
+  });
   k.item(0, "flowerpot", 7.4, 17);
   k.item(0, "nameplate-post", 16, 17.5, 0, "#2f2a26", "\u4E2D\u6751");
   return k.finish();
@@ -11768,7 +11937,16 @@ function apartment(st) {
   const corridor = fin("terrace-tile", "#a9a49b");
   const stairFinish = fin("mortar", "#9a9a96");
   for (let level = 0; level < st.floors; level++) {
-    const box = k.box(level, x0, c, x1, zf, st.exterior, inner, level === 0 && st.lobby ? void 0 : st.floor);
+    const box = k.box(
+      level,
+      x0,
+      c,
+      x1,
+      zf,
+      st.exterior,
+      inner,
+      level === 0 && st.lobby ? void 0 : st.floor
+    );
     for (let u = 0; u < st.units; u++) {
       const ux = x0 + u * W;
       const rel = u * W;
@@ -11789,7 +11967,8 @@ function apartment(st) {
       k.wall(level, x0, c - 2, x0, c, st.railing, st.railing, "half");
       k.floor(level, x0, zf, x1, zf + 2, fin("terrace-tile", "#c9c5bb"), "terrace");
       k.wall(level, x0, zf + 2, x1, zf + 2, st.railing, st.railing, "half");
-      for (let u = 0; u <= st.units; u++) k.wall(level, x0 + u * W, zf, x0 + u * W, zf + 2, st.railing, st.railing, "half");
+      for (let u = 0; u <= st.units; u++)
+        k.wall(level, x0 + u * W, zf, x0 + u * W, zf + 2, st.railing, st.railing, "half");
     }
     if (level < st.floors - 1) {
       k.stair(level, x1, c, 0, stairFinish, "u");
@@ -11801,12 +11980,26 @@ function apartment(st) {
     if (u === lobbyUnit) continue;
     const ux = x0 + u * W;
     k.floor(0, ux, zf, ux + W, zf + 2, fin("deck", "#8a6240"), "terrace");
-    k.wall(0, ux, zf + 2, ux + W, zf + 2, fin("galvalume", "#5d6166"), fin("galvalume", "#5d6166"), "fence");
+    k.wall(
+      0,
+      ux,
+      zf + 2,
+      ux + W,
+      zf + 2,
+      fin("galvalume", "#5d6166"),
+      fin("galvalume", "#5d6166"),
+      "fence"
+    );
   }
   const top = st.floors - 1;
   const r = st.roof;
-  if (r.type === "flat") k.roof(top, x0, c, x1, zf, "flat", r.finish, st.exterior, { overhang: 0.3 });
-  else k.roof(top, x0, c, x1, zf, r.type, r.finish, st.exterior, { pitch: r.pitch ?? 3, overhang: 0.6 });
+  if (r.type === "flat")
+    k.roof(top, x0, c, x1, zf, "flat", r.finish, st.exterior, { overhang: 0.3 });
+  else
+    k.roof(top, x0, c, x1, zf, r.type, r.finish, st.exterior, {
+      pitch: r.pitch ?? 3,
+      overhang: 0.6
+    });
   k.item(0, "mailbox", x1 + 1, Math.min(19.5, zf + 3.2), 0);
   k.item(0, "tree", 1.2, Math.min(18.8, zf + 3.5));
   k.item(0, "tree", 22.8, Math.min(18.8, zf + 3.5), 0, "#6c8f4e");
@@ -11843,7 +12036,15 @@ function unit(k, st, box, level, ux, rel, W) {
   k.item(level, "low-table", ux + 1.9, lz, 90);
   k.item(level, "tv", ux + W - 0.31, lz, 270);
   k.item(level, "aircon", ux + W / 2, zf - 0.22, 180);
-  for (const at of ats) k.item(level, "curtain", ux + at, zf - 0.13, 180, ["#e9e4da", "#9aa7b3", "#c9b8a4"][(level + u0(ux)) % 3]);
+  for (const at of ats)
+    k.item(
+      level,
+      "curtain",
+      ux + at,
+      zf - 0.13,
+      180,
+      ["#e9e4da", "#9aa7b3", "#c9b8a4"][(level + u0(ux)) % 3]
+    );
   if (bedroom) {
     k.item(level, "dining", ux + W - 2.2, c + 6.6, 0, "#c8a57a");
     k.item(level, "chair", ux + W - 2.7, c + 6, 0);
@@ -11872,7 +12073,11 @@ function lobby(k, st, box, ux, rel, W) {
   k.item(0, "floor-lamp", ux + W - 0.6, c + 8.2);
   k.floor(0, ux, zf, ux + W, zf + 2, fin("terrace-tile", "#b9b2a3"), "terrace");
 }
-var sash = (sashColor, panelColor, s) => ({ sashColor, panelColor, ...s ? { sash: s } : {} });
+var sash = (sashColor, panelColor, s) => ({
+  sashColor,
+  panelColor,
+  ...s ? { sash: s } : {}
+});
 var TOWN_HOUSE_DESIGNS = [
   {
     id: "steel-family",
@@ -11903,7 +12108,13 @@ var TOWN_HOUSE_DESIGNS = [
       exterior: fin("ceramic-wall", "#9b8670"),
       upper: fin("ceramic-wall", "#ece6da"),
       floor: fin("walnut-floor", "#6b4a33"),
-      roof: { type: "gable", finish: fin("kawara-flat", "#3a3c3f"), pitch: 4, axis: "x", overhang: 0.75 },
+      roof: {
+        type: "gable",
+        finish: fin("kawara-flat", "#3a3c3f"),
+        pitch: 4,
+        axis: "x",
+        overhang: 0.75
+      },
       sash: sash("#3b2c22", "#5a3e2b", "wood"),
       living: ["patio", "patio", "patio"],
       bedroomWindow: "sliding",
@@ -11942,7 +12153,13 @@ var TOWN_HOUSE_DESIGNS = [
       key: "nordic",
       exterior: fin("cedar", "#e8dcc6"),
       floor: fin("hinoki-floor", "#d8b98f"),
-      roof: { type: "gable", finish: fin("shingle", "#3b3d40"), pitch: 7, axis: "x", overhang: 0.45 },
+      roof: {
+        type: "gable",
+        finish: fin("shingle", "#3b3d40"),
+        pitch: 7,
+        axis: "x",
+        overhang: 0.45
+      },
       sash: sash("#f1f1ef", "#2d3b52", "resin-triple"),
       living: ["patio", "big-fix", "patio"],
       bedroomWindow: "casement-tall",
@@ -11972,9 +12189,27 @@ var TOWN_HOUSE_DESIGNS = [
       sofa: "sofa-l"
     })
   },
-  { id: "japanese", name: "\u548C\u98A8\u306E\u5BB6", model: "\u74E6\u5C4B\u6839\u306E\u65E5\u672C\u5BB6\u5C4B\uFF08\u713C\u6749\u3068\u6F06\u55B0\u30FB\u3044\u3076\u3057\u74E6\u30FB\u7E01\u5074\uFF09", kind: "house", build: japaneseHouse },
-  { id: "hiraya", name: "\u5E73\u5C4B\u306E\u5BB6", model: "L\u5B57\u306E\u5E73\u5C4B\uFF08\u30AC\u30EB\u30D0\u30EA\u30A6\u30E0\u7ACB\u5E73\u847A\u304D\u30FB\u30A6\u30C3\u30C9\u30C7\u30C3\u30AD\uFF09", kind: "house", build: singleStoryHouse },
-  { id: "narrow", name: "3\u968E\u5EFA\u3066\u306E\u5BB6", model: "\u90FD\u5E02\u578B\u306E\u72ED\u5C0F3\u968E\u5EFA\u3066\uFF08\u30D3\u30EB\u30C8\u30A4\u30F3\u30AC\u30EC\u30FC\u30B8\uFF09", kind: "house", build: narrowTownhouse },
+  {
+    id: "japanese",
+    name: "\u548C\u98A8\u306E\u5BB6",
+    model: "\u74E6\u5C4B\u6839\u306E\u65E5\u672C\u5BB6\u5C4B\uFF08\u713C\u6749\u3068\u6F06\u55B0\u30FB\u3044\u3076\u3057\u74E6\u30FB\u7E01\u5074\uFF09",
+    kind: "house",
+    build: japaneseHouse
+  },
+  {
+    id: "hiraya",
+    name: "\u5E73\u5C4B\u306E\u5BB6",
+    model: "L\u5B57\u306E\u5E73\u5C4B\uFF08\u30AC\u30EB\u30D0\u30EA\u30A6\u30E0\u7ACB\u5E73\u847A\u304D\u30FB\u30A6\u30C3\u30C9\u30C7\u30C3\u30AD\uFF09",
+    kind: "house",
+    build: singleStoryHouse
+  },
+  {
+    id: "narrow",
+    name: "3\u968E\u5EFA\u3066\u306E\u5BB6",
+    model: "\u90FD\u5E02\u578B\u306E\u72ED\u5C0F3\u968E\u5EFA\u3066\uFF08\u30D3\u30EB\u30C8\u30A4\u30F3\u30AC\u30EC\u30FC\u30B8\uFF09",
+    kind: "house",
+    build: narrowTownhouse
+  },
   {
     id: "wood-apartment",
     name: "\u30CF\u30A4\u30C4\u30FB\u30B3\u30FC\u30DD\uFF08\u6728\u9020\u30A2\u30D1\u30FC\u30C8\uFF09",
@@ -12133,7 +12368,11 @@ function townHouseAt(plot) {
       openings: h.openings.map((o) => ({ ...o, id: tag(o.id), wallId: tag(o.wallId) })),
       stairs: h.stairs.map((st) => ({ ...st, id: tag(st.id) })),
       roofs: h.roofs.map((r) => ({ ...r, id: tag(r.id) })),
-      furniture: h.furniture.map((f) => ({ ...f, id: tag(f.id), ...f.wallMount ? { wallMount: { ...f.wallMount, wallId: tag(f.wallMount.wallId) } } : {} }))
+      furniture: h.furniture.map((f) => ({
+        ...f,
+        id: tag(f.id),
+        ...f.wallMount ? { wallMount: { ...f.wallMount, wallId: tag(f.wallMount.wallId) } } : {}
+      }))
     };
     cache.set(plot, house);
   }
@@ -12179,7 +12418,12 @@ function plotLot(plot) {
 
 // src/building/shopSites.ts
 function shopSite(x, z, width, depth) {
-  return { x0: x - CIVIC_SITE.x, x1: x + width - CIVIC_SITE.x, z0: z - CIVIC_SITE.z, z1: z + depth - CIVIC_SITE.z };
+  return {
+    x0: x - CIVIC_SITE.x,
+    x1: x + width - CIVIC_SITE.x,
+    z0: z - CIVIC_SITE.z,
+    z1: z + depth - CIVIC_SITE.z
+  };
 }
 var SHOPPING_SOUTH = TOWN_BOUNDS.z1 + 9;
 var SHOPPING_NORTH = TOWN_BOUNDS.z0 - 20;
@@ -12193,10 +12437,58 @@ var SHOPPING_AREAS = [
 // src/building/boutiques.ts
 var BOUTIQUE_IDS = ["maison", "atelier", "urban", "daily"];
 var BOUTIQUE_INFO = {
-  maison: { name: "MAISON V\xC9RANE", tagline: "PARIS \xB7 TOKYO", tier: "\u30CF\u30A4\u30D6\u30E9\u30F3\u30C9", floor: "#d9d2c4", wall: "#f3efe6", trim: "#b89a5a", facade: "#1b1a1c", sign: "#1b1a1c", signText: "#d9bd7a", frame: "#b89a5a", height: 6 },
-  atelier: { name: "ATELIER KOU", tagline: "DESIGNERS & SELECT", tier: "\u30C7\u30B6\u30A4\u30CA\u30FC\u30BA", floor: "#b99a76", wall: "#ece4d7", trim: "#6e5640", facade: "#8b6d50", sign: "#efe7da", signText: "#4a3a2b", frame: "#4a3a2b", height: 5 },
-  urban: { name: "URBAN THREAD", tagline: "CASUAL & STREET", tier: "\u30AB\u30B8\u30E5\u30A2\u30EB", floor: "#9fa6a8", wall: "#e8ecec", trim: "#2f6d8e", facade: "#2f6d8e", sign: "#ffffff", signText: "#2f6d8e", frame: "#24485c", height: 4.6 },
-  daily: { name: "DAILY WEAR", tagline: "\u6BCE\u65E5\u306E\u670D\u3092\u3001\u6BCE\u65E5\u306E\u5024\u6BB5\u3067", tier: "\u30D5\u30A1\u30B9\u30C8\u30D5\u30A1\u30C3\u30B7\u30E7\u30F3", floor: "#e4e1d8", wall: "#ffffff", trim: "#d6332f", facade: "#f4f1ea", sign: "#d6332f", signText: "#ffffff", frame: "#8c8c8c", height: 4.6 }
+  maison: {
+    name: "MAISON V\xC9RANE",
+    tagline: "PARIS \xB7 TOKYO",
+    tier: "\u30CF\u30A4\u30D6\u30E9\u30F3\u30C9",
+    floor: "#d9d2c4",
+    wall: "#f3efe6",
+    trim: "#b89a5a",
+    facade: "#1b1a1c",
+    sign: "#1b1a1c",
+    signText: "#d9bd7a",
+    frame: "#b89a5a",
+    height: 6
+  },
+  atelier: {
+    name: "ATELIER KOU",
+    tagline: "DESIGNERS & SELECT",
+    tier: "\u30C7\u30B6\u30A4\u30CA\u30FC\u30BA",
+    floor: "#b99a76",
+    wall: "#ece4d7",
+    trim: "#6e5640",
+    facade: "#8b6d50",
+    sign: "#efe7da",
+    signText: "#4a3a2b",
+    frame: "#4a3a2b",
+    height: 5
+  },
+  urban: {
+    name: "URBAN THREAD",
+    tagline: "CASUAL & STREET",
+    tier: "\u30AB\u30B8\u30E5\u30A2\u30EB",
+    floor: "#9fa6a8",
+    wall: "#e8ecec",
+    trim: "#2f6d8e",
+    facade: "#2f6d8e",
+    sign: "#ffffff",
+    signText: "#2f6d8e",
+    frame: "#24485c",
+    height: 4.6
+  },
+  daily: {
+    name: "DAILY WEAR",
+    tagline: "\u6BCE\u65E5\u306E\u670D\u3092\u3001\u6BCE\u65E5\u306E\u5024\u6BB5\u3067",
+    tier: "\u30D5\u30A1\u30B9\u30C8\u30D5\u30A1\u30C3\u30B7\u30E7\u30F3",
+    floor: "#e4e1d8",
+    wall: "#ffffff",
+    trim: "#d6332f",
+    facade: "#f4f1ea",
+    sign: "#d6332f",
+    signText: "#ffffff",
+    frame: "#8c8c8c",
+    height: 4.6
+  }
 };
 var BOUTIQUE_W = 9.5;
 var BOUTIQUE_D = 9;
@@ -12246,7 +12538,12 @@ var CASINO = {
   /** 入口のひさし（柱2本で支える） */
   canopyDepth: 3.6
 };
-var CASINO_PLAZA = { x0: CASINO.x0 - 2, x1: CASINO.x1 + 2, z0: lotD + 6.2, z1: CASINO.z0 };
+var CASINO_PLAZA = {
+  x0: CASINO.x0 - 2,
+  x1: CASINO.x1 + 2,
+  z0: lotD + 6.2,
+  z1: CASINO.z0
+};
 var PILLAR = 0.25;
 var ESTATE = {
   ...shopSite(SHOPPING_WEST + 12, SHOPPING_SOUTH, 10, 8),
@@ -12262,13 +12559,23 @@ var CASINO_PLANTERS = [-1, 1].map((s) => {
   return { x0: x - 1.3, x1: x + 1.3, z0: CASINO.z0 - 1.8, z1: CASINO.z0 - 0.6 };
 });
 var LANDMARK_COLLIDERS = [
-  ...[-1, 1].map((side) => ({ x0: CASINO.door.x + side * 9 - 1.15, x1: CASINO.door.x + side * 9 + 1.15, z0: CASINO.z0 - 2.75, z1: CASINO.z0 - 0.45 })),
+  ...[-1, 1].map((side) => ({
+    x0: CASINO.door.x + side * 9 - 1.15,
+    x1: CASINO.door.x + side * 9 + 1.15,
+    z0: CASINO.z0 - 2.75,
+    z1: CASINO.z0 - 0.45
+  })),
   { x0: ESTATE.x0, x1: ESTATE.x1, z0: ESTATE.z0, z1: ESTATE.z1 },
   { x0: CASINO.x0, x1: CASINO.x1, z0: CASINO.z0, z1: CASINO.z1 },
   ...BOUTIQUE_IDS.map((id2) => ({ ...BOUTIQUES[id2] })),
   { x0: SALON.x0, x1: SALON.x1, z0: SALON.z0, z1: SALON.z1 },
   ...CASINO_PLANTERS,
-  ...CASINO_PILLARS.map((p) => ({ x0: p.x - PILLAR, x1: p.x + PILLAR, z0: p.z - PILLAR, z1: p.z + PILLAR }))
+  ...CASINO_PILLARS.map((p) => ({
+    x0: p.x - PILLAR,
+    x1: p.x + PILLAR,
+    z0: p.z - PILLAR,
+    z1: p.z + PILLAR
+  }))
 ];
 var CASINO_ARRIVAL = { x: CASINO.door.x, z: CASINO.z0 - 1.6, yaw: Math.PI };
 
@@ -12278,39 +12585,80 @@ var GAP = 1.5;
 var WIDTH = 18;
 var X1 = CASINO.x0 - 3 - LOT_WIDTH2 - GAP;
 var DEALER = { x0: X1 - WIDTH, x1: X1, z0: CASINO.z0, z1: CASINO.z0 + 12, height: 5.2 };
-var DEALER_LOT = { x0: DEALER.x1 + GAP, x1: DEALER.x1 + GAP + LOT_WIDTH2, z0: DEALER.z0 - 0.5, z1: DEALER.z0 + 16 };
+var DEALER_LOT = {
+  x0: DEALER.x1 + GAP,
+  x1: DEALER.x1 + GAP + LOT_WIDTH2,
+  z0: DEALER.z0 - 0.5,
+  z1: DEALER.z0 + 16
+};
 var BAY_DEPTH = 5.5;
 var BAY_WIDTH = 3.1;
 var DEALER_BAYS = Array.from({ length: 10 }, (_, i) => {
   const left = i < 5, row = i % 5;
-  return { x: left ? DEALER_LOT.x0 + BAY_DEPTH / 2 : DEALER_LOT.x1 - BAY_DEPTH / 2, z: DEALER_LOT.z0 + 0.5 + BAY_WIDTH * (row + 0.5), yaw: left ? -Math.PI / 2 : Math.PI / 2 };
+  return {
+    x: left ? DEALER_LOT.x0 + BAY_DEPTH / 2 : DEALER_LOT.x1 - BAY_DEPTH / 2,
+    z: DEALER_LOT.z0 + 0.5 + BAY_WIDTH * (row + 0.5),
+    yaw: left ? -Math.PI / 2 : Math.PI / 2
+  };
 });
 
 // src/building/tuner.ts
 var GAP2 = 2;
 var WIDTH2 = 16;
 var DEPTH = 12;
-var TUNER = { x0: DEALER.x0 - GAP2 - WIDTH2, x1: DEALER.x0 - GAP2, z0: DEALER.z0, z1: DEALER.z0 + DEPTH, height: 5.4 };
+var TUNER = {
+  x0: DEALER.x0 - GAP2 - WIDTH2,
+  x1: DEALER.x0 - GAP2,
+  z0: DEALER.z0,
+  z1: DEALER.z0 + DEPTH,
+  height: 5.4
+};
 
 // src/building/exchange.ts
 var EXCHANGE = { ...shopSite(SHOPPING_WEST + 38, SHOPPING_SOUTH, 11, 12), height: 7 };
 
 // src/building/venues.ts
-var boutiqueVenue = (id2) => ({ ...BOUTIQUES[id2], name: BOUTIQUE_INFO[id2].name, floor: BOUTIQUE_INFO[id2].floor, wall: BOUTIQUE_INFO[id2].wall, trim: BOUTIQUE_INFO[id2].trim });
+var boutiqueVenue = (id2) => ({
+  ...BOUTIQUES[id2],
+  name: BOUTIQUE_INFO[id2].name,
+  floor: BOUTIQUE_INFO[id2].floor,
+  wall: BOUTIQUE_INFO[id2].wall,
+  trim: BOUTIQUE_INFO[id2].trim
+});
 var VENUES = {
-  casino: { ...CASINO, name: "GRAND STRIP CASINO", floor: "#b5a487", wall: "#352c30", trim: "#bda065" },
+  casino: {
+    ...CASINO,
+    name: "GRAND STRIP CASINO",
+    floor: "#b5a487",
+    wall: "#352c30",
+    trim: "#bda065"
+  },
   estate: { ...ESTATE, name: "\u307E\u3061\u306E\u4E0D\u52D5\u7523", floor: "#d3c1a0", wall: "#f0eee5", trim: "#397e7c" },
   dealer: { ...DEALER, name: "AVENUE MOTORS", floor: "#8797a0", wall: "#dce3e6", trim: "#203e50" },
   tuner: { ...TUNER, name: "STANCE GARAGE", floor: "#5d6166", wall: "#2b2e33", trim: "#e0b400" },
   salon: { ...SALON, name: SALON_NAME, floor: "#d8d2c8", wall: "#f6f3ee", trim: "#a07850" },
-  exchange: { ...EXCHANGE, name: "\u307E\u3061\u8A3C\u5238\u53D6\u5F15\u6240", floor: "#c9c2b4", wall: "#eeebe3", trim: "#1e4d8c" },
+  exchange: {
+    ...EXCHANGE,
+    name: "\u307E\u3061\u8A3C\u5238\u53D6\u5F15\u6240",
+    floor: "#c9c2b4",
+    wall: "#eeebe3",
+    trim: "#1e4d8c"
+  },
   maison: boutiqueVenue("maison"),
   atelier: boutiqueVenue("atelier"),
   urban: boutiqueVenue("urban"),
   daily: boutiqueVenue("daily")
 };
 var VENUE_ACTIONS = {
-  casino: [{ id: "slots", label: "\u30B9\u30ED\u30C3\u30C8\u3067\u904A\u3076", x: -6, z: -3.2, game: "slots" }, { id: "roulette", label: "\u30EB\u30FC\u30EC\u30C3\u30C8\u3067\u904A\u3076", x: -6, z: 2.6, game: "roulette" }, { id: "highlow", label: "\u30CF\u30A4\uFF06\u30ED\u30FC\u3067\u904A\u3076", x: 6, z: 2.6, game: "highlow" }, { id: "horse", label: "\u7AF6\u99AC\u3067\u904A\u3076", x: 4, z: -3.2, game: "horse" }, { id: "keirin", label: "\u7AF6\u8F2A\u3067\u904A\u3076", x: 6, z: -3.2, game: "keirin" }, { id: "boat", label: "\u30DC\u30FC\u30C8\u30EC\u30FC\u30B9\u3067\u904A\u3076", x: 8, z: -3.2, game: "boat" }, { id: "lobby", label: "\u30B2\u30FC\u30E0\u4E00\u89A7\u3092\u898B\u308B", x: 0, z: 2.7 }],
+  casino: [
+    { id: "slots", label: "\u30B9\u30ED\u30C3\u30C8\u3067\u904A\u3076", x: -6, z: -3.2, game: "slots" },
+    { id: "roulette", label: "\u30EB\u30FC\u30EC\u30C3\u30C8\u3067\u904A\u3076", x: -6, z: 2.6, game: "roulette" },
+    { id: "highlow", label: "\u30CF\u30A4\uFF06\u30ED\u30FC\u3067\u904A\u3076", x: 6, z: 2.6, game: "highlow" },
+    { id: "horse", label: "\u7AF6\u99AC\u3067\u904A\u3076", x: 4, z: -3.2, game: "horse" },
+    { id: "keirin", label: "\u7AF6\u8F2A\u3067\u904A\u3076", x: 6, z: -3.2, game: "keirin" },
+    { id: "boat", label: "\u30DC\u30FC\u30C8\u30EC\u30FC\u30B9\u3067\u904A\u3076", x: 8, z: -3.2, game: "boat" },
+    { id: "lobby", label: "\u30B2\u30FC\u30E0\u4E00\u89A7\u3092\u898B\u308B", x: 0, z: 2.7 }
+  ],
   estate: [{ id: "land", label: "\u571F\u5730\u3092\u898B\u308B", x: 0, z: 0.5 }],
   salon: SALON_ACTIONS,
   exchange: [{ id: "trade", label: "\u682A\u3092\u58F2\u8CB7\u3059\u308B", x: 0, z: 0.6 }],
@@ -12323,9 +12671,22 @@ var VENUE_ACTIONS = {
     { id: "engine", label: "\u30A8\u30F3\u30B8\u30F3\u3092\u9078\u3076", x: 4.5, z: -2, tab: "engine" },
     { id: "aero", label: "\u30EA\u30A2\u30A6\u30A3\u30F3\u30B0\u3092\u9078\u3076", x: 4.6, z: 4.4, tab: "aero" }
   ],
-  dealer: [{ id: "catalog", label: "\u30AB\u30BF\u30ED\u30B0\u3092\u898B\u308B", x: 0, z: 2.7 }, { id: "moco", label: "MOCO 660 \xB7 \u3053\u308C\u3092\u8CB7\u3046", x: -5.7, z: -2.8, model: "moco" }, { id: "ridge", label: "RIDGE AWD \xB7 \u3053\u308C\u3092\u8CB7\u3046", x: 0, z: -2.8, model: "ridge" }, { id: "raven", label: "RAVEN GT \xB7 \u3053\u308C\u3092\u8CB7\u3046", x: 5.7, z: -2.8, model: "raven" }]
+  dealer: [
+    { id: "catalog", label: "\u30AB\u30BF\u30ED\u30B0\u3092\u898B\u308B", x: 0, z: 2.7 },
+    { id: "moco", label: "MOCO 660 \xB7 \u3053\u308C\u3092\u8CB7\u3046", x: -5.7, z: -2.8, model: "moco" },
+    { id: "ridge", label: "RIDGE AWD \xB7 \u3053\u308C\u3092\u8CB7\u3046", x: 0, z: -2.8, model: "ridge" },
+    { id: "raven", label: "RAVEN GT \xB7 \u3053\u308C\u3092\u8CB7\u3046", x: 5.7, z: -2.8, model: "raven" }
+  ]
 };
-var VENUE_KINDS = ["casino", "estate", "dealer", "tuner", "exchange", "salon", ...BOUTIQUE_IDS];
+var VENUE_KINDS = [
+  "casino",
+  "estate",
+  "dealer",
+  "tuner",
+  "exchange",
+  "salon",
+  ...BOUTIQUE_IDS
+];
 var VENUE_DOORS = {
   casino: { x: CASINO.door.x, width: CASINO.door.width, height: CASINO.door.height },
   estate: { x: ESTATE.door.x, width: ESTATE.door.width, height: 2.6 },
@@ -12333,7 +12694,12 @@ var VENUE_DOORS = {
   tuner: { x: (TUNER.x0 + TUNER.x1) / 2, width: 2.2, height: 2.6 },
   salon: { x: (SALON.x0 + SALON.x1) / 2, width: 2.2, height: 2.6 },
   exchange: { x: (EXCHANGE.x0 + EXCHANGE.x1) / 2, width: 2.2, height: 2.8 },
-  ...Object.fromEntries(BOUTIQUE_IDS.map((id2) => [id2, { x: (BOUTIQUES[id2].x0 + BOUTIQUES[id2].x1) / 2, ...BOUTIQUE_DOOR }]))
+  ...Object.fromEntries(
+    BOUTIQUE_IDS.map((id2) => [
+      id2,
+      { x: (BOUTIQUES[id2].x0 + BOUTIQUES[id2].x1) / 2, ...BOUTIQUE_DOOR }
+    ])
+  )
 };
 
 // src/economy/neighborhood.ts
@@ -12352,7 +12718,10 @@ function plotCenter(plot) {
   return { x: plotX(plot) + LOT_W * GRID / 2, z: plotZ(plot) + LOT_D * GRID / 2 };
 }
 var FIXED_BUILDINGS = [
-  ...Object.entries(TOWN_HOUSE_PLOTS).map(([p, id2]) => ({ ...plotCenter(Number(p)), weight: TOWN_HOUSE_WEIGHT[id2] ?? 1 })),
+  ...Object.entries(TOWN_HOUSE_PLOTS).map(([p, id2]) => ({
+    ...plotCenter(Number(p)),
+    weight: TOWN_HOUSE_WEIGHT[id2] ?? 1
+  })),
   ...VENUE_KINDS.map((v) => {
     const b = VENUES[v];
     return { x: (b.x0 + b.x1) / 2, z: (b.z0 + b.z1) / 2, weight: VENUE_WEIGHT(v) };
@@ -12599,7 +12968,12 @@ var PAINTS = [
   { id: "stone", name: "\u77F3" },
   { id: "green", name: "\u690D\u7269" }
 ];
-var leg = (x, z, h, paint = "wood") => ({ shape: "box", size: [0.04, h, 0.04], pos: [x, h / 2, z], paint });
+var leg = (x, z, h, paint = "wood") => ({
+  shape: "box",
+  size: [0.04, h, 0.04],
+  pos: [x, h / 2, z],
+  paint
+});
 var TEMPLATES = [
   { name: "\u4F55\u3082\u306A\u3044", def: { name: "\u65B0\u3057\u3044\u5BB6\u5177", colors: ["#c9b8a4"], parts: [] } },
   {
@@ -12640,9 +13014,27 @@ var TEMPLATES = [
       colors: ["#e9e4da"],
       parts: [
         { shape: "box", size: [0.8, 0.8, 0.42], pos: [0, 0.42, -0.02], paint: "wood" },
-        { shape: "box", size: [0.76, 0.22, 0.4], pos: [0, 0.17, 0.02], paint: "main", move: "drawer" },
-        { shape: "box", size: [0.76, 0.22, 0.4], pos: [0, 0.42, 0.02], paint: "main", move: "drawer" },
-        { shape: "box", size: [0.76, 0.22, 0.4], pos: [0, 0.67, 0.02], paint: "main", move: "drawer" }
+        {
+          shape: "box",
+          size: [0.76, 0.22, 0.4],
+          pos: [0, 0.17, 0.02],
+          paint: "main",
+          move: "drawer"
+        },
+        {
+          shape: "box",
+          size: [0.76, 0.22, 0.4],
+          pos: [0, 0.42, 0.02],
+          paint: "main",
+          move: "drawer"
+        },
+        {
+          shape: "box",
+          size: [0.76, 0.22, 0.4],
+          pos: [0, 0.67, 0.02],
+          paint: "main",
+          move: "drawer"
+        }
       ]
     }
   },
@@ -12653,8 +13045,20 @@ var TEMPLATES = [
       colors: ["#5d6670"],
       parts: [
         { shape: "box", size: [0.9, 1.8, 0.4], pos: [0, 0.9, -0.02], paint: "wood" },
-        { shape: "box", size: [0.44, 1.7, 0.02], pos: [-0.22, 0.9, 0.19], paint: "main", move: "door-l" },
-        { shape: "box", size: [0.44, 1.7, 0.02], pos: [0.22, 0.9, 0.19], paint: "main", move: "door-r" }
+        {
+          shape: "box",
+          size: [0.44, 1.7, 0.02],
+          pos: [-0.22, 0.9, 0.19],
+          paint: "main",
+          move: "door-l"
+        },
+        {
+          shape: "box",
+          size: [0.44, 1.7, 0.02],
+          pos: [0.22, 0.9, 0.19],
+          paint: "main",
+          move: "door-r"
+        }
       ]
     }
   },
@@ -12689,7 +13093,12 @@ function sanitizeDesign(raw) {
     if (!p || typeof p !== "object") return [];
     const shape = ["box", "cylinder", "sphere"].includes(p.shape) ? p.shape : "box";
     const paint = PAINTS.some((x) => x.id === p.paint) ? p.paint : "main";
-    const piece = { shape, size: vec(p.size, 0.01, 3, 0.1), pos: vec(p.pos, -2, 3, 0), paint };
+    const piece = {
+      shape,
+      size: vec(p.size, 0.01, 3, 0.1),
+      pos: vec(p.pos, -2, 3, 0),
+      paint
+    };
     if (p.move === "drawer" || p.move === "door-l" || p.move === "door-r") piece.move = p.move;
     return [piece];
   });
@@ -12700,12 +13109,17 @@ function sanitizeDesign(raw) {
     colors: colors2.length ? colors2 : ["#c9b8a4"],
     parts
   };
-  if (r.seat && typeof r.seat === "object") def.seat = { height: +clamp(r.seat.height, 0.2, 1.2, 0.45).toFixed(3), z: +clamp(r.seat.z, -1, 1, 0).toFixed(3) };
+  if (r.seat && typeof r.seat === "object")
+    def.seat = {
+      height: +clamp(r.seat.height, 0.2, 1.2, 0.45).toFixed(3),
+      z: +clamp(r.seat.z, -1, 1, 0).toFixed(3)
+    };
   return def;
 }
 function designPrice(def) {
   let yen = 5e3;
-  for (const p of def.parts) yen += 2e3 + p.size[0] * p.size[1] * p.size[2] * 3e4 + (p.move ? 4e3 : 0);
+  for (const p of def.parts)
+    yen += 2e3 + p.size[0] * p.size[1] * p.size[2] * 3e4 + (p.move ? 4e3 : 0);
   return Math.round(Math.min(yen, 2e6) / 1e3) * 1e3;
 }
 function load() {
@@ -12778,13 +13192,28 @@ function partCosts(house) {
     const outsideFaces = side === 2 ? 2 : side === 0 ? 0 : 1;
     const finishUnit = outsideFaces * materialPrice(w.exterior.material) + (2 - outsideFaces) * materialPrice(w.interior.material);
     const face = wallLength(w) * wallHeight(w);
-    out.push({ category: "wall", id: w.id, cost: face * (STRUCTURE.wall + finishUnit), key: JSON.stringify(w) });
+    out.push({
+      category: "wall",
+      id: w.id,
+      cost: face * (STRUCTURE.wall + finishUnit),
+      key: JSON.stringify(w)
+    });
   }
   for (const o of house.openings) {
-    out.push({ category: "opening", id: o.id, cost: openingPrice(o.type) * getSashType(o.sash).priceRate, key: JSON.stringify(o) });
+    out.push({
+      category: "opening",
+      id: o.id,
+      cost: openingPrice(o.type) * getSashType(o.sash).priceRate,
+      key: JSON.stringify(o)
+    });
   }
   for (const s of house.stairs) {
-    out.push({ category: "stair", id: s.id, cost: STRUCTURE.stair + STRUCTURE.stairFinishArea * materialPrice(s.finish.material), key: JSON.stringify(s) });
+    out.push({
+      category: "stair",
+      id: s.id,
+      cost: STRUCTURE.stair + STRUCTURE.stairFinishArea * materialPrice(s.finish.material),
+      key: JSON.stringify(s)
+    });
   }
   for (const r of house.roofs) {
     const w = Math.abs(r.x1 - r.x0) * GRID + 2 * r.overhang;
@@ -12794,7 +13223,12 @@ function partCosts(house) {
     out.push({ category: "roof", id: r.id, cost: w * d * slope * unit2, key: JSON.stringify(r) });
   }
   for (const f of house.furniture) {
-    out.push({ category: "furniture", id: f.id, cost: f.design ? designPrice(furnitureDef(f)) : furniturePrice(f.type), key: `${f.type}:${f.color}` });
+    out.push({
+      category: "furniture",
+      id: f.id,
+      cost: f.design ? designPrice(furnitureDef(f)) : furniturePrice(f.type),
+      key: `${f.type}:${f.color}`
+    });
   }
   for (const p of out) p.cost = Math.round(p.cost / 1e3) * 1e3;
   return out;
@@ -12824,25 +13258,31 @@ function renovationCost(built, design) {
 // src/session/edits.ts
 var PARTS = ["floors", "walls", "openings", "stairs", "roofs", "furniture"];
 function applyChanges(house, delta) {
-  if (!Array.isArray(delta) || !delta.length || delta.length > 3e3) throw new Error("\u5909\u66F4\u304C\u5927\u304D\u3059\u304E\u307E\u3059");
+  if (!Array.isArray(delta) || !delta.length || delta.length > 3e3)
+    throw new Error("\u5909\u66F4\u304C\u5927\u304D\u3059\u304E\u307E\u3059");
   const result = JSON.parse(JSON.stringify(house)), seen = /* @__PURE__ */ new Set();
   for (const c of delta) {
-    if (!PARTS.includes(c.kind) || typeof c.id !== "string" || c.id.length > 120 || seen.has(c.kind + c.id)) throw new Error("\u5909\u66F4\u5185\u5BB9\u304C\u4E0D\u6B63\u3067\u3059");
+    if (!PARTS.includes(c.kind) || typeof c.id !== "string" || c.id.length > 120 || seen.has(c.kind + c.id))
+      throw new Error("\u5909\u66F4\u5185\u5BB9\u304C\u4E0D\u6B63\u3067\u3059");
     seen.add(c.kind + c.id);
     const list = result[c.kind], i = list.findIndex((p) => p.id === c.id), current = i < 0 ? null : list[i];
-    if (JSON.stringify(current) !== JSON.stringify(c.before)) throw new Error("\u540C\u3058\u90E8\u54C1\u304C\u5148\u306B\u5909\u66F4\u3055\u308C\u307E\u3057\u305F\u3002\u6700\u65B0\u72B6\u614B\u3067\u3084\u308A\u76F4\u3057\u3066\u304F\u3060\u3055\u3044");
+    if (JSON.stringify(current) !== JSON.stringify(c.before))
+      throw new Error("\u540C\u3058\u90E8\u54C1\u304C\u5148\u306B\u5909\u66F4\u3055\u308C\u307E\u3057\u305F\u3002\u6700\u65B0\u72B6\u614B\u3067\u3084\u308A\u76F4\u3057\u3066\u304F\u3060\u3055\u3044");
     if (c.after === null) {
       if (i >= 0) list.splice(i, 1);
     } else {
-      if (!c.after || typeof c.after !== "object" || c.after.id !== c.id) throw new Error("\u90E8\u54C1\u304C\u4E0D\u6B63\u3067\u3059");
+      if (!c.after || typeof c.after !== "object" || c.after.id !== c.id)
+        throw new Error("\u90E8\u54C1\u304C\u4E0D\u6B63\u3067\u3059");
       if (i < 0) list.push(c.after);
       else list[i] = c.after;
     }
   }
-  if (result.openings.some((o) => !result.walls.some((w) => w.id === o.wallId))) throw new Error("\u30C9\u30A2\u30FB\u7A93\u306E\u53D6\u308A\u4ED8\u3051\u5148\u304C\u5909\u308F\u308A\u307E\u3057\u305F");
+  if (result.openings.some((o) => !result.walls.some((w) => w.id === o.wallId)))
+    throw new Error("\u30C9\u30A2\u30FB\u7A93\u306E\u53D6\u308A\u4ED8\u3051\u5148\u304C\u5909\u308F\u308A\u307E\u3057\u305F");
   const scan = (v, depth = 0) => {
     if (depth > 12) throw new Error("\u90E8\u54C1\u304C\u4E0D\u6B63\u3067\u3059");
-    if (typeof v === "number" && (!Number.isFinite(v) || Math.abs(v) > 1e7)) throw new Error("\u6570\u5024\u304C\u4E0D\u6B63\u3067\u3059");
+    if (typeof v === "number" && (!Number.isFinite(v) || Math.abs(v) > 1e7))
+      throw new Error("\u6570\u5024\u304C\u4E0D\u6B63\u3067\u3059");
     if (v && typeof v === "object") Object.values(v).forEach((x) => scan(x, depth + 1));
   };
   scan(result);
@@ -12851,14 +13291,24 @@ function applyChanges(house, delta) {
     let error = null;
     if (change.kind === "floors") {
       const p = result.floors.find((p2) => p2.id === change.id);
-      error = canPlaceFloor({ ...result, floors: result.floors.filter((f) => f.id !== p.id) }, p.level, p);
+      error = canPlaceFloor(
+        { ...result, floors: result.floors.filter((f) => f.id !== p.id) },
+        p.level,
+        p
+      );
     } else if (change.kind === "walls") {
       const p = result.walls.find((p2) => p2.id === change.id);
       error = canPlaceWall({ ...result, walls: result.walls.filter((w) => w.id !== p.id) }, p) || canChangeWallHeight(result, p.id, p.height ?? "full");
-      if (!error) for (const o of result.openings.filter((o2) => o2.wallId === p.id)) error ||= canPlaceOpening(result, p.id, o.type, o.offset, o.id);
+      if (!error)
+        for (const o of result.openings.filter((o2) => o2.wallId === p.id))
+          error ||= canPlaceOpening(result, p.id, o.type, o.offset, o.id);
     } else if (change.kind === "roofs") {
       const p = result.roofs.find((p2) => p2.id === change.id);
-      error = canPlaceRoof({ ...result, roofs: result.roofs.filter((r) => r.id !== p.id) }, p.level, p);
+      error = canPlaceRoof(
+        { ...result, roofs: result.roofs.filter((r) => r.id !== p.id) },
+        p.level,
+        p
+      );
     } else if (change.kind === "openings") {
       const p = result.openings.find((p2) => p2.id === change.id);
       error = canPlaceOpening(result, p.wallId, p.type, p.offset, p.id);
@@ -12881,7 +13331,19 @@ var ITEM_KINDS = [
   { id: "membership", name: "\u4F1A\u54E1\u6A29" }
 ];
 var RESERVE_AHEAD = 30;
-var SHOP_LIMITS = { items: 12, name: 24, itemName: 30, description: 200, photo: 6e4, sales: 100, price: 1e10, sign: 16, flyer: 120, eventTitle: 30, eventNote: 120 };
+var SHOP_LIMITS = {
+  items: 12,
+  name: 24,
+  itemName: 30,
+  description: 200,
+  photo: 6e4,
+  sales: 100,
+  price: 1e10,
+  sign: 16,
+  flyer: 120,
+  eventTitle: 30,
+  eventNote: 120
+};
 var kindOf = (v) => ITEM_KINDS.some((k) => k.id === v) ? v : "goods";
 var daysOf = (v) => Number.isSafeInteger(v) && v >= 1 && v <= 365 ? v : 30;
 function typed(i) {
@@ -12907,20 +13369,32 @@ function cleanShop(v) {
     if (!name || priceError(i.price)) return [];
     const p = photo(i.photo);
     const b = blueprint(i.blueprint) && plans < BLUEPRINT_ITEMS ? (plans++, i.blueprint) : void 0;
-    return [{ id: i.id, name, price: i.price, description: str(i.description, SHOP_LIMITS.description), ...typed(i), ...p ? { photo: p } : {}, ...b ? { blueprint: b } : {} }];
+    return [
+      {
+        id: i.id,
+        name,
+        price: i.price,
+        description: str(i.description, SHOP_LIMITS.description),
+        ...typed(i),
+        ...p ? { photo: p } : {},
+        ...b ? { blueprint: b } : {}
+      }
+    ];
   });
   const sales = (Array.isArray(s.sales) ? s.sales : []).slice(-SHOP_LIMITS.sales).flatMap(
-    (x) => x && typeof x.id === "string" && Number.isFinite(x.day) && Number.isSafeInteger(x.price) ? [{
-      id: x.id,
-      day: x.day,
-      buyer: str(x.buyer, 24),
-      item: str(x.item, SHOP_LIMITS.itemName),
-      price: x.price,
-      ...x.kind && x.kind !== "goods" ? { kind: kindOf(x.kind) } : {},
-      ...typeof x.buyerId === "string" && x.buyerId.length <= 100 ? { buyerId: x.buyerId } : {},
-      ...Number.isSafeInteger(x.until) ? { until: x.until } : {},
-      ...Number.isSafeInteger(x.forDay) ? { forDay: x.forDay } : {}
-    }] : []
+    (x) => x && typeof x.id === "string" && Number.isFinite(x.day) && Number.isSafeInteger(x.price) ? [
+      {
+        id: x.id,
+        day: x.day,
+        buyer: str(x.buyer, 24),
+        item: str(x.item, SHOP_LIMITS.itemName),
+        price: x.price,
+        ...x.kind && x.kind !== "goods" ? { kind: kindOf(x.kind) } : {},
+        ...typeof x.buyerId === "string" && x.buyerId.length <= 100 ? { buyerId: x.buyerId } : {},
+        ...Number.isSafeInteger(x.until) ? { until: x.until } : {},
+        ...Number.isSafeInteger(x.forDay) ? { forDay: x.forDay } : {}
+      }
+    ] : []
   );
   return {
     name: str(s.name, SHOP_LIMITS.name) || "\u304A\u5E97",
@@ -12948,7 +13422,8 @@ function recordSale(shop, sale) {
   if (!item) return "\u3053\u306E\u5546\u54C1\u306F\u58F2\u308A\u5207\u308C\u304B\u3001\u53D6\u308A\u4E0B\u3052\u3089\u308C\u307E\u3057\u305F";
   if (item.price !== sale.price) return "\u5024\u6BB5\u304C\u5909\u308F\u308A\u307E\u3057\u305F\u3002\u3082\u3046\u4E00\u5EA6\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044";
   const kind = kindOf(item.kind);
-  if (kind === "reservation" && !(Number.isSafeInteger(sale.forDay) && sale.forDay >= sale.day && sale.forDay <= sale.day + RESERVE_AHEAD)) return `\u4E88\u7D04\u3059\u308B\u65E5\u3092\u4ECA\u65E5\u304B\u3089${RESERVE_AHEAD}\u65E5\u4EE5\u5185\u3067\u9078\u3093\u3067\u304F\u3060\u3055\u3044`;
+  if (kind === "reservation" && !(Number.isSafeInteger(sale.forDay) && sale.forDay >= sale.day && sale.forDay <= sale.day + RESERVE_AHEAD))
+    return `\u4E88\u7D04\u3059\u308B\u65E5\u3092\u4ECA\u65E5\u304B\u3089${RESERVE_AHEAD}\u65E5\u4EE5\u5185\u3067\u9078\u3093\u3067\u304F\u3060\u3055\u3044`;
   const entry = {
     id: sale.id,
     day: sale.day,
@@ -12960,7 +13435,14 @@ function recordSale(shop, sale) {
     ...kind === "membership" ? { until: sale.day + daysOf(item.days) - 1 } : {},
     ...kind === "reservation" ? { forDay: sale.forDay } : {}
   };
-  return { item, shop: { ...shop, sales: [...shop.sales, entry].slice(-SHOP_LIMITS.sales), revenue: shop.revenue + item.price } };
+  return {
+    item,
+    shop: {
+      ...shop,
+      sales: [...shop.sales, entry].slice(-SHOP_LIMITS.sales),
+      revenue: shop.revenue + item.price
+    }
+  };
 }
 var ARCADE_PLAY = "\u30B2\u30FC\u30E0\u6A5F\u30671\u56DE\u904A\u3076";
 var RIDE_PLAY = "\u30B3\u30A4\u30F3\u5F0F\u306E\u4E57\u308A\u7269\u30671\u56DE\u904A\u3076";
@@ -12968,8 +13450,19 @@ function recordPlay(shop, play, item = ARCADE_PLAY) {
   const fee = item === RIDE_PLAY ? shop.rideFee : shop.arcadeFee;
   if (!fee) return `\u3053\u306E\u304A\u5E97\u306E${item === RIDE_PLAY ? "\u4E57\u308A\u7269" : "\u30B2\u30FC\u30E0\u6A5F"}\u306F\u7121\u6599\u3067\u3059`;
   if (fee !== play.fee) return "\u6599\u91D1\u304C\u5909\u308F\u308A\u307E\u3057\u305F\u3002\u3082\u3046\u4E00\u5EA6\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044";
-  const entry = { id: play.id, day: play.day, buyer: str(play.buyer, 24) || "\u304A\u5BA2\u3055\u3093", item, price: play.fee, ...play.buyerId ? { buyerId: play.buyerId } : {} };
-  return { ...shop, sales: [...shop.sales, entry].slice(-SHOP_LIMITS.sales), revenue: shop.revenue + play.fee };
+  const entry = {
+    id: play.id,
+    day: play.day,
+    buyer: str(play.buyer, 24) || "\u304A\u5BA2\u3055\u3093",
+    item,
+    price: play.fee,
+    ...play.buyerId ? { buyerId: play.buyerId } : {}
+  };
+  return {
+    ...shop,
+    sales: [...shop.sales, entry].slice(-SHOP_LIMITS.sales),
+    revenue: shop.revenue + play.fee
+  };
 }
 
 // src/economy/requests.ts
@@ -12980,23 +13473,27 @@ function cleanRequests(v) {
   return (Array.isArray(v) ? v : []).slice(0, REQUEST_LIMITS.perLot).flatMap((r) => {
     if (!r || typeof r !== "object") return [];
     const title = str2(r.title, REQUEST_LIMITS.title), poster = id(r.poster);
-    if (!id(r.id) || !title || !poster || !Number.isSafeInteger(r.reward) || r.reward < 1 || !Number.isSafeInteger(r.day)) return [];
+    if (!id(r.id) || !title || !poster || !Number.isSafeInteger(r.reward) || r.reward < 1 || !Number.isSafeInteger(r.day))
+      return [];
     const worker = id(r.worker);
-    return [{
-      id: r.id,
-      title,
-      description: str2(r.description, REQUEST_LIMITS.description),
-      reward: r.reward,
-      poster,
-      posterName: str2(r.posterName, 24) || "\u3060\u308C\u304B",
-      day: r.day,
-      ...worker ? { worker, workerName: str2(r.workerName, 24) || "\u3060\u308C\u304B" } : {}
-    }];
+    return [
+      {
+        id: r.id,
+        title,
+        description: str2(r.description, REQUEST_LIMITS.description),
+        reward: r.reward,
+        poster,
+        posterName: str2(r.posterName, 24) || "\u3060\u308C\u304B",
+        day: r.day,
+        ...worker ? { worker, workerName: str2(r.workerName, 24) || "\u3060\u308C\u304B" } : {}
+      }
+    ];
   });
 }
 function requestError(r) {
   if (!str2(r.title, REQUEST_LIMITS.title)) return "\u4F9D\u983C\u306E\u540D\u524D\u3092\u5165\u308C\u3066\u304F\u3060\u3055\u3044";
-  if (!Number.isSafeInteger(r.reward) || r.reward < 1) return "\u5831\u916C\u306F1\u5186\u4EE5\u4E0A\u306E\u6574\u6570\u306B\u3057\u3066\u304F\u3060\u3055\u3044";
+  if (!Number.isSafeInteger(r.reward) || r.reward < 1)
+    return "\u5831\u916C\u306F1\u5186\u4EE5\u4E0A\u306E\u6574\u6570\u306B\u3057\u3066\u304F\u3060\u3055\u3044";
   if (r.reward > REQUEST_LIMITS.reward) return "\u5831\u916C\u304C\u9AD8\u3059\u304E\u307E\u3059\uFF08100\u5104\u5186\u307E\u3067\uFF09";
   return null;
 }
@@ -13007,26 +13504,51 @@ function stepRequest(list, reqId, op, who, name) {
   if (op === "take") {
     if (r.poster === who) return "\u81EA\u5206\u306E\u4F9D\u983C\u306F\u5F15\u304D\u53D7\u3051\u3089\u308C\u307E\u305B\u3093";
     if (r.worker) return "\u3082\u3046\u307B\u304B\u306E\u4EBA\u304C\u5F15\u304D\u53D7\u3051\u3066\u3044\u307E\u3059";
-    return { list: list.map((x) => x.id === reqId ? { ...x, worker: who, workerName: str2(name, 24) || "\u3060\u308C\u304B" } : x), message: `\u300C${r.title}\u300D\u3092\u5F15\u304D\u53D7\u3051\u307E\u3057\u305F` };
+    return {
+      list: list.map(
+        (x) => x.id === reqId ? { ...x, worker: who, workerName: str2(name, 24) || "\u3060\u308C\u304B" } : x
+      ),
+      message: `\u300C${r.title}\u300D\u3092\u5F15\u304D\u53D7\u3051\u307E\u3057\u305F`
+    };
   }
   if (op === "quit") {
     if (r.worker !== who) return "\u5F15\u304D\u53D7\u3051\u3066\u3044\u308B\u4F9D\u983C\u3067\u306F\u3042\u308A\u307E\u305B\u3093";
     const { worker: _w, workerName: _n, ...open2 } = r;
-    return { list: list.map((x) => x.id === reqId ? open2 : x), message: `\u300C${r.title}\u300D\u3092\u3084\u3081\u307E\u3057\u305F` };
+    return {
+      list: list.map((x) => x.id === reqId ? open2 : x),
+      message: `\u300C${r.title}\u300D\u3092\u3084\u3081\u307E\u3057\u305F`
+    };
   }
   if (r.poster !== who) return "\u4F9D\u983C\u3057\u305F\u4EBA\u3060\u3051\u304C\u3067\u304D\u307E\u3059";
   if (op === "done") {
     if (!r.worker) return "\u307E\u3060\u3060\u308C\u3082\u5F15\u304D\u53D7\u3051\u3066\u3044\u307E\u305B\u3093";
-    return { list: rest, pay: { to: r.worker, amount: r.reward, label: `\u4F9D\u983C\u306E\u5831\u916C\uFF1A${r.title}\uFF08${r.posterName}\u3055\u3093\uFF09` }, message: `${r.workerName}\u3055\u3093\u306B\u5831\u916C\u3092\u6E21\u3057\u307E\u3057\u305F` };
+    return {
+      list: rest,
+      pay: {
+        to: r.worker,
+        amount: r.reward,
+        label: `\u4F9D\u983C\u306E\u5831\u916C\uFF1A${r.title}\uFF08${r.posterName}\u3055\u3093\uFF09`
+      },
+      message: `${r.workerName}\u3055\u3093\u306B\u5831\u916C\u3092\u6E21\u3057\u307E\u3057\u305F`
+    };
   }
-  if (r.worker) return "\u5F15\u304D\u53D7\u3051\u305F\u4EBA\u304C\u3044\u308B\u9593\u306F\u53D6\u308A\u4E0B\u3052\u3089\u308C\u307E\u305B\u3093\uFF08\u5B8C\u4E86\u3092\u78BA\u8A8D\u3059\u308B\u304B\u3001\u76F8\u624B\u306B\u3084\u3081\u3066\u3082\u3089\u3063\u3066\u304F\u3060\u3055\u3044\uFF09";
-  return { list: rest, pay: { to: r.poster, amount: r.reward, label: `\u4F9D\u983C\u306E\u53D6\u308A\u4E0B\u3052\uFF1A${r.title}` }, message: "\u4F9D\u983C\u3092\u53D6\u308A\u4E0B\u3052\u307E\u3057\u305F\uFF08\u5831\u916C\u306F\u623B\u308A\u307E\u3057\u305F\uFF09" };
+  if (r.worker)
+    return "\u5F15\u304D\u53D7\u3051\u305F\u4EBA\u304C\u3044\u308B\u9593\u306F\u53D6\u308A\u4E0B\u3052\u3089\u308C\u307E\u305B\u3093\uFF08\u5B8C\u4E86\u3092\u78BA\u8A8D\u3059\u308B\u304B\u3001\u76F8\u624B\u306B\u3084\u3081\u3066\u3082\u3089\u3063\u3066\u304F\u3060\u3055\u3044\uFF09";
+  return {
+    list: rest,
+    pay: { to: r.poster, amount: r.reward, label: `\u4F9D\u983C\u306E\u53D6\u308A\u4E0B\u3052\uFF1A${r.title}` },
+    message: "\u4F9D\u983C\u3092\u53D6\u308A\u4E0B\u3052\u307E\u3057\u305F\uFF08\u5831\u916C\u306F\u623B\u308A\u307E\u3057\u305F\uFF09"
+  };
 }
 
 // src/economy/likes.ts
 var LIKE_LIMIT = 500;
 function cleanLikes(v) {
-  return Array.isArray(v) ? [...new Set(v.filter((x) => typeof x === "string" && x.length > 0 && x.length <= 100))].slice(0, LIKE_LIMIT) : [];
+  return Array.isArray(v) ? [
+    ...new Set(
+      v.filter((x) => typeof x === "string" && x.length > 0 && x.length <= 100)
+    )
+  ].slice(0, LIKE_LIMIT) : [];
 }
 function toggleLike(lot, who) {
   if (lot.town) return "\u753A\u306E\u5BB6\u306B\u306F\u3044\u3044\u306D\u3067\u304D\u307E\u305B\u3093";
@@ -13048,7 +13570,15 @@ function initialSharedWorld(id2) {
     receipts: {},
     accounts: {},
     house: emptyHouse(),
-    economy: { day: 1, clock: 0, market: 1, marketHistory: [1], lots: [], currentLotId: null, offers: [] }
+    economy: {
+      day: 1,
+      clock: 0,
+      market: 1,
+      marketHistory: [1],
+      lots: [],
+      currentLotId: null,
+      offers: []
+    }
   };
   w.economy.offers = sharedOffers(w, Math.random);
   return w;
@@ -13056,7 +13586,18 @@ function initialSharedWorld(id2) {
 function withAccount(w, id2, name) {
   const a = w.accounts?.[id2];
   if (a && a.name === name) return w;
-  return { ...w, accounts: { ...w.accounts, [id2]: a ? { ...a, name } : { name, money: SHARED_START_MONEY, ledger: [{ day: w.economy.day, label: "\u306F\u3058\u3081\u306E\u6240\u6301\u91D1", amount: SHARED_START_MONEY }], cars: [] } } };
+  return {
+    ...w,
+    accounts: {
+      ...w.accounts,
+      [id2]: a ? { ...a, name } : {
+        name,
+        money: SHARED_START_MONEY,
+        ledger: [{ day: w.economy.day, label: "\u306F\u3058\u3081\u306E\u6240\u6301\u91D1", amount: SHARED_START_MONEY }],
+        cars: []
+      }
+    }
+  };
 }
 function charge(w, id2, amount, label, allowDebt = false) {
   const a = w.accounts?.[id2];
@@ -13064,7 +13605,17 @@ function charge(w, id2, amount, label, allowDebt = false) {
   if (!Number.isSafeInteger(a.money - amount)) return "\u91D1\u984D\u304C\u4E0D\u6B63\u3067\u3059";
   if (!allowDebt && amount > 0 && a.money < amount) return "\u304A\u91D1\u304C\u8DB3\u308A\u307E\u305B\u3093";
   if (!amount) return w;
-  return { ...w, accounts: { ...w.accounts, [id2]: { ...a, money: a.money - amount, ledger: [{ day: w.economy.day, label, amount: -amount }, ...a.ledger].slice(0, 50) } } };
+  return {
+    ...w,
+    accounts: {
+      ...w.accounts,
+      [id2]: {
+        ...a,
+        money: a.money - amount,
+        ledger: [{ day: w.economy.day, label, amount: -amount }, ...a.ledger].slice(0, 50)
+      }
+    }
+  };
 }
 function publicWorld(w) {
   const { accounts: _hidden, ...rest } = w;
@@ -13083,21 +13634,32 @@ function sharedOffers(w, rng) {
 function applyAction(w, sender, name, c, a) {
   const lots = w.economy.lots, lot = lots.find((l) => l.id === c.lot);
   if (a.type === "money") {
-    if (!Number.isSafeInteger(a.delta) || Math.abs(a.delta) > 1e13 || typeof a.label !== "string") return "\u91D1\u984D\u304C\u4E0D\u6B63\u3067\u3059";
+    if (!Number.isSafeInteger(a.delta) || Math.abs(a.delta) > 1e13 || typeof a.label !== "string")
+      return "\u91D1\u984D\u304C\u4E0D\u6B63\u3067\u3059";
     const paid2 = charge(w, sender, -a.delta, a.label.slice(0, 60), true);
     return typeof paid2 === "string" ? paid2 : { world: paid2, cost: 0, message: "" };
   }
   if (a.type === "stocks") {
-    if (!a.holdings || typeof a.holdings !== "object" || JSON.stringify(a.holdings).length > 2e4) return "\u682A\u306E\u60C5\u5831\u304C\u4E0D\u6B63\u3067\u3059";
+    if (!a.holdings || typeof a.holdings !== "object" || JSON.stringify(a.holdings).length > 2e4)
+      return "\u682A\u306E\u60C5\u5831\u304C\u4E0D\u6B63\u3067\u3059";
     const acc = w.accounts?.[sender];
     if (!acc) return "\u53E3\u5EA7\u304C\u3042\u308A\u307E\u305B\u3093";
-    return { world: { ...w, accounts: { ...w.accounts, [sender]: { ...acc, stocks: a.holdings } } }, cost: 0, message: "" };
+    return {
+      world: { ...w, accounts: { ...w.accounts, [sender]: { ...acc, stocks: a.holdings } } },
+      cost: 0,
+      message: ""
+    };
   }
   if (a.type === "cars") {
-    if (!Array.isArray(a.cars) || a.cars.length > 10 || JSON.stringify(a.cars).length > 2e4) return "\u8ECA\u306E\u60C5\u5831\u304C\u4E0D\u6B63\u3067\u3059";
+    if (!Array.isArray(a.cars) || a.cars.length > 10 || JSON.stringify(a.cars).length > 2e4)
+      return "\u8ECA\u306E\u60C5\u5831\u304C\u4E0D\u6B63\u3067\u3059";
     const acc = w.accounts?.[sender];
     if (!acc) return "\u53E3\u5EA7\u304C\u3042\u308A\u307E\u305B\u3093";
-    return { world: { ...w, accounts: { ...w.accounts, [sender]: { ...acc, cars: a.cars } } }, cost: 0, message: "" };
+    return {
+      world: { ...w, accounts: { ...w.accounts, [sender]: { ...acc, cars: a.cars } } },
+      cost: 0,
+      message: ""
+    };
   }
   const withLots = (next2) => ({ ...w, economy: { ...w.economy, lots: next2 } });
   if (a.type === "buyLand") {
@@ -13105,8 +13667,14 @@ function applyAction(w, sender, name, c, a) {
     if (!offer || typeof offer.plot !== "number") return "\u305D\u306E\u571F\u5730\u306F\u3082\u3046\u58F2\u308C\u3066\u3057\u307E\u3044\u307E\u3057\u305F";
     if (plotsOfLots(lots).includes(offer.plot)) return "\u305D\u306E\u533A\u753B\u306F\u3082\u3046\u4F7F\u308F\u308C\u3066\u3044\u307E\u3059";
     if (lots.length >= 90) return "\u3053\u306E\u753A\u306B\u306F\u3082\u3046\u571F\u5730\u3092\u5897\u3084\u305B\u307E\u305B\u3093";
-    const price2 = landPrice(offer.location, offer.variance, w.economy.market, lotsDensity(offer.plot, lots));
-    if (!Number.isSafeInteger(c.reserved) || c.reserved < price2) return "\u5024\u6BB5\u304C\u5909\u308F\u308A\u307E\u3057\u305F\u3002\u6700\u65B0\u306E\u72B6\u614B\u3067\u3084\u308A\u76F4\u3057\u3066\u304F\u3060\u3055\u3044";
+    const price2 = landPrice(
+      offer.location,
+      offer.variance,
+      w.economy.market,
+      lotsDensity(offer.plot, lots)
+    );
+    if (!Number.isSafeInteger(c.reserved) || c.reserved < price2)
+      return "\u5024\u6BB5\u304C\u5909\u308F\u308A\u307E\u3057\u305F\u3002\u6700\u65B0\u306E\u72B6\u614B\u3067\u3084\u308A\u76F4\u3057\u3066\u304F\u3060\u3055\u3044";
     const bought = {
       id: "lot-" + c.id.slice(0, 40),
       name: `${offer.name}\uFF08${getLocation(offer.location).name}\uFF09`,
@@ -13124,7 +13692,19 @@ function applyAction(w, sender, name, c, a) {
     const paid2 = charge(w, sender, price2, "\u571F\u5730\u306E\u8CFC\u5165\uFF08" + bought.name + "\uFF09");
     if (typeof paid2 === "string") return paid2;
     const current = w.economy.currentLotId ?? bought.id;
-    return { world: { ...paid2, economy: { ...w.economy, lots: [...lots, bought], currentLotId: current, offers: w.economy.offers.filter((o) => o.id !== offer.id) } }, cost: price2, message: bought.name + "\u3092\u8CB7\u3044\u307E\u3057\u305F" };
+    return {
+      world: {
+        ...paid2,
+        economy: {
+          ...w.economy,
+          lots: [...lots, bought],
+          currentLotId: current,
+          offers: w.economy.offers.filter((o) => o.id !== offer.id)
+        }
+      },
+      cost: price2,
+      message: bought.name + "\u3092\u8CB7\u3044\u307E\u3057\u305F"
+    };
   }
   if (a.type === "townHouse") {
     const town = Number.isSafeInteger(a.plot) ? plotLot(a.plot) : null;
@@ -13139,17 +13719,32 @@ function applyAction(w, sender, name, c, a) {
   if (a.type === "list") {
     if (lot.owner !== sender) return "\u81EA\u5206\u306E\u571F\u5730\u3060\u3051\u58F2\u308A\u306B\u51FA\u305B\u307E\u3059";
     if (lot.construction) return "\u5DE5\u4E8B\u4E2D\u306F\u58F2\u308A\u306B\u51FA\u305B\u307E\u305B\u3093";
-    if (a.price !== null && cleanRequests(lot.requests).length) return "\u4ED5\u4E8B\u306E\u4F9D\u983C\u304C\u6B8B\u3063\u3066\u3044\u308B\u9593\u306F\u58F2\u308A\u306B\u51FA\u305B\u307E\u305B\u3093";
-    if (a.price !== null && !(Number.isSafeInteger(a.price) && a.price > 0 && a.price <= 1e13)) return "\u5024\u6BB5\u304C\u4E0D\u6B63\u3067\u3059";
-    const next2 = lots.map((l) => l.id === lot.id ? { ...l, listing: a.price === null ? void 0 : { price: a.price } } : l);
-    return { world: withLots(next2), cost: 0, message: a.price === null ? "\u58F2\u308A\u306B\u51FA\u3059\u306E\u3092\u3084\u3081\u307E\u3057\u305F" : "\u58F2\u308A\u306B\u51FA\u3057\u307E\u3057\u305F" };
+    if (a.price !== null && cleanRequests(lot.requests).length)
+      return "\u4ED5\u4E8B\u306E\u4F9D\u983C\u304C\u6B8B\u3063\u3066\u3044\u308B\u9593\u306F\u58F2\u308A\u306B\u51FA\u305B\u307E\u305B\u3093";
+    if (a.price !== null && !(Number.isSafeInteger(a.price) && a.price > 0 && a.price <= 1e13))
+      return "\u5024\u6BB5\u304C\u4E0D\u6B63\u3067\u3059";
+    const next2 = lots.map(
+      (l) => l.id === lot.id ? { ...l, listing: a.price === null ? void 0 : { price: a.price } } : l
+    );
+    return {
+      world: withLots(next2),
+      cost: 0,
+      message: a.price === null ? "\u58F2\u308A\u306B\u51FA\u3059\u306E\u3092\u3084\u3081\u307E\u3057\u305F" : "\u58F2\u308A\u306B\u51FA\u3057\u307E\u3057\u305F"
+    };
   }
   if (a.type === "offerRent") {
     if (lot.owner !== sender) return "\u81EA\u5206\u306E\u5BB6\u3060\u3051\u8CB8\u3057\u51FA\u305B\u307E\u3059";
     if (lot.tenant) return "\u8CB8\u3057\u3066\u3044\u308B\u9593\u306F\u5BB6\u8CC3\u3092\u5909\u3048\u3089\u308C\u307E\u305B\u3093";
-    if (a.rent !== null && !(Number.isSafeInteger(a.rent) && a.rent > 0 && a.rent <= 1e11)) return "\u5BB6\u8CC3\u304C\u4E0D\u6B63\u3067\u3059";
-    const next2 = lots.map((l) => l.id === lot.id ? { ...l, rentOffer: a.rent === null ? void 0 : { rent: a.rent } } : l);
-    return { world: withLots(next2), cost: 0, message: a.rent === null ? "\u8CB8\u3057\u51FA\u3057\u3092\u3084\u3081\u307E\u3057\u305F" : "\u501F\u308A\u308B\u4EBA\u3092\u52DF\u96C6\u3057\u307E\u3057\u305F" };
+    if (a.rent !== null && !(Number.isSafeInteger(a.rent) && a.rent > 0 && a.rent <= 1e11))
+      return "\u5BB6\u8CC3\u304C\u4E0D\u6B63\u3067\u3059";
+    const next2 = lots.map(
+      (l) => l.id === lot.id ? { ...l, rentOffer: a.rent === null ? void 0 : { rent: a.rent } } : l
+    );
+    return {
+      world: withLots(next2),
+      cost: 0,
+      message: a.rent === null ? "\u8CB8\u3057\u51FA\u3057\u3092\u3084\u3081\u307E\u3057\u305F" : "\u501F\u308A\u308B\u4EBA\u3092\u52DF\u96C6\u3057\u307E\u3057\u305F"
+    };
   }
   if (a.type === "rentLot") {
     if (!lot.rentOffer || !lot.owner) return "\u305D\u306E\u5BB6\u306F\u8CB8\u3057\u51FA\u3055\u308C\u3066\u3044\u307E\u305B\u3093";
@@ -13161,61 +13756,121 @@ function applyAction(w, sender, name, c, a) {
     if (typeof paid2 === "string") return paid2;
     const received2 = paid2.accounts?.[lot.owner] ? charge(paid2, lot.owner, -rent, `\u5BB6\u8CC3\u53CE\u5165\uFF08${lot.name}\u30FB${name}\u3055\u3093\uFF09`) : paid2;
     if (typeof received2 === "string") return received2;
-    const next2 = lots.map((l) => l.id === lot.id ? { ...l, tenant: sender, tenantName: name } : l);
-    return { world: { ...received2, economy: { ...received2.economy, lots: next2 } }, cost: rent, message: lot.name + "\u3092\u501F\u308A\u307E\u3057\u305F" };
+    const next2 = lots.map(
+      (l) => l.id === lot.id ? { ...l, tenant: sender, tenantName: name } : l
+    );
+    return {
+      world: { ...received2, economy: { ...received2.economy, lots: next2 } },
+      cost: rent,
+      message: lot.name + "\u3092\u501F\u308A\u307E\u3057\u305F"
+    };
   }
   if (a.type === "shop") {
     if (lot.owner !== sender) return "\u81EA\u5206\u306E\u571F\u5730\u3060\u3051\u304A\u5E97\u306B\u3067\u304D\u307E\u3059";
     const { shop: _old, ...rest } = lot;
-    if (a.shop === null) return { world: withLots(lots.map((l) => l.id === lot.id ? rest : l)), cost: 0, message: "\u304A\u5E97\u3092\u9589\u3058\u307E\u3057\u305F" };
+    if (a.shop === null)
+      return {
+        world: withLots(lots.map((l) => l.id === lot.id ? rest : l)),
+        cost: 0,
+        message: "\u304A\u5E97\u3092\u9589\u3058\u307E\u3057\u305F"
+      };
     const shop = cleanShop(a.shop);
     if (!shop) return "\u304A\u5E97\u306E\u5185\u5BB9\u304C\u4E0D\u6B63\u3067\u3059";
     const kept = cleanShop(lot.shop);
     const next2 = { ...shop, sales: kept?.sales ?? [], revenue: kept?.revenue ?? 0 };
     if (JSON.stringify(next2).length > 9e5) return "\u304A\u5E97\u306E\u5199\u771F\u304C\u591A\u3059\u304E\u307E\u3059";
-    return { world: withLots(lots.map((l) => l.id === lot.id ? { ...rest, shop: next2 } : l)), cost: 0, message: "" };
+    return {
+      world: withLots(lots.map((l) => l.id === lot.id ? { ...rest, shop: next2 } : l)),
+      cost: 0,
+      message: ""
+    };
   }
   if (a.type === "purchase") {
     const shop = cleanShop(lot.shop);
     if (!shop || !lot.owner) return "\u3053\u306E\u304A\u5E97\u306F\u9589\u307E\u3063\u3066\u3044\u307E\u3059";
     if (lot.owner === sender) return "\u81EA\u5206\u306E\u304A\u5E97\u3067\u306F\u8CB7\u3048\u307E\u305B\u3093";
-    if (typeof a.item !== "string" || !Number.isSafeInteger(c.reserved) || c.reserved < a.price) return "\u5024\u6BB5\u304C\u5909\u308F\u308A\u307E\u3057\u305F\u3002\u3082\u3046\u4E00\u5EA6\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044";
-    const sale = recordSale(shop, { id: c.id, day: w.economy.day, buyer: name, buyerId: sender, itemId: a.item, price: a.price, forDay: a.day });
+    if (typeof a.item !== "string" || !Number.isSafeInteger(c.reserved) || c.reserved < a.price)
+      return "\u5024\u6BB5\u304C\u5909\u308F\u308A\u307E\u3057\u305F\u3002\u3082\u3046\u4E00\u5EA6\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044";
+    const sale = recordSale(shop, {
+      id: c.id,
+      day: w.economy.day,
+      buyer: name,
+      buyerId: sender,
+      itemId: a.item,
+      price: a.price,
+      forDay: a.day
+    });
     if (typeof sale === "string") return sale;
     const paid2 = charge(w, sender, sale.item.price, `\u8CB7\u3044\u7269\uFF1A${sale.item.name}\uFF08${shop.name}\uFF09`);
     if (typeof paid2 === "string") return paid2;
     const received2 = paid2.accounts?.[lot.owner] ? charge(paid2, lot.owner, -sale.item.price, `\u304A\u5E97\u306E\u58F2\u4E0A\uFF1A${sale.item.name}\uFF08${name}\u3055\u3093\uFF09`) : paid2;
     if (typeof received2 === "string") return received2;
-    const next2 = received2.economy.lots.map((l) => l.id === lot.id ? { ...l, shop: sale.shop } : l);
-    return { world: { ...received2, economy: { ...received2.economy, lots: next2 } }, cost: sale.item.price, message: `\u300C${sale.item.name}\u300D\u3092\u8CB7\u3044\u307E\u3057\u305F` };
+    const next2 = received2.economy.lots.map(
+      (l) => l.id === lot.id ? { ...l, shop: sale.shop } : l
+    );
+    return {
+      world: { ...received2, economy: { ...received2.economy, lots: next2 } },
+      cost: sale.item.price,
+      message: `\u300C${sale.item.name}\u300D\u3092\u8CB7\u3044\u307E\u3057\u305F`
+    };
   }
   if (a.type === "request") {
     if (lot.owner !== sender) return "\u81EA\u5206\u306E\u571F\u5730\u304B\u3089\u4F9D\u983C\u3092\u51FA\u3057\u3066\u304F\u3060\u3055\u3044";
     if (lot.listing) return "\u58F2\u308A\u306B\u51FA\u3057\u3066\u3044\u308B\u571F\u5730\u304B\u3089\u306F\u4F9D\u983C\u3092\u51FA\u305B\u307E\u305B\u3093";
     const list = cleanRequests(lot.requests);
-    if (list.length >= REQUEST_LIMITS.perLot) return `\u4F9D\u983C\u306F1\u3064\u306E\u571F\u5730\u306B${REQUEST_LIMITS.perLot}\u4EF6\u307E\u3067\u3067\u3059`;
+    if (list.length >= REQUEST_LIMITS.perLot)
+      return `\u4F9D\u983C\u306F1\u3064\u306E\u571F\u5730\u306B${REQUEST_LIMITS.perLot}\u4EF6\u307E\u3067\u3067\u3059`;
     const err = requestError(a);
     if (err) return err;
-    if (!Number.isSafeInteger(c.reserved) || c.reserved < a.reward) return "\u5831\u916C\u306E\u9810\u304B\u308A\u304C\u8DB3\u308A\u307E\u305B\u3093";
-    const req = cleanRequests([{ id: c.id, title: a.title, description: a.description, reward: a.reward, poster: sender, posterName: name, day: w.economy.day }])[0];
+    if (!Number.isSafeInteger(c.reserved) || c.reserved < a.reward)
+      return "\u5831\u916C\u306E\u9810\u304B\u308A\u304C\u8DB3\u308A\u307E\u305B\u3093";
+    const req = cleanRequests([
+      {
+        id: c.id,
+        title: a.title,
+        description: a.description,
+        reward: a.reward,
+        poster: sender,
+        posterName: name,
+        day: w.economy.day
+      }
+    ])[0];
     const held = charge(w, sender, a.reward, `\u4F9D\u983C\u306E\u5831\u916C\u3092\u9810\u3051\u305F\uFF1A${req.title}`);
     if (typeof held === "string") return held;
-    const next2 = held.economy.lots.map((l) => l.id === lot.id ? { ...l, requests: [...list, req] } : l);
-    return { world: { ...held, economy: { ...held.economy, lots: next2 } }, cost: a.reward, message: `\u300C${req.title}\u300D\u3092\u4F9D\u983C\u3057\u307E\u3057\u305F\uFF08\u5831\u916C\u306F\u9810\u304B\u308A\u307E\u3057\u305F\uFF09` };
+    const next2 = held.economy.lots.map(
+      (l) => l.id === lot.id ? { ...l, requests: [...list, req] } : l
+    );
+    return {
+      world: { ...held, economy: { ...held.economy, lots: next2 } },
+      cost: a.reward,
+      message: `\u300C${req.title}\u300D\u3092\u4F9D\u983C\u3057\u307E\u3057\u305F\uFF08\u5831\u916C\u306F\u9810\u304B\u308A\u307E\u3057\u305F\uFF09`
+    };
   }
   if (a.type === "like") {
     const likes = toggleLike(lot, sender);
     if (typeof likes === "string") return likes;
     const on = likes.includes(sender);
-    return { world: withLots(lots.map((l) => l.id === lot.id ? { ...l, likes: likes.length ? likes : void 0 } : l)), cost: 0, message: on ? `${lot.name}\u306B\u3044\u3044\u306D\u3057\u307E\u3057\u305F` : "\u3044\u3044\u306D\u3092\u5916\u3057\u307E\u3057\u305F" };
+    return {
+      world: withLots(
+        lots.map((l) => l.id === lot.id ? { ...l, likes: likes.length ? likes : void 0 } : l)
+      ),
+      cost: 0,
+      message: on ? `${lot.name}\u306B\u3044\u3044\u306D\u3057\u307E\u3057\u305F` : "\u3044\u3044\u306D\u3092\u5916\u3057\u307E\u3057\u305F"
+    };
   }
   if (a.type === "requestStep") {
     const step = stepRequest(cleanRequests(lot.requests), String(a.request), a.op, sender, name);
     if (typeof step === "string") return step;
     const paid2 = step.pay && w.accounts?.[step.pay.to] ? charge(w, step.pay.to, -step.pay.amount, step.pay.label) : w;
     if (typeof paid2 === "string") return paid2;
-    const next2 = paid2.economy.lots.map((l) => l.id === lot.id ? { ...l, requests: step.list.length ? step.list : void 0 } : l);
-    return { world: { ...paid2, economy: { ...paid2.economy, lots: next2 } }, cost: 0, message: step.message };
+    const next2 = paid2.economy.lots.map(
+      (l) => l.id === lot.id ? { ...l, requests: step.list.length ? step.list : void 0 } : l
+    );
+    return {
+      world: { ...paid2, economy: { ...paid2.economy, lots: next2 } },
+      cost: 0,
+      message: step.message
+    };
   }
   if (a.type === "play") {
     const shop = cleanShop(lot.shop);
@@ -13223,31 +13878,50 @@ function applyAction(w, sender, name, c, a) {
     if (lot.owner === sender) return "\u81EA\u5206\u306E\u304A\u5E97\u306E\u904A\u5177\u306F\u7121\u6599\u3067\u904A\u3079\u307E\u3059";
     const kind = a.kind === "ride" ? "ride" : "arcade";
     const label = kind === "ride" ? "\u30B3\u30A4\u30F3\u5F0F\u306E\u4E57\u308A\u7269" : "\u30B2\u30FC\u30E0\u6A5F";
-    if (!Number.isSafeInteger(c.reserved) || c.reserved < a.fee) return "\u6599\u91D1\u304C\u5909\u308F\u308A\u307E\u3057\u305F\u3002\u3082\u3046\u4E00\u5EA6\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044";
-    const played = recordPlay(shop, { id: c.id, day: w.economy.day, buyer: name, buyerId: sender, fee: a.fee }, kind === "ride" ? RIDE_PLAY : ARCADE_PLAY);
+    if (!Number.isSafeInteger(c.reserved) || c.reserved < a.fee)
+      return "\u6599\u91D1\u304C\u5909\u308F\u308A\u307E\u3057\u305F\u3002\u3082\u3046\u4E00\u5EA6\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044";
+    const played = recordPlay(
+      shop,
+      { id: c.id, day: w.economy.day, buyer: name, buyerId: sender, fee: a.fee },
+      kind === "ride" ? RIDE_PLAY : ARCADE_PLAY
+    );
     if (typeof played === "string") return played;
     const paid2 = charge(w, sender, a.fee, `${label}\uFF08${shop.name}\uFF09`);
     if (typeof paid2 === "string") return paid2;
     const received2 = paid2.accounts?.[lot.owner] ? charge(paid2, lot.owner, -a.fee, `${label}\u306E\u58F2\u4E0A\uFF08${name}\u3055\u3093\uFF09`) : paid2;
     if (typeof received2 === "string") return received2;
     const next2 = received2.economy.lots.map((l) => l.id === lot.id ? { ...l, shop: played } : l);
-    return { world: { ...received2, economy: { ...received2.economy, lots: next2 } }, cost: a.fee, message: "" };
+    return {
+      world: { ...received2, economy: { ...received2.economy, lots: next2 } },
+      cost: a.fee,
+      message: ""
+    };
   }
   if (a.type === "endLease") {
-    if (!lot.tenant || lot.tenant !== sender && lot.owner !== sender) return "\u501F\u308A\u3066\u3044\u308B\u5BB6\u3067\u306F\u3042\u308A\u307E\u305B\u3093";
-    const next2 = lots.map((l) => l.id === lot.id ? { ...l, tenant: void 0, tenantName: void 0 } : l);
+    if (!lot.tenant || lot.tenant !== sender && lot.owner !== sender)
+      return "\u501F\u308A\u3066\u3044\u308B\u5BB6\u3067\u306F\u3042\u308A\u307E\u305B\u3093";
+    const next2 = lots.map(
+      (l) => l.id === lot.id ? { ...l, tenant: void 0, tenantName: void 0 } : l
+    );
     return { world: withLots(next2), cost: 0, message: "\u8CC3\u8CB8\u3092\u7D42\u4E86\u3057\u307E\u3057\u305F" };
   }
   if (!lot.listing || !lot.owner) return "\u305D\u306E\u571F\u5730\u306F\u58F2\u308A\u306B\u51FA\u3066\u3044\u307E\u305B\u3093";
   if (lot.owner === sender) return "\u81EA\u5206\u306E\u571F\u5730\u306F\u8CB7\u3048\u307E\u305B\u3093";
   const price = lot.listing.price, seller = lot.owner;
-  if (!Number.isSafeInteger(c.reserved) || c.reserved < price) return "\u5024\u6BB5\u304C\u5909\u308F\u308A\u307E\u3057\u305F\u3002\u6700\u65B0\u306E\u72B6\u614B\u3067\u3084\u308A\u76F4\u3057\u3066\u304F\u3060\u3055\u3044";
+  if (!Number.isSafeInteger(c.reserved) || c.reserved < price)
+    return "\u5024\u6BB5\u304C\u5909\u308F\u308A\u307E\u3057\u305F\u3002\u6700\u65B0\u306E\u72B6\u614B\u3067\u3084\u308A\u76F4\u3057\u3066\u304F\u3060\u3055\u3044";
   const paid = charge(w, sender, price, `${lot.name}\u306E\u8CFC\u5165`);
   if (typeof paid === "string") return paid;
   const received = paid.accounts?.[seller] ? charge(paid, seller, -price, `${lot.name}\u304C${name}\u3055\u3093\u306B\u58F2\u308C\u307E\u3057\u305F`) : paid;
   if (typeof received === "string") return received;
-  const next = lots.map((l) => l.id === lot.id ? { ...l, owner: sender, ownerName: name, listing: void 0, invested: price, rented: false } : l);
-  return { world: { ...received, economy: { ...received.economy, lots: next } }, cost: price, message: lot.name + "\u3092\u8CB7\u3044\u307E\u3057\u305F" };
+  const next = lots.map(
+    (l) => l.id === lot.id ? { ...l, owner: sender, ownerName: name, listing: void 0, invested: price, rented: false } : l
+  );
+  return {
+    world: { ...received, economy: { ...received.economy, lots: next } },
+    cost: price,
+    message: lot.name + "\u3092\u8CB7\u3044\u307E\u3057\u305F"
+  };
 }
 function houseOf(w, id2) {
   const l = w.economy.lots.find((l2) => l2.id === id2);
@@ -13257,11 +13931,20 @@ function withHouse(w, id2, house) {
   return {
     ...w,
     house: id2 === w.economy.currentLotId ? house : w.house,
-    economy: { ...w.economy, lots: w.economy.lots.map((l) => l.id === id2 ? { ...l, built: house, design: null, construction: null } : l) }
+    economy: {
+      ...w.economy,
+      lots: w.economy.lots.map(
+        (l) => l.id === id2 ? { ...l, built: house, design: null, construction: null } : l
+      )
+    }
   };
 }
 function applyCommand(w, sender, c, name = "\u30B2\u30B9\u30C8") {
-  const fail = (message) => ({ world: w, result: { id: c?.id, ok: false, message }, changed: false });
+  const fail = (message) => ({
+    world: w,
+    result: { id: c?.id, ok: false, message },
+    changed: false
+  });
   if (!c || typeof c.id !== "string" || !c.id || c.id.length > 120) return fail("\u64CD\u4F5CID\u304C\u4E0D\u6B63\u3067\u3059");
   const receipts = w.receipts, prior = receipts[c.id];
   if (prior) {
@@ -13281,15 +13964,21 @@ function applyCommand(w, sender, c, name = "\u30B2\u30B9\u30C8") {
     const world = { ...done.world, receipts: { ...receipts, [c.id]: { sender, cost: done.cost } } };
     if (!["money", "cars", "stocks"].includes(c.action.type) && JSON.stringify(world).length > 18e5)
       return fail("\u3053\u306E\u753A\u306E\u4FDD\u5B58\u91CF\u304C\u4E0A\u9650\u306B\u9054\u3057\u305F\u305F\u3081\u3001\u3053\u306E\u64CD\u4F5C\u3092\u78BA\u5B9A\u3067\u304D\u307E\u305B\u3093");
-    return { world, result: { id: c.id, ok: true, cost: done.cost, message: done.message }, changed: true };
+    return {
+      world,
+      result: { id: c.id, ok: true, cost: done.cost, message: done.message },
+      changed: true
+    };
   }
   try {
     const lot = w.economy.lots.find((l) => l.id === c.lot), before = houseOf(w, c.lot);
     if (!lot || !before) return fail("\u7DE8\u96C6\u3059\u308B\u571F\u5730\u304C\u3042\u308A\u307E\u305B\u3093");
-    if (lot.shop && lot.owner && lot.owner !== sender) return fail("\u304A\u5E97\u306F\u6301\u3061\u4E3B\u3057\u304B\u5909\u3048\u3089\u308C\u307E\u305B\u3093");
+    if (lot.shop && lot.owner && lot.owner !== sender)
+      return fail("\u304A\u5E97\u306F\u6301\u3061\u4E3B\u3057\u304B\u5909\u3048\u3089\u308C\u307E\u305B\u3093");
     if (lot.construction) return fail("\u5DE5\u4E8B\u306E\u5B8C\u4E86\u5F8C\u306B\u7DE8\u96C6\u3057\u3066\u304F\u3060\u3055\u3044");
     const undo = c.undoOf ? receipts[c.undoOf] : null;
-    if (c.undoOf && (!undo || undo.sender !== sender || undo.undone || undo.cancelled || JSON.stringify(undo.delta?.map((x) => ({ ...x, before: x.after, after: x.before }))) !== JSON.stringify(c.delta))) return fail("\u81EA\u5206\u306E\u64CD\u4F5C\u3060\u3051\u3092\u4E00\u5EA6\u305A\u3064\u623B\u305B\u307E\u3059");
+    if (c.undoOf && (!undo || undo.sender !== sender || undo.undone || undo.cancelled || JSON.stringify(undo.delta?.map((x) => ({ ...x, before: x.after, after: x.before }))) !== JSON.stringify(c.delta)))
+      return fail("\u81EA\u5206\u306E\u64CD\u4F5C\u3060\u3051\u3092\u4E00\u5EA6\u305A\u3064\u623B\u305B\u307E\u3059");
     const previous = { ...lotSize };
     let next, cost;
     try {
@@ -13299,15 +13988,21 @@ function applyCommand(w, sender, c, name = "\u30B2\u30B9\u30C8") {
     } finally {
       Object.assign(lotSize, previous);
     }
-    if (!Number.isSafeInteger(c.reserved) || c.reserved < cost) return fail("\u8CBB\u7528\u304C\u5909\u308F\u308A\u307E\u3057\u305F\u3002\u6700\u65B0\u306E\u72B6\u614B\u3067\u3084\u308A\u76F4\u3057\u3066\u304F\u3060\u3055\u3044");
+    if (!Number.isSafeInteger(c.reserved) || c.reserved < cost)
+      return fail("\u8CBB\u7528\u304C\u5909\u308F\u308A\u307E\u3057\u305F\u3002\u6700\u65B0\u306E\u72B6\u614B\u3067\u3084\u308A\u76F4\u3057\u3066\u304F\u3060\u3055\u3044");
     const charged = charge(w, sender, cost, "\u5EFA\u7BC9\uFF08" + lot.name + "\uFF09");
     if (typeof charged === "string") return fail(charged);
-    const nextReceipts = { ...receipts, [c.id]: { sender, cost, delta: c.delta } };
+    const nextReceipts = {
+      ...receipts,
+      [c.id]: { sender, cost, delta: c.delta }
+    };
     if (c.undoOf) nextReceipts[c.undoOf] = { ...undo, undone: true };
     const ids = Object.keys(nextReceipts);
-    for (const id2 of ids.slice(0, -800)) if (nextReceipts[id2].delta) nextReceipts[id2] = { ...nextReceipts[id2], delta: void 0 };
+    for (const id2 of ids.slice(0, -800))
+      if (nextReceipts[id2].delta) nextReceipts[id2] = { ...nextReceipts[id2], delta: void 0 };
     const world = { ...withHouse(charged, c.lot, next), receipts: nextReceipts };
-    if (JSON.stringify(world).length > 18e5) return fail("\u30EF\u30FC\u30EB\u30C9\u306E\u4FDD\u5B58\u91CF\u304C\u4E0A\u9650\u306B\u9054\u3057\u305F\u305F\u3081\u3001\u3053\u306E\u5909\u66F4\u3092\u78BA\u5B9A\u3067\u304D\u307E\u305B\u3093");
+    if (JSON.stringify(world).length > 18e5)
+      return fail("\u30EF\u30FC\u30EB\u30C9\u306E\u4FDD\u5B58\u91CF\u304C\u4E0A\u9650\u306B\u9054\u3057\u305F\u305F\u3081\u3001\u3053\u306E\u5909\u66F4\u3092\u78BA\u5B9A\u3067\u304D\u307E\u305B\u3093");
     return { world, result: { id: c.id, ok: true, cost }, changed: true };
   } catch (e) {
     return fail(e instanceof Error ? e.message : "\u5909\u66F4\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F");
@@ -13316,14 +14011,18 @@ function applyCommand(w, sender, c, name = "\u30B2\u30B9\u30C8") {
 function tickWorld(w, dt, rng) {
   let { clock, day, market, marketHistory } = w.economy;
   clock += dt;
-  if (clock < DAY_SECONDS) return { world: { ...w, economy: { ...w.economy, clock } }, newDay: false };
+  if (clock < DAY_SECONDS)
+    return { world: { ...w, economy: { ...w.economy, clock } }, newDay: false };
   clock -= DAY_SECONDS;
   day += 1;
   market = stepMarket(market, rng);
   marketHistory = [...marketHistory, market].slice(-60);
   let next = { ...w, economy: { ...w.economy, clock, day, market, marketHistory } };
   next = collectRent(next);
-  return { world: { ...next, economy: { ...next.economy, offers: sharedOffers(next, rng) } }, newDay: true };
+  return {
+    world: { ...next, economy: { ...next.economy, offers: sharedOffers(next, rng) } },
+    newDay: true
+  };
 }
 function collectRent(w) {
   let out = w;
@@ -13331,10 +14030,23 @@ function collectRent(w) {
     if (!lot.tenant || !lot.rentOffer || !lot.owner) continue;
     const paid = charge(out, lot.tenant, lot.rentOffer.rent, `\u5BB6\u8CC3\uFF08${lot.name}\uFF09`);
     if (typeof paid === "string") {
-      out = { ...out, economy: { ...out.economy, lots: out.economy.lots.map((l) => l.id === lot.id ? { ...l, tenant: void 0, tenantName: void 0 } : l) } };
+      out = {
+        ...out,
+        economy: {
+          ...out.economy,
+          lots: out.economy.lots.map(
+            (l) => l.id === lot.id ? { ...l, tenant: void 0, tenantName: void 0 } : l
+          )
+        }
+      };
       continue;
     }
-    const received = paid.accounts?.[lot.owner] ? charge(paid, lot.owner, -lot.rentOffer.rent, `\u5BB6\u8CC3\u53CE\u5165\uFF08${lot.name}\u30FB${lot.tenantName ?? ""}\u3055\u3093\uFF09`) : paid;
+    const received = paid.accounts?.[lot.owner] ? charge(
+      paid,
+      lot.owner,
+      -lot.rentOffer.rent,
+      `\u5BB6\u8CC3\u53CE\u5165\uFF08${lot.name}\u30FB${lot.tenantName ?? ""}\u3055\u3093\uFF09`
+    ) : paid;
     out = typeof received === "string" ? paid : received;
   }
   return out;
@@ -13369,10 +14081,17 @@ async function loadWorld(file) {
     return world2;
   }
   const world = JSON.parse(text);
-  if (!validSharedWorld(world)) throw Error("\u5171\u6709\u30EF\u30FC\u30EB\u30C9\u306E\u4FDD\u5B58\u30C7\u30FC\u30BF\u3092\u8AAD\u3081\u307E\u305B\u3093\uFF08\u4E0A\u66F8\u304D\u305B\u305A\u505C\u6B62\u3057\u307E\u3059\uFF09: " + file);
+  if (!validSharedWorld(world))
+    throw Error("\u5171\u6709\u30EF\u30FC\u30EB\u30C9\u306E\u4FDD\u5B58\u30C7\u30FC\u30BF\u3092\u8AAD\u3081\u307E\u305B\u3093\uFF08\u4E0A\u66F8\u304D\u305B\u305A\u505C\u6B62\u3057\u307E\u3059\uFF09: " + file);
   return world;
 }
-function createRelay({ origins = [], graceMs = 3e4, worldFile = null, tickMs = 1e3, persistWorld = saveWorld } = {}) {
+function createRelay({
+  origins = [],
+  graceMs = 3e4,
+  worldFile = null,
+  tickMs = 1e3,
+  persistWorld = saveWorld
+} = {}) {
   const rooms = /* @__PURE__ */ new Map();
   const identities = /* @__PURE__ */ new Map();
   const shared = { members: /* @__PURE__ */ new Map(), world: null, queue: Promise.resolve(), beat: 0 };
@@ -13380,9 +14099,19 @@ function createRelay({ origins = [], graceMs = 3e4, worldFile = null, tickMs = 1
     shared.world = w;
   });
   const sharedSend = (data) => shared.members.forEach((m) => send(m.socket, data));
-  const sharedRoster = () => sharedSend({ type: "members", members: [...shared.members.values()].filter((m) => m.socket).map((m) => ({ id: m.id, name: m.name, host: false, canBuild: true })) });
-  const accounts = () => shared.members.forEach((m) => send(m.socket, { type: "account", account: shared.world.accounts?.[m.id] ?? null }));
-  const clockOf = (w) => ({ day: w.economy.day, clock: w.economy.clock, market: w.economy.market, marketHistory: w.economy.marketHistory });
+  const sharedRoster = () => sharedSend({
+    type: "members",
+    members: [...shared.members.values()].filter((m) => m.socket).map((m) => ({ id: m.id, name: m.name, host: false, canBuild: true }))
+  });
+  const accounts = () => shared.members.forEach(
+    (m) => send(m.socket, { type: "account", account: shared.world.accounts?.[m.id] ?? null })
+  );
+  const clockOf = (w) => ({
+    day: w.economy.day,
+    clock: w.economy.clock,
+    market: w.economy.market,
+    marketHistory: w.economy.marketHistory
+  });
   const enqueue = (job) => shared.queue = shared.queue.then(job, job);
   const ticker = setInterval(() => {
     if (!shared.world) return;
@@ -13412,7 +14141,15 @@ function createRelay({ origins = [], graceMs = 3e4, worldFile = null, tickMs = 1
     if (s?.readyState === import_websocket.default.OPEN) s.send(JSON.stringify(data));
   };
   const broadcast = (r, data) => r.members.forEach((m) => send(m.socket, data));
-  const roster = (r) => broadcast(r, { type: "members", members: [...r.members.values()].map((m) => ({ id: m.id, name: m.name, host: m.id === r.host, canBuild: m.canBuild })) });
+  const roster = (r) => broadcast(r, {
+    type: "members",
+    members: [...r.members.values()].map((m) => ({
+      id: m.id,
+      name: m.name,
+      host: m.id === r.host,
+      canBuild: m.canBuild
+    }))
+  });
   const closeRoom = (code, room) => {
     clearTimeout(room.timer);
     broadcast(room, { type: "closed", message: "\u30DB\u30B9\u30C8\u304C\u9000\u51FA\u3057\u307E\u3057\u305F" });
@@ -13437,24 +14174,36 @@ function createRelay({ origins = [], graceMs = 3e4, worldFile = null, tickMs = 1
         const data = JSON.parse(raw.toString());
         if (!member) {
           const id2 = data.id, name = data.name;
-          if (typeof id2 !== "string" || id2.length > 100 || typeof name !== "string" || !name.length || name.length > 24) throw Error("\u53C2\u52A0\u8005\u60C5\u5831\u304C\u4E0D\u6B63\u3067\u3059");
-          if (data.type !== "resume" && identities.has(id2)) throw Error("\u3053\u306E\u30B2\u30B9\u30C8\u306F\u3059\u3067\u306B\u5225\u306E\u30BF\u30D6\u3067\u53C2\u52A0\u3057\u3066\u3044\u307E\u3059");
+          if (typeof id2 !== "string" || id2.length > 100 || typeof name !== "string" || !name.length || name.length > 24)
+            throw Error("\u53C2\u52A0\u8005\u60C5\u5831\u304C\u4E0D\u6B63\u3067\u3059");
+          if (data.type !== "resume" && identities.has(id2))
+            throw Error("\u3053\u306E\u30B2\u30B9\u30C8\u306F\u3059\u3067\u306B\u5225\u306E\u30BF\u30D6\u3067\u53C2\u52A0\u3057\u3066\u3044\u307E\u3059");
           if (data.type === "shared") {
-            if (!shared.world) throw Error("\u30EF\u30FC\u30EB\u30C9\u3092\u6E96\u5099\u3057\u3066\u3044\u307E\u3059\u3002\u5C11\u3057\u5F85\u3063\u3066\u304B\u3089\u3084\u308A\u76F4\u3057\u3066\u304F\u3060\u3055\u3044");
+            if (!shared.world)
+              throw Error("\u30EF\u30FC\u30EB\u30C9\u3092\u6E96\u5099\u3057\u3066\u3044\u307E\u3059\u3002\u5C11\u3057\u5F85\u3063\u3066\u304B\u3089\u3084\u308A\u76F4\u3057\u3066\u304F\u3060\u3055\u3044");
             const prev = shared.members.get(id2);
             const previousSocket = prev?.socket;
             if (previousSocket && data.takeover !== true) {
-              send(socket, { type: "error", reason: "replaced", message: "\u5225\u306E\u753B\u9762\u3067\u53C2\u52A0\u4E2D\u3067\u3059\u3002\u958B\u59CB\u753B\u9762\u304B\u3089\u5165\u308A\u76F4\u3057\u3066\u304F\u3060\u3055\u3044" });
+              send(socket, {
+                type: "error",
+                reason: "replaced",
+                message: "\u5225\u306E\u753B\u9762\u3067\u53C2\u52A0\u4E2D\u3067\u3059\u3002\u958B\u59CB\u753B\u9762\u304B\u3089\u5165\u308A\u76F4\u3057\u3066\u304F\u3060\u3055\u3044"
+              });
               socket.close(1008, "replaced");
               return;
             }
-            if (!prev && [...shared.members.values()].filter((m) => m.socket).length >= SHARED_LIMIT) throw Error(`\u307F\u3093\u306A\u306E\u30EF\u30FC\u30EB\u30C9\u306F${SHARED_LIMIT}\u4EBA\u307E\u3067\u3067\u3059`);
+            if (!prev && [...shared.members.values()].filter((m) => m.socket).length >= SHARED_LIMIT)
+              throw Error(`\u307F\u3093\u306A\u306E\u30EF\u30FC\u30EB\u30C9\u306F${SHARED_LIMIT}\u4EBA\u307E\u3067\u3067\u3059`);
             member = prev ?? { id: id2, shared: true };
             member.name = name;
             member.socket = socket;
             shared.members.set(id2, member);
             if (previousSocket) {
-              send(previousSocket, { type: "closed", reason: "replaced", message: "\u5225\u306E\u753B\u9762\u3067\u30EF\u30FC\u30EB\u30C9\u306B\u5165\u308A\u307E\u3057\u305F\u3002\u3053\u306E\u753B\u9762\u306E\u63A5\u7D9A\u3092\u7D42\u4E86\u3057\u307E\u3057\u305F" });
+              send(previousSocket, {
+                type: "closed",
+                reason: "replaced",
+                message: "\u5225\u306E\u753B\u9762\u3067\u30EF\u30FC\u30EB\u30C9\u306B\u5165\u308A\u307E\u3057\u305F\u3002\u3053\u306E\u753B\u9762\u306E\u63A5\u7D9A\u3092\u7D42\u4E86\u3057\u307E\u3057\u305F"
+              });
               previousSocket.close(1e3, "replaced");
             }
             clearTimeout(handshake);
@@ -13464,7 +14213,14 @@ function createRelay({ origins = [], graceMs = 3e4, worldFile = null, tickMs = 1
                 await persistWorld(worldFile, joined);
                 shared.world = joined;
               }
-              send(socket, { type: "welcome", code: "SHARED", token: randomUUID(), host: "", canBuild: true, shared: true });
+              send(socket, {
+                type: "welcome",
+                code: "SHARED",
+                token: randomUUID(),
+                host: "",
+                canBuild: true,
+                shared: true
+              });
               send(socket, { type: "world", world: publicWorld(shared.world) });
               send(socket, { type: "account", account: shared.world.accounts[id2] });
               sharedRoster();
@@ -13488,13 +14244,15 @@ function createRelay({ origins = [], graceMs = 3e4, worldFile = null, tickMs = 1
           }
           const previous = room.members.get(id2);
           if (data.type === "resume") {
-            if (!previous || previous.token !== data.token || previous.socket) throw Error("\u518D\u63A5\u7D9A\u3067\u304D\u307E\u305B\u3093");
+            if (!previous || previous.token !== data.token || previous.socket)
+              throw Error("\u518D\u63A5\u7D9A\u3067\u304D\u307E\u305B\u3093");
             member = previous;
           } else {
             if (!["create", "join"].includes(data.type)) throw Error("\u53C2\u52A0\u65B9\u6CD5\u304C\u4E0D\u6B63\u3067\u3059");
             if (previous) throw Error("\u3053\u306E\u30B2\u30B9\u30C8\u306F\u3059\u3067\u306B\u53C2\u52A0\u3057\u3066\u3044\u307E\u3059");
             if (room.members.size >= 4) throw Error("\u53C2\u52A0\u3067\u304D\u308B\u306E\u306F4\u4EBA\u307E\u3067\u3067\u3059");
-            if (data.type === "join" && !room.members.get(room.host)?.socket) throw Error("\u30DB\u30B9\u30C8\u306E\u518D\u63A5\u7D9A\u3092\u5F85\u3063\u3066\u3044\u307E\u3059");
+            if (data.type === "join" && !room.members.get(room.host)?.socket)
+              throw Error("\u30DB\u30B9\u30C8\u306E\u518D\u63A5\u7D9A\u3092\u5F85\u3063\u3066\u3044\u307E\u3059");
             member = { id: id2, name, token: randomUUID(), socket: null, canBuild: id2 === room.host };
             room.members.set(id2, member);
             identities.set(id2, code);
@@ -13505,7 +14263,13 @@ function createRelay({ origins = [], graceMs = 3e4, worldFile = null, tickMs = 1
             clearTimeout(room.timer);
             room.timer = null;
           }
-          send(socket, { type: "welcome", code, token: member.token, host: room.host, canBuild: member.canBuild });
+          send(socket, {
+            type: "welcome",
+            code,
+            token: member.token,
+            host: room.host,
+            canBuild: member.canBuild
+          });
           if (room.world) send(socket, { type: "world", world: room.world });
           roster(room);
           if (id2 === room.host) broadcast(room, { type: "resumed" });
@@ -13532,19 +14296,27 @@ function createRelay({ origins = [], graceMs = 3e4, worldFile = null, tickMs = 1
               }
               send(who.socket, { type: "result", result: r.result });
               if (r.changed) {
-                if (!["money", "cars", "stocks"].includes(command?.action?.type)) sharedSend({ type: "world", world: publicWorld(shared.world) });
+                if (!["money", "cars", "stocks"].includes(command?.action?.type))
+                  sharedSend({ type: "world", world: publicWorld(shared.world) });
                 accounts();
               }
-            }).catch(() => send(who.socket, { type: "result", result: { id: command?.id, ok: false, message: "\u30B5\u30FC\u30D0\u30FC\u306B\u4FDD\u5B58\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F" } }));
+            }).catch(
+              () => send(who.socket, {
+                type: "result",
+                result: { id: command?.id, ok: false, message: "\u30B5\u30FC\u30D0\u30FC\u306B\u4FDD\u5B58\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F" }
+              })
+            );
             return;
           }
           if (data.type === "pose") {
             shared.members.forEach((m) => {
-              if (m !== member) send(m.socket, { type: "pose", sender: member.id, pose: data.pose });
+              if (m !== member)
+                send(m.socket, { type: "pose", sender: member.id, pose: data.pose });
             });
             return;
           }
-          if (data.type === "door") sharedSend({ type: "door", sender: member.id, id: data.id, dir: data.dir });
+          if (data.type === "door")
+            sharedSend({ type: "door", sender: member.id, id: data.id, dir: data.dir });
           return;
         }
         if (data.type === "leave") {
@@ -13574,14 +14346,26 @@ function createRelay({ origins = [], graceMs = 3e4, worldFile = null, tickMs = 1
         }
         if (data.type === "command") {
           if (!member.canBuild || !room.members.get(room.host)?.socket) {
-            send(socket, { type: "denied", id: data.command?.id, message: "\u5171\u540C\u5EFA\u7BC9\u304C\u8A31\u53EF\u3055\u308C\u3066\u3044\u307E\u305B\u3093" });
+            send(socket, {
+              type: "denied",
+              id: data.command?.id,
+              message: "\u5171\u540C\u5EFA\u7BC9\u304C\u8A31\u53EF\u3055\u308C\u3066\u3044\u307E\u305B\u3093"
+            });
             return;
           }
-          send(room.members.get(room.host).socket, { type: "command", sender: member.id, command: data.command });
+          send(room.members.get(room.host).socket, {
+            type: "command",
+            sender: member.id,
+            command: data.command
+          });
           return;
         }
         if (data.type === "settle" && typeof data.id === "string") {
-          send(room.members.get(room.host)?.socket, { type: "command", sender: member.id, command: { id: data.id, settle: true } });
+          send(room.members.get(room.host)?.socket, {
+            type: "command",
+            sender: member.id,
+            command: { id: data.id, settle: true }
+          });
           return;
         }
         if (data.type === "result" && member.id === room.host) {
@@ -13602,10 +14386,12 @@ function createRelay({ origins = [], graceMs = 3e4, worldFile = null, tickMs = 1
         }
         if (data.type === "trade") {
           const to = room.members.get(data.target);
-          if (to && to !== member) send(to.socket, { type: "trade", sender: member.id, trade: data.trade });
+          if (to && to !== member)
+            send(to.socket, { type: "trade", sender: member.id, trade: data.trade });
           return;
         }
-        if (data.type === "door") broadcast(room, { type: "door", sender: member.id, id: data.id, dir: data.dir });
+        if (data.type === "door")
+          broadcast(room, { type: "door", sender: member.id, id: data.id, dir: data.dir });
       } catch (e) {
         send(socket, { type: "error", message: e.message });
         if (!member) socket.close(1008);
@@ -13625,10 +14411,14 @@ function createRelay({ origins = [], graceMs = 3e4, worldFile = null, tickMs = 1
         }, graceMs).unref();
         return;
       }
-      if (!member || !room || rooms.get(code) !== room || room.members.get(member.id) !== member) return;
+      if (!member || !room || rooms.get(code) !== room || room.members.get(member.id) !== member)
+        return;
       member.socket = null;
       if (member.id === room.host) {
-        broadcast(room, { type: "paused", message: "\u30DB\u30B9\u30C8\u3068\u306E\u63A5\u7D9A\u304C\u5207\u308C\u307E\u3057\u305F\u3002\u518D\u63A5\u7D9A\u3092\u5F85\u3063\u3066\u3044\u307E\u3059" });
+        broadcast(room, {
+          type: "paused",
+          message: "\u30DB\u30B9\u30C8\u3068\u306E\u63A5\u7D9A\u304C\u5207\u308C\u307E\u3057\u305F\u3002\u518D\u63A5\u7D9A\u3092\u5F85\u3063\u3066\u3044\u307E\u3059"
+        });
         room.timer = setTimeout(() => closeRoom(code, room), graceMs);
       } else {
         const lost = member;
@@ -13642,22 +14432,37 @@ function createRelay({ origins = [], graceMs = 3e4, worldFile = null, tickMs = 1
       }
     });
   });
-  return { http, wss, ready, flush: () => shared.queue, world: () => shared.world, close: () => {
-    clearInterval(ticker);
-    rooms.forEach((r) => clearTimeout(r.timer));
-    rooms.clear();
-    identities.clear();
-    wss.clients.forEach((s) => s.terminate());
-    wss.close();
-    http.close();
-  } };
+  return {
+    http,
+    wss,
+    ready,
+    flush: () => shared.queue,
+    world: () => shared.world,
+    close: () => {
+      clearInterval(ticker);
+      rooms.forEach((r) => clearTimeout(r.timer));
+      rooms.clear();
+      identities.clear();
+      wss.clients.forEach((s) => s.terminate());
+      wss.close();
+      http.close();
+    }
+  };
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const origins = (process.env.ALLOWED_ORIGINS || "").split(",").filter(Boolean);
-  if (process.env.NODE_ENV === "production" && !origins.length) throw Error("ALLOWED_ORIGINS is required in production");
-  const relay = createRelay({ origins, worldFile: process.env.WORLD_FILE || new URL("./shared-world.json", import.meta.url).pathname });
+  if (process.env.NODE_ENV === "production" && !origins.length)
+    throw Error("ALLOWED_ORIGINS is required in production");
+  const relay = createRelay({
+    origins,
+    worldFile: process.env.WORLD_FILE || new URL("./shared-world.json", import.meta.url).pathname
+  });
   await relay.ready;
-  relay.http.listen(Number(process.env.PORT || 8787), "0.0.0.0", () => console.log("World relay listening on", relay.http.address().port));
+  relay.http.listen(
+    Number(process.env.PORT || 8787),
+    "0.0.0.0",
+    () => console.log("World relay listening on", relay.http.address().port)
+  );
 }
 export {
   RELAY_VERSION,

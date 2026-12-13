@@ -50,7 +50,11 @@ function IncomingCard({ card }: { card: Card3D }) {
     const e = 1 - (1 - s) ** 3;
     const f = Math.min(1, Math.max(0, (t - SLIDE * 0.9) / FLIP));
     const ef = f < 0.5 ? 2 * f * f : 1 - (-2 * f + 2) ** 2 / 2;
-    g.position.set(DECK[0] + (CENTER[0] - DECK[0]) * e, 0.03 + Math.sin(ef * Math.PI) * 0.25 + 0.01, DECK[2] + (CENTER[2] - DECK[2]) * e);
+    g.position.set(
+      DECK[0] + (CENTER[0] - DECK[0]) * e,
+      0.03 + Math.sin(ef * Math.PI) * 0.25 + 0.01,
+      DECK[2] + (CENTER[2] - DECK[2]) * e,
+    );
     // 裏向き（π）から表向き（0）へ、長い辺を軸にめくる
     g.rotation.set(0, (1 - e) * 0.25, Math.PI * (1 - ef));
   });
@@ -61,15 +65,31 @@ function IncomingCard({ card }: { card: Card3D }) {
   );
 }
 
-export function CardTable3D({ current, incoming, past }: { current: Card3D; incoming: Card3D | null; past: Card3D[] }) {
+export function CardTable3D({
+  current,
+  incoming,
+  past,
+}: {
+  current: Card3D;
+  incoming: Card3D | null;
+  past: Card3D[];
+}) {
   const felt = useMemo(feltTexture, []);
   const wood = useMemo(woodTexture, []);
   const rail = useMemo(() => {
     // 手前の丸いひじ掛け（革）
     const shape = new THREE.Shape();
     shape.absarc(0, 0, 0.09, 0, Math.PI * 2, false);
-    const path = new THREE.CatmullRomCurve3([new THREE.Vector3(-3, 0, 1.25), new THREE.Vector3(3, 0, 1.25)]);
-    return new THREE.ExtrudeGeometry(shape, { steps: 1, extrudePath: path, bevelEnabled: false, curveSegments: 24 });
+    const path = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-3, 0, 1.25),
+      new THREE.Vector3(3, 0, 1.25),
+    ]);
+    return new THREE.ExtrudeGeometry(shape, {
+      steps: 1,
+      extrudePath: path,
+      bevelEnabled: false,
+      curveSegments: 24,
+    });
   }, []);
   return (
     <group>
@@ -113,7 +133,12 @@ export function CardTable3D({ current, incoming, past }: { current: Card3D; inco
 
       {/* これまでの札（右に少しずつずらして並べる） */}
       {past.slice(0, 7).map((c, i) => (
-        <group key={c.id} position={[0.95 + i * 0.26, 0.002 + i * 0.002, 0.15 + (i % 2) * 0.03]} rotation-y={-0.12 + (i % 3) * 0.08} scale={0.72}>
+        <group
+          key={c.id}
+          position={[0.95 + i * 0.26, 0.002 + i * 0.002, 0.15 + (i % 2) * 0.03]}
+          rotation-y={-0.12 + (i % 3) * 0.08}
+          scale={0.72}
+        >
           <CardMesh card={c} />
         </group>
       ))}

@@ -7,8 +7,25 @@ import { applyChanges, changes } from '../session/edits';
 import type { FloorPart, House, WallPart } from './types';
 
 const finish = { material: 'flooring', color: '#c8a57a' };
-const floor = (id: string, x0: number, z0 = 2, level = 1): FloorPart => ({ id, level, x0, z0, x1: x0 + 2, z1: z0 + 2, finish });
-const wall: WallPart = { id: 'support', level: 0, x0: 2, x1: 2, z0: 2, z1: 4, exterior: finish, interior: finish };
+const floor = (id: string, x0: number, z0 = 2, level = 1): FloorPart => ({
+  id,
+  level,
+  x0,
+  z0,
+  x1: x0 + 2,
+  z1: z0 + 2,
+  finish,
+});
+const wall: WallPart = {
+  id: 'support',
+  level: 0,
+  x0: 2,
+  x1: 2,
+  z0: 2,
+  z1: 4,
+  exterior: finish,
+  interior: finish,
+};
 const base: House = { ...emptyHouse(), walls: [wall], floors: [floor('root', 2)] };
 
 describe('壁につながる上階の床', () => {
@@ -18,7 +35,14 @@ describe('壁につながる上階の床', () => {
     expect(canPlaceFloor(base, 1, { x0: 4, x1: 7, z0: 3, z1: 5 })).toBeNull();
   });
   it('追加順と素材に依存せず、複数の床をたどって延長できる', () => {
-    const h = { ...base, floors: [{ ...floor('far', 6), finish: { ...finish, color: '#ffffff' } }, floor('middle', 4), ...base.floors] };
+    const h = {
+      ...base,
+      floors: [
+        { ...floor('far', 6), finish: { ...finish, color: '#ffffff' } },
+        floor('middle', 4),
+        ...base.floors,
+      ],
+    };
     expect(canPlaceFloor(h, 1, floor('new', 8))).toBeNull();
   });
   it('角だけの接触、隙間、別階は支えにならない', () => {
@@ -29,7 +53,9 @@ describe('壁につながる上階の床', () => {
   it('壁を失った床の循環や半高壁からは延長できない', () => {
     const floors = [floor('a', 2), floor('b', 4), floor('c', 4, 4), floor('d', 2, 4)];
     expect(canPlaceFloor({ ...base, walls: [], floors }, 1, floor('new', 6))).not.toBeNull();
-    expect(canPlaceFloor({ ...base, walls: [{ ...wall, height: 'half' }] }, 1, floor('new', 4))).not.toBeNull();
+    expect(
+      canPlaceFloor({ ...base, walls: [{ ...wall, height: 'half' }] }, 1, floor('new', 4)),
+    ).not.toBeNull();
   });
   it('重なりと土地外の禁止を維持し、地面への設置も維持する', () => {
     expect(canPlaceFloor(base, 1, floor('new', 3))).not.toBeNull();
@@ -42,7 +68,11 @@ describe('壁につながる上階の床', () => {
   });
   it('移動後のグループ全体で支持を判定し、支えなしの移動は原子的に拒否する', () => {
     const h = { ...base, floors: [floor('extension', 4), ...base.floors] };
-    const refs = [{ kind: 'floor' as const, id: 'extension' }, { kind: 'floor' as const, id: 'root' }, { kind: 'wall' as const, id: wall.id }];
+    const refs = [
+      { kind: 'floor' as const, id: 'extension' },
+      { kind: 'floor' as const, id: 'root' },
+      { kind: 'wall' as const, id: wall.id },
+    ];
     const moved = moveBuildingGroup(h, refs, 1, 1);
     expect(moved.error).toBeNull();
     expect(moved.house.floors[0].x0).toBe(5);

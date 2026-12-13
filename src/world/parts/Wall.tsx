@@ -3,7 +3,15 @@ import type { ThreeEvent } from '@react-three/fiber';
 import { getOpening, getFurniture } from '../../catalog';
 import { GRID, WALL_THICKNESS } from '../../building/dimensions';
 import { useTouchDevice } from '../../ui/useTouchDevice';
-import { canPlaceOpening, newId, snapOpeningOffset, wallBaseY, wallHeight, wallLength, wallOutsideSide } from '../../building/rules';
+import {
+  canPlaceOpening,
+  newId,
+  snapOpeningOffset,
+  wallBaseY,
+  wallHeight,
+  wallLength,
+  wallOutsideSide,
+} from '../../building/rules';
 import type { OpeningPart, WallPart } from '../../building/types';
 import { useGame } from '../../state/store';
 import { useInteraction } from '../../state/interaction';
@@ -16,7 +24,10 @@ import { touchGesture } from '../../state/gestures';
 let touchPlacedAt = 0;
 const touchPlaced = () => Date.now() - touchPlacedAt < 600;
 /** 指を壁の上で離したとき：壁に触れて予約した指なら、離した場所に置く */
-const placeOnTouchUp = (e: ThreeEvent<PointerEvent>, place: (e: ThreeEvent<PointerEvent>) => void) => {
+const placeOnTouchUp = (
+  e: ThreeEvent<PointerEvent>,
+  place: (e: ThreeEvent<PointerEvent>) => void,
+) => {
   if (e.pointerType !== 'touch' || !touchGesture.placeable || aimBuilding()) return;
   e.stopPropagation();
   touchPlacedAt = Date.now();
@@ -38,9 +49,13 @@ export function Wall({ wall, openings, outside }: Props) {
   const tool = useGame((s) => s.tool);
   // スマホで床・壁を真上から置くときは、壁が細い線にしか見えないので上端を濃く太めに出す
   const touch = useTouchDevice();
-  const topView = useGame((s) => touch && s.mode === 'build' && (s.tool === 'floor' || s.tool === 'wall'));
+  const topView = useGame(
+    (s) => touch && s.mode === 'build' && (s.tool === 'floor' || s.tool === 'wall'),
+  );
   const foreign = !!useContext(HouseScope).activate;
-  const placingNameplate = useGame((s) => s.tool === 'furniture' && !!getFurniture(s.defaults.furnitureType).mount);
+  const placingNameplate = useGame(
+    (s) => s.tool === 'furniture' && !!getFurniture(s.defaults.furnitureType).mount,
+  );
   const house = useHouseData();
   const length = wallLength(wall);
   const height = wallHeight(wall);
@@ -55,18 +70,32 @@ export function Wall({ wall, openings, outside }: Props) {
       const end = Math.min(length, (i + 1) * GRID);
       const dx = (wall.x1 - wall.x0) / (length / GRID);
       const dz = (wall.z1 - wall.z0) / (length / GRID);
-      const part = { ...wall, x0: wall.x0 + dx * start / GRID, z0: wall.z0 + dz * start / GRID,
-        x1: wall.x0 + dx * end / GRID, z1: wall.z0 + dz * end / GRID };
+      const part = {
+        ...wall,
+        x0: wall.x0 + (dx * start) / GRID,
+        z0: wall.z0 + (dz * start) / GRID,
+        x1: wall.x0 + (dx * end) / GRID,
+        z1: wall.z0 + (dz * end) / GRID,
+      };
       const extend = WALL_THICKNESS / 2 - 0.002;
       const lo = i === 0 ? -extend : 0;
       const hi = end - start + (i === count - 1 ? extend : 0);
-      const holes = openings.map((o) => {
-        const def = getOpening(o.type);
-        return { lo: Math.max(lo, o.offset - def.width / 2 - start),
-          hi: Math.min(hi, o.offset + def.width / 2 - start), bottom: def.sill, top: def.sill + def.height };
-      }).filter((h) => h.hi > h.lo);
-      return { start, outside: wallOutsideSide(house, part),
-        geometry: wallGeometry(end - start, height, WALL_THICKNESS, holes, 0, lo, hi) };
+      const holes = openings
+        .map((o) => {
+          const def = getOpening(o.type);
+          return {
+            lo: Math.max(lo, o.offset - def.width / 2 - start),
+            hi: Math.min(hi, o.offset + def.width / 2 - start),
+            bottom: def.sill,
+            top: def.sill + def.height,
+          };
+        })
+        .filter((h) => h.hi > h.lo);
+      return {
+        start,
+        outside: wallOutsideSide(house, part),
+        geometry: wallGeometry(end - start, height, WALL_THICKNESS, holes, 0, lo, hi),
+      };
     });
   }, [length, height, holesKey, wall, house.floors, house.walls]);
   useEffect(() => () => segments.forEach((segment) => segment.geometry.dispose()), [segments]);
@@ -74,7 +103,13 @@ export function Wall({ wall, openings, outside }: Props) {
   const ext = finishMaterial(wall.exterior, highlight);
   const int = finishMaterial(wall.interior, highlight);
   const materialsFor = (side: Props['outside']) =>
-    side === 1 ? [ext, int, ext] : side === -1 ? [int, ext, ext] : side === 0 ? [int, int, int] : [ext, ext, ext];
+    side === 1
+      ? [ext, int, ext]
+      : side === -1
+        ? [int, ext, ext]
+        : side === 0
+          ? [int, int, int]
+          : [ext, ext, ext];
 
   const openingTool = !foreign && (tool === 'door' || tool === 'window');
   /** 壁の上の点に、いまのドア・窓を付けるとしたときのプレビュー */
@@ -100,7 +135,8 @@ export function Wall({ wall, openings, outside }: Props) {
         },
         onPointerOut: () => {
           const p = useInteraction.getState().preview;
-          if (p?.kind === 'opening' && p.wallId === wall.id) useInteraction.getState().setPreview(null);
+          if (p?.kind === 'opening' && p.wallId === wall.id)
+            useInteraction.getState().setPreview(null);
         },
         onPointerUp: (e: ThreeEvent<PointerEvent>) => placeOnTouchUp(e, placeOpening),
         onClick: (e: ThreeEvent<MouseEvent>) => {
@@ -113,68 +149,104 @@ export function Wall({ wall, openings, outside }: Props) {
       }
     : {};
   function placeOpening(e: ThreeEvent<PointerEvent | MouseEvent>) {
-          // 指でタップしたときは、事前にカーソルを当てていないので、ここで位置を決める
-          const p = previewAt(e.point);
-          const s = useGame.getState();
-          const type = tool === 'door' ? s.defaults.doorType : s.defaults.windowType;
-          const err = canPlaceOpening(s.house, wall.id, type, p.offset);
-          if (err) {
-            s.notify(err);
-            return;
-          }
-          const opening: OpeningPart = {
-            id: newId('opening'),
-            wallId: wall.id,
-            kind: tool as OpeningPart["kind"],
-            type,
-            offset: p.offset,
-            sashColor: s.defaults.sashColor,
-            ...(tool === 'window' ? { sash: s.defaults.sashType } : {}),
-            panelColor: s.defaults.panelColor,
-          };
-          s.commit({ ...s.house, openings: [...s.house.openings, opening] });
-          useInteraction.getState().setPreview({ ...p, valid: false });
+    // 指でタップしたときは、事前にカーソルを当てていないので、ここで位置を決める
+    const p = previewAt(e.point);
+    const s = useGame.getState();
+    const type = tool === 'door' ? s.defaults.doorType : s.defaults.windowType;
+    const err = canPlaceOpening(s.house, wall.id, type, p.offset);
+    if (err) {
+      s.notify(err);
+      return;
+    }
+    const opening: OpeningPart = {
+      id: newId('opening'),
+      wallId: wall.id,
+      kind: tool as OpeningPart['kind'],
+      type,
+      offset: p.offset,
+      sashColor: s.defaults.sashColor,
+      ...(tool === 'window' ? { sash: s.defaults.sashType } : {}),
+      panelColor: s.defaults.panelColor,
+    };
+    s.commit({ ...s.house, openings: [...s.house.openings, opening] });
+    useInteraction.getState().setPreview({ ...p, valid: false });
   }
 
   const previewNameplate = (e: ThreeEvent<PointerEvent | MouseEvent>) => {
     const game = useGame.getState();
-    const mount = nameplateMount(game.house, wall, e.point, e.ray.origin, game.defaults.furnitureType);
-    useInteraction.getState().setPreview(mount ? { kind: 'nameplate', mount, type: game.defaults.furnitureType } : null);
+    const mount = nameplateMount(
+      game.house,
+      wall,
+      e.point,
+      e.ray.origin,
+      game.defaults.furnitureType,
+    );
+    useInteraction
+      .getState()
+      .setPreview(mount ? { kind: 'nameplate', mount, type: game.defaults.furnitureType } : null);
     return mount;
   };
-  const nameplateHandlers = placingNameplate && !foreign ? {
-    onPointerMove: (e: ThreeEvent<PointerEvent>) => {
-          if (aimBuilding()) return; e.stopPropagation(); previewNameplate(e); },
-    onPointerOut: () => {
-      const p = useInteraction.getState().preview;
-      if (p?.kind === 'nameplate' && p.mount.wallId === wall.id) useInteraction.getState().setPreview(null);
-    },
-    onPointerUp: (e: ThreeEvent<PointerEvent>) => placeOnTouchUp(e, placeNameplate),
-    onClick: (e: ThreeEvent<MouseEvent>) => {
-          if (aimBuilding() || Date.now() < useInteraction.getState().ignorePartClickUntil) return;
-      e.stopPropagation();
-      if (e.delta > 12 || touchPlaced()) return;
-      placeNameplate(e);
-    },
-  } : {};
+  const nameplateHandlers =
+    placingNameplate && !foreign
+      ? {
+          onPointerMove: (e: ThreeEvent<PointerEvent>) => {
+            if (aimBuilding()) return;
+            e.stopPropagation();
+            previewNameplate(e);
+          },
+          onPointerOut: () => {
+            const p = useInteraction.getState().preview;
+            if (p?.kind === 'nameplate' && p.mount.wallId === wall.id)
+              useInteraction.getState().setPreview(null);
+          },
+          onPointerUp: (e: ThreeEvent<PointerEvent>) => placeOnTouchUp(e, placeNameplate),
+          onClick: (e: ThreeEvent<MouseEvent>) => {
+            if (aimBuilding() || Date.now() < useInteraction.getState().ignorePartClickUntil)
+              return;
+            e.stopPropagation();
+            if (e.delta > 12 || touchPlaced()) return;
+            placeNameplate(e);
+          },
+        }
+      : {};
   function placeNameplate(e: ThreeEvent<PointerEvent | MouseEvent>) {
-      const game = useGame.getState();
-      const wallMount = previewNameplate(e);
-      if (!wallMount) return game.notify('窓・ドアを避けて壁面に取り付けてください');
-      const def = getFurniture(game.defaults.furnitureType), transform = mountedTransform(game.house, wallMount, def.id)!;
-      const item = { id: newId('furniture'), type: def.id, level: wall.level, x: transform.x, z: transform.z,
-        rotation: transform.rotation, color: def.id === 'nameplate' ? '#f2efe8' : def.colors[0], ...(def.label ? { label: game.defaults.nameplateText } : {}), wallMount };
-      game.commit({ ...game.house, furniture: [...game.house.furniture, item] });
-      useInteraction.setState({ ignorePartClickUntil: Date.now() + 100 });
-      game.setTool('select'); game.select({ kind: 'furniture', id: item.id });
-      useInteraction.getState().setPreview(null);
+    const game = useGame.getState();
+    const wallMount = previewNameplate(e);
+    if (!wallMount) return game.notify('窓・ドアを避けて壁面に取り付けてください');
+    const def = getFurniture(game.defaults.furnitureType),
+      transform = mountedTransform(game.house, wallMount, def.id)!;
+    const item = {
+      id: newId('furniture'),
+      type: def.id,
+      level: wall.level,
+      x: transform.x,
+      z: transform.z,
+      rotation: transform.rotation,
+      color: def.id === 'nameplate' ? '#f2efe8' : def.colors[0],
+      ...(def.label ? { label: game.defaults.nameplateText } : {}),
+      wallMount,
+    };
+    game.commit({ ...game.house, furniture: [...game.house.furniture, item] });
+    useInteraction.setState({ ignorePartClickUntil: Date.now() + 100 });
+    game.setTool('select');
+    game.select({ kind: 'furniture', id: item.id });
+    useInteraction.getState().setPreview(null);
   }
 
   return (
     <group position={[wall.x0 * GRID, wallBaseY(wall), wall.z0 * GRID]} rotation={[0, angle, 0]}>
       {segments.map((segment, i) => (
-        <mesh key={i} position={[segment.start, 0, 0]} geometry={segment.geometry}
-          material={materialsFor(segment.outside)} castShadow receiveShadow {...handlers} {...openingHandlers} {...nameplateHandlers} />
+        <mesh
+          key={i}
+          position={[segment.start, 0, 0]}
+          geometry={segment.geometry}
+          material={materialsFor(segment.outside)}
+          castShadow
+          receiveShadow
+          {...handlers}
+          {...openingHandlers}
+          {...nameplateHandlers}
+        />
       ))}
       {openings.map((o) => (
         <Opening key={o.id} opening={o} outside={outside === -1 ? -1 : 1} />
@@ -188,4 +260,3 @@ export function Wall({ wall, openings, outside }: Props) {
     </group>
   );
 }
-

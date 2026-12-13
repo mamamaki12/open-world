@@ -1,4 +1,8 @@
-.world-launch, .world-session, .world-disconnected, .world-network-warning, .modal-network-warning {
+.world-launch,
+.world-session,
+.world-disconnected,
+.world-network-warning,
+.modal-network-warning {
   --game-bg-0: #0a1517;
   --game-bg-1: #112226;
   --game-bg-2: #0b191b;
@@ -16,8 +20,8 @@
   inset: 0;
   overflow: auto;
   background:
-    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(42, 239, 203, 0.10) 0%, transparent 55%),
-    radial-gradient(ellipse 70% 50% at 20% 100%, rgba(255, 179, 71, 0.10) 0%, transparent 50%),
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(42, 239, 203, 0.1) 0%, transparent 55%),
+    radial-gradient(ellipse 70% 50% at 20% 100%, rgba(255, 179, 71, 0.1) 0%, transparent 50%),
     linear-gradient(180deg, var(--game-bg-0) 0%, var(--game-bg-1) 60%, var(--game-bg-2) 100%);
   color: var(--game-text);
   display: flex;
@@ -73,10 +77,19 @@
   inset: -1px;
   border-radius: 26px;
   padding: 1px;
-  background: linear-gradient(135deg, rgba(255, 179, 71, 0.45), rgba(42, 239, 203, 0.25) 50%, transparent 70%);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 179, 71, 0.45),
+    rgba(42, 239, 203, 0.25) 50%,
+    transparent 70%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
   mask-composite: exclude;
   pointer-events: none;
 }
@@ -137,12 +150,16 @@
   letter-spacing: 0.04em;
   text-transform: none;
   outline: none;
-  transition: border-color .15s, box-shadow .15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 
 .world-field input:focus {
   border-color: var(--game-accent-2);
-  box-shadow: 0 0 0 3px rgba(42, 239, 203, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  box-shadow:
+    0 0 0 3px rgba(42, 239, 203, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 .world-choices {
@@ -169,7 +186,11 @@
   border-radius: 16px;
   color: var(--game-text);
   overflow: hidden;
-  transition: transform .12s, border-color .15s, background .15s, box-shadow .15s;
+  transition:
+    transform 0.12s,
+    border-color 0.15s,
+    background 0.15s,
+    box-shadow 0.15s;
 }
 
 .world-choice::before {
@@ -209,7 +230,10 @@
   white-space: normal;
 }
 
-.world-choice > span:not(.choice-icon) { min-width: 0; overflow-wrap: anywhere; }
+.world-choice > span:not(.choice-icon) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 
 .world-choice span span {
   display: block;
@@ -235,7 +259,7 @@
 
 .world-launch button:disabled,
 .world-session button:disabled {
-  opacity: .45;
+  opacity: 0.45;
   cursor: default;
 }
 
@@ -248,7 +272,7 @@
 }
 
 .world-card details {
-  border-top: 1px solid rgba(255, 255, 255, 0.10);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
   padding-top: 18px;
   margin-top: 18px;
 }
@@ -269,8 +293,6 @@
   display: none;
 }
 
-
-
 .world-actions {
   display: flex;
   flex-wrap: wrap;
@@ -289,7 +311,9 @@
   font: inherit;
   font-size: 13px;
   cursor: pointer;
-  transition: background .15s, border-color .15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
 }
 
 .world-launch .world-actions button:hover:not(:disabled),
@@ -316,7 +340,7 @@
 }
 
 .world-launch .app-version {
-  border-top: 1px solid rgba(255, 255, 255, 0.10);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
   margin-top: 18px;
   padding-top: 14px;
 }
@@ -390,7 +414,7 @@
   letter-spacing: 0.04em;
 }
 
-.world-session-panel>button {
+.world-session-panel > button {
   display: block;
   width: 100%;
   margin-top: 10px;
@@ -403,7 +427,7 @@
   cursor: pointer;
 }
 
-.world-session-panel>button:hover:not(:disabled) {
+.world-session-panel > button:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.12);
 }
 
@@ -412,7 +436,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 10px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .world-member label {
@@ -496,7 +520,7 @@
 }
 
 /* スマホでは右上の丸い地図ボタンの真下に置く。上の中央だと縦画面で左上の所持金に重なっていた */
-.app.touch~.world-session {
+.app.touch ~ .world-session {
   right: calc(8px + env(safe-area-inset-right, 0px));
   bottom: auto;
   top: calc(68px + env(safe-area-inset-top, 0px));
@@ -505,21 +529,29 @@
   align-items: flex-end;
 }
 
-.app.touch~.world-session .world-session-toggle {
+.app.touch ~ .world-session .world-session-toggle {
   padding: 9px 12px;
 }
 
 /* PCで画面が狭い（文字の拡大など）と、右下のチップが下の道具バーに重なるので、その上に出す */
 /* PCで画面が狭い（文字の拡大など）と、右下のチップが下の道具バーに重なるので、短い「👥 N」にする */
-.world-session .session-short { display: none; }
+.world-session .session-short {
+  display: none;
+}
 @media (max-width: 900px) {
-  .world-session .session-long { display: none; }
-  .world-session .session-short { display: inline; }
+  .world-session .session-long {
+    display: none;
+  }
+  .world-session .session-short {
+    display: inline;
+  }
   /* 建築画面は下に操作の説明が横いっぱいに出るので、その上に */
-  .app:not(.touch):not(.walk)~.world-session { bottom: calc(52px + env(safe-area-inset-bottom)); }
+  .app:not(.touch):not(.walk) ~ .world-session {
+    bottom: calc(52px + env(safe-area-inset-bottom));
+  }
 }
 
-.app.touch~.world-session .world-session-panel {
+.app.touch ~ .world-session .world-session-panel {
   right: 0;
   bottom: auto;
   top: 46px;
@@ -527,7 +559,9 @@
 }
 
 @media (orientation: landscape) and (max-height: 500px) {
-  .app.touch~.world-session { top: calc(60px + env(safe-area-inset-top, 0px)); }
+  .app.touch ~ .world-session {
+    top: calc(60px + env(safe-area-inset-top, 0px));
+  }
 }
 
 .modal-network-warning {

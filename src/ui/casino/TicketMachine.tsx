@@ -3,7 +3,16 @@ import { iconText } from '../AppIcon';
 // 式別 → 方式 → 番号 → 金額 → 確認・セット をくり返して「投票内容」にため、最後に「購入」で券が出てくる
 import { useMemo, useState } from 'react';
 import { yen } from '../../economy/money';
-import { BET_SHAPE, NUMBER_COLORS, RACES, comboLabel, comboOdds, expandCombos, placeCount, popularCombos } from '../../economy/race';
+import {
+  BET_SHAPE,
+  NUMBER_COLORS,
+  RACES,
+  comboLabel,
+  comboOdds,
+  expandCombos,
+  placeCount,
+  popularCombos,
+} from '../../economy/race';
 import type { BetType, Probs, Race, Ticket } from '../../economy/race';
 import { useEconomy } from '../../state/economy';
 import { useGame } from '../../state/store';
@@ -12,7 +21,12 @@ import { sfxChip } from './sfx';
 export type Method = 'normal' | 'box' | 'nagashi' | 'formation';
 type Step = 'type' | 'method' | 'pick' | 'amount' | 'confirm';
 
-export const METHOD_NAME: Record<Method, string> = { normal: '通常', box: 'ボックス', nagashi: 'ながし', formation: 'フォーメーション' };
+export const METHOD_NAME: Record<Method, string> = {
+  normal: '通常',
+  box: 'ボックス',
+  nagashi: 'ながし',
+  formation: 'フォーメーション',
+};
 
 const STEPS: { id: Step; label: string }[] = [
   { id: 'type', label: '式別' },
@@ -30,7 +44,12 @@ export function methodsOf(type: BetType): Method[] {
 }
 
 /** 選んだ番号から買い目を作る（方式ごと） */
-export function machineCombos(race: Race, type: BetType, method: Method, cols: number[][]): number[][] {
+export function machineCombos(
+  race: Race,
+  type: BetType,
+  method: Method,
+  cols: number[][],
+): number[][] {
   const { k, ordered } = BET_SHAPE[type];
   if (method === 'nagashi') return expandCombos(race, type, 'nagashi', cols);
   if (type === 'bracket' && method === 'normal') {
@@ -40,7 +59,13 @@ export function machineCombos(race: Race, type: BetType, method: Method, cols: n
     if (a === b && race.runners.filter((r) => r.frame === a).length < 2) return [];
     return [[Math.min(a, b), Math.max(a, b)]];
   }
-  if (method === 'box') return expandCombos(race, type, 'normal', ordered ? Array.from({ length: k }, () => cols[0] ?? []) : [cols[0] ?? []]);
+  if (method === 'box')
+    return expandCombos(
+      race,
+      type,
+      'normal',
+      ordered ? Array.from({ length: k }, () => cols[0] ?? []) : [cols[0] ?? []],
+    );
   if (method === 'normal' && !ordered && k > 1 && (cols[0]?.length ?? 0) !== k) return [];
   return expandCombos(race, type, 'normal', cols);
 }
@@ -49,11 +74,22 @@ export function machineCombos(race: Race, type: BetType, method: Method, cols: n
 function pickRows(type: BetType, method: Method): { label: string; single: boolean }[] {
   const { k, ordered } = BET_SHAPE[type];
   if (k === 1) return [{ label: '選択', single: false }];
-  if (method === 'nagashi') return [{ label: ordered ? '軸（1着）' : '軸', single: true }, { label: '相手', single: false }];
+  if (method === 'nagashi')
+    return [
+      { label: ordered ? '軸（1着）' : '軸', single: true },
+      { label: '相手', single: false },
+    ];
   if (method === 'box') return [{ label: '選択', single: false }];
-  if (method === 'normal' && type === 'bracket') return [{ label: '1つ目の枠', single: true }, { label: '2つ目の枠', single: true }];
+  if (method === 'normal' && type === 'bracket')
+    return [
+      { label: '1つ目の枠', single: true },
+      { label: '2つ目の枠', single: true },
+    ];
   if (method === 'normal' && !ordered) return [{ label: `${k}つ選択`, single: false }];
-  return Array.from({ length: k }, (_, i) => ({ label: `${i + 1}着`, single: method === 'normal' }));
+  return Array.from({ length: k }, (_, i) => ({
+    label: `${i + 1}着`,
+    single: method === 'normal',
+  }));
 }
 
 /** まだ買い目ができていないとき、あと何を選べばよいか */
@@ -63,12 +99,15 @@ function pickHint(type: BetType, method: Method, cols: number[][]): string {
   if (k === 1) return '番号を1つ以上選んでください';
   if (type === 'bracket' && method === 'normal') {
     const [a, b] = [cols[0]?.[0], cols[1]?.[0]];
-    if (a !== undefined && a === b) return `${a}枠は1人だけなので、同じ枠どうし（${a}-${a}）は買えません`;
+    if (a !== undefined && a === b)
+      return `${a}枠は1人だけなので、同じ枠どうし（${a}-${a}）は買えません`;
     return '1つ目と2つ目の枠を1つずつ選んでください（2人以上いる枠は同じ枠どうしも買えます）';
   }
-  if (method === 'nagashi') return n(0) === 0 ? '軸を1つ選んでください' : `相手を${k - 1}つ以上選んでください`;
+  if (method === 'nagashi')
+    return n(0) === 0 ? '軸を1つ選んでください' : `相手を${k - 1}つ以上選んでください`;
   if (method === 'box') return `${k}つ以上選んでください`;
-  if (method === 'formation') return `着順ごとに1つ以上選んでください（同じ番号どうしの組は除きます）`;
+  if (method === 'formation')
+    return `着順ごとに1つ以上選んでください（同じ番号どうしの組は除きます）`;
   if (!BET_SHAPE[type].ordered) return `ちょうど${k}つ選んでください`;
   return '着順ごとに1つずつ、違う番号を選んでください';
 }
@@ -90,7 +129,15 @@ interface CartItem {
 
 let groupSeq = 1;
 
-export function TicketMachine({ race, probs, onBuy }: { race: Race; probs: Probs; onBuy: (t: Ticket[]) => void }) {
+export function TicketMachine({
+  race,
+  probs,
+  onBuy,
+}: {
+  race: Race;
+  probs: Probs;
+  onBuy: (t: Ticket[]) => void;
+}) {
   const cfg = RACES[race.kind];
   const notify = useGame((s) => s.notify);
   const money = useEconomy((s) => s.money);
@@ -109,7 +156,18 @@ export function TicketMachine({ race, probs, onBuy }: { race: Race; probs: Probs
   const stake = (parseInt(digits || '0', 10) || 0) * 100;
   const cartTotal = cart.reduce((a, c) => a + c.combos.length * c.stake, 0);
   const choices = isBracket
-    ? [...new Set(race.runners.map((r) => r.frame))].sort((a, b) => a - b).map((f) => ({ id: f, no: f, frame: f, name: race.runners.filter((r) => r.frame === f).map((r) => r.no).join('・') + '番' }))
+    ? [...new Set(race.runners.map((r) => r.frame))]
+        .sort((a, b) => a - b)
+        .map((f) => ({
+          id: f,
+          no: f,
+          frame: f,
+          name:
+            race.runners
+              .filter((r) => r.frame === f)
+              .map((r) => r.no)
+              .join('・') + '番',
+        }))
     : race.runners.map((r) => ({ id: r.index, no: r.no, frame: r.frame, name: r.name }));
 
   const press = () => sfxChip();
@@ -139,7 +197,15 @@ export function TicketMachine({ race, probs, onBuy }: { race: Race; probs: Probs
       cs.map((c, k) => {
         if (k !== row) return c;
         if (rows[row]?.single) return c[0] === id ? [] : [id];
-        if (method === 'normal' && !isBracket && !shape.ordered && shape.k > 1 && !c.includes(id) && c.length >= shape.k) return c;
+        if (
+          method === 'normal' &&
+          !isBracket &&
+          !shape.ordered &&
+          shape.k > 1 &&
+          !c.includes(id) &&
+          c.length >= shape.k
+        )
+          return c;
         return c.includes(id) ? c.filter((x) => x !== id) : [...c, id].sort((a, b) => a - b);
       }),
     );
@@ -173,7 +239,17 @@ export function TicketMachine({ race, probs, onBuy }: { race: Race; probs: Probs
     if (!cart.length) return;
     const label = `${cfg.title} ${race.venue}${race.no}R ${cart.length}枚`;
     if (!useEconomy.getState().placeBet(cartTotal, label)) return notify('所持金が足りません');
-    onBuy(cart.flatMap((c) => c.combos.map((combo) => ({ type: c.type, combo, stake: c.stake, group: c.id, method: METHOD_NAME[c.method] }))));
+    onBuy(
+      cart.flatMap((c) =>
+        c.combos.map((combo) => ({
+          type: c.type,
+          combo,
+          stake: c.stake,
+          group: c.id,
+          method: METHOD_NAME[c.method],
+        })),
+      ),
+    );
     setCart([]);
   };
 
@@ -185,13 +261,18 @@ export function TicketMachine({ race, probs, onBuy }: { race: Race; probs: Probs
     const i = Math.max(0, stepIndex - 1);
     go(steps[i].id);
   };
-  const popular = useMemo(() => (showOdds ? popularCombos(race, probs, type, 10) : []), [race, probs, type, showOdds]);
+  const popular = useMemo(
+    () => (showOdds ? popularCombos(race, probs, type, 10) : []),
+    [race, probs, type, showOdds],
+  );
 
   return (
     <section className={`tm tm-${race.kind}`} aria-label={`${cfg.ticket}の自動発売機`}>
       <div className="tm-top">
-        <span className="tm-brand">{iconText(cfg.icon)} {cfg.ticket} 自動発売機</span>
-        <span className="tm-lamp">{iconText("● 発売中")}</span>
+        <span className="tm-brand">
+          {iconText(cfg.icon)} {cfg.ticket} 自動発売機
+        </span>
+        <span className="tm-lamp">{iconText('● 発売中')}</span>
       </div>
       <div className="tm-body">
         <div className="tm-screen">
@@ -229,7 +310,8 @@ export function TicketMachine({ race, probs, onBuy }: { race: Race; probs: Probs
             {step === 'method' && (
               <>
                 <p className="tm-ask">
-                  <span className="tm-chip">{iconText(cfg.betNames[type])}</span> 方式を選んでください
+                  <span className="tm-chip">{iconText(cfg.betNames[type])}</span>{' '}
+                  方式を選んでください
                 </p>
                 <div className="tm-grid methods">
                   {methodsOf(type).map((m) => (
@@ -246,17 +328,26 @@ export function TicketMachine({ race, probs, onBuy }: { race: Race; probs: Probs
               <>
                 <p className="tm-ask">
                   <span className="tm-chip">{iconText(cfg.betNames[type])}</span>
-                  {shape.k > 1 && <span className="tm-chip light">{iconText(METHOD_NAME[method])}</span>}
+                  {shape.k > 1 && (
+                    <span className="tm-chip light">{iconText(METHOD_NAME[method])}</span>
+                  )}
                   {isBracket ? '枠番' : cfg.numberName}を選んでください
                 </p>
                 {rows.map((row, r) => (
                   <div key={row.label} className="tm-pick-row">
-                    {rows.length > 1 || shape.k > 1 ? <div className="tm-row-label">{iconText(row.label)}</div> : null}
+                    {rows.length > 1 || shape.k > 1 ? (
+                      <div className="tm-row-label">{iconText(row.label)}</div>
+                    ) : null}
                     <div className="tm-grid numbers">
                       {choices.map((ch) => {
                         const on = cols[r].includes(ch.id);
-                        const col = NUMBER_COLORS[(race.kind === 'horse' ? ch.frame : ch.no) - 1] ?? NUMBER_COLORS[0];
-                        const single = !isBracket && (type === 'win' || type === 'place') ? comboOdds(race, probs, type, [ch.id]) : null;
+                        const col =
+                          NUMBER_COLORS[(race.kind === 'horse' ? ch.frame : ch.no) - 1] ??
+                          NUMBER_COLORS[0];
+                        const single =
+                          !isBracket && (type === 'win' || type === 'place')
+                            ? comboOdds(race, probs, type, [ch.id])
+                            : null;
                         return (
                           <button
                             key={ch.id}
@@ -265,11 +356,16 @@ export function TicketMachine({ race, probs, onBuy }: { race: Race; probs: Probs
                             aria-pressed={on}
                             title={ch.name}
                           >
-                            <span className="tm-num-no" style={{ background: col.bg, color: col.fg }}>
+                            <span
+                              className="tm-num-no"
+                              style={{ background: col.bg, color: col.fg }}
+                            >
                               {ch.no}
                             </span>
                             <span className="tm-num-name">{ch.name}</span>
-                            {single !== null && <span className="tm-num-odds">{single.toFixed(1)}</span>}
+                            {single !== null && (
+                              <span className="tm-num-odds">{single.toFixed(1)}</span>
+                            )}
                           </button>
                         );
                       })}
@@ -287,7 +383,8 @@ export function TicketMachine({ race, probs, onBuy }: { race: Race; probs: Probs
                   <div className="tm-odds">
                     {popular.map(({ combo }, k) => (
                       <span key={combo.join('-')}>
-                        <small>{k + 1}</small> {comboLabel(race, type, combo)} <b>{comboOdds(race, probs, type, combo)?.toFixed(1)}</b>
+                        <small>{k + 1}</small> {comboLabel(race, type, combo)}{' '}
+                        <b>{comboOdds(race, probs, type, combo)?.toFixed(1)}</b>
                       </span>
                     ))}
                   </div>
@@ -307,20 +404,28 @@ export function TicketMachine({ race, probs, onBuy }: { race: Race; probs: Probs
                   </div>
                   <div className="tm-keypad">
                     {['7', '8', '9', '4', '5', '6', '1', '2', '3', '0', '⌫', 'C'].map((d) => (
-                      <button key={d} className={`tm-pad${d === 'C' ? ' clear' : ''}`} onClick={() => key(d)}>
+                      <button
+                        key={d}
+                        className={`tm-pad${d === 'C' ? ' clear' : ''}`}
+                        onClick={() => key(d)}
+                      >
                         {d === 'C' ? '訂正' : d}
                       </button>
                     ))}
                   </div>
                   <div className="tm-quick">
                     {[100, 1000, 10000, 100000, 1000000].map((v) => (
-                      <button key={v} className="tm-pad small" onClick={() => addAmount(v)}>{iconText("+")}{v >= 10000 ? `${v / 10000}万` : v.toLocaleString()}円
+                      <button key={v} className="tm-pad small" onClick={() => addAmount(v)}>
+                        {iconText('+')}
+                        {v >= 10000 ? `${v / 10000}万` : v.toLocaleString()}円
                       </button>
                     ))}
                   </div>
                 </div>
                 <p className="tm-sum">
-                  {combos.length}{iconText("通り × ")}{yen(stake)} = <b>{yen(combos.length * stake)}</b>
+                  {combos.length}
+                  {iconText('通り × ')}
+                  {yen(stake)} = <b>{yen(combos.length * stake)}</b>
                 </p>
               </>
             )}
@@ -337,14 +442,19 @@ export function TicketMachine({ race, probs, onBuy }: { race: Race; probs: Probs
                   <dd className="tm-combos">
                     {combos.slice(0, 24).map((c) => (
                       <span key={c.join('-')}>
-                        {comboLabel(race, type, c)} <small>{comboOdds(race, probs, type, c)?.toFixed(1) ?? '―'}倍</small>
+                        {comboLabel(race, type, c)}{' '}
+                        <small>{comboOdds(race, probs, type, c)?.toFixed(1) ?? '―'}倍</small>
                       </span>
                     ))}
-                    {combos.length > 24 && <span className="muted">ほか {combos.length - 24} 通り</span>}
+                    {combos.length > 24 && (
+                      <span className="muted">ほか {combos.length - 24} 通り</span>
+                    )}
                   </dd>
                   <dt>金額</dt>
                   <dd>
-                    各 {yen(stake)}{iconText(" × ")}{combos.length}通り = <b>{yen(combos.length * stake)}</b>
+                    各 {yen(stake)}
+                    {iconText(' × ')}
+                    {combos.length}通り = <b>{yen(combos.length * stake)}</b>
                   </dd>
                 </dl>
               </>
@@ -355,13 +465,17 @@ export function TicketMachine({ race, probs, onBuy }: { race: Race; probs: Probs
             <button className="tm-btn cancel" onClick={cancelAll} disabled={step === 'type'}>
               取消
             </button>
-            <button className="tm-btn" onClick={back} disabled={stepIndex <= 0}>{iconText("◀ 戻る")}</button>
+            <button className="tm-btn" onClick={back} disabled={stepIndex <= 0}>
+              {iconText('◀ 戻る')}
+            </button>
             {step === 'confirm' ? (
               <button className="tm-btn go" onClick={set}>
                 セット
               </button>
             ) : (
-              <button className="tm-btn go" onClick={next} disabled={!canNext}>{iconText("次へ ▶")}</button>
+              <button className="tm-btn go" onClick={next} disabled={!canNext}>
+                {iconText('次へ ▶')}
+              </button>
             )}
           </div>
         </div>
@@ -376,10 +490,13 @@ export function TicketMachine({ race, probs, onBuy }: { race: Race; probs: Probs
                 <li key={c.id}>
                   <span className="tm-cart-no">{k + 1}</span>
                   <span className="tm-cart-main">
-                    <b>{iconText(cfg.betNames[c.type])}</b> {BET_SHAPE[c.type].k > 1 && <small>{iconText(METHOD_NAME[c.method])}</small>}
+                    <b>{iconText(cfg.betNames[c.type])}</b>{' '}
+                    {BET_SHAPE[c.type].k > 1 && <small>{iconText(METHOD_NAME[c.method])}</small>}
                     <br />
                     <span className="tm-cart-combo">
-                      {c.combos.length === 1 ? comboLabel(race, c.type, c.combos[0]) : `${comboLabel(race, c.type, c.combos[0])} ほか`}
+                      {c.combos.length === 1
+                        ? comboLabel(race, c.type, c.combos[0])
+                        : `${comboLabel(race, c.type, c.combos[0])} ほか`}
                     </span>
                   </span>
                   <span className="tm-cart-amt">
@@ -387,7 +504,13 @@ export function TicketMachine({ race, probs, onBuy }: { race: Race; probs: Probs
                     <br />
                     {yen(c.combos.length * c.stake)}
                   </span>
-                  <button className="tm-x" onClick={() => setCart((cs) => cs.filter((x) => x.id !== c.id))} aria-label="この投票を取り消す">{iconText("×")}</button>
+                  <button
+                    className="tm-x"
+                    onClick={() => setCart((cs) => cs.filter((x) => x.id !== c.id))}
+                    aria-label="この投票を取り消す"
+                  >
+                    {iconText('×')}
+                  </button>
                 </li>
               ))}
             </ul>
@@ -396,10 +519,12 @@ export function TicketMachine({ race, probs, onBuy }: { race: Race; probs: Probs
             <span>合計</span>
             <b>{yen(cartTotal)}</b>
           </div>
-          <div className="tm-balance">
-            所持金 {yen(money)}
-          </div>
-          <button className="tm-btn buy" disabled={!cart.length || cartTotal > money} onClick={purchase}>
+          <div className="tm-balance">所持金 {yen(money)}</div>
+          <button
+            className="tm-btn buy"
+            disabled={!cart.length || cartTotal > money}
+            onClick={purchase}
+          >
             購入する
           </button>
           <div className="tm-slots" aria-hidden>
@@ -424,7 +549,15 @@ const TYPE_HINT: Record<BetType, string> = {
 };
 
 /** 出てきた券（馬券・車券・舟券）。1回の「セット」が1枚 */
-export function PrintedTickets({ race, probs, tickets }: { race: Race; probs: Probs; tickets: Ticket[] }) {
+export function PrintedTickets({
+  race,
+  probs,
+  tickets,
+}: {
+  race: Race;
+  probs: Probs;
+  tickets: Ticket[];
+}) {
   const cfg = RACES[race.kind];
   const groups = useMemo(() => {
     const m = new Map<number, Ticket[]>();
@@ -448,7 +581,11 @@ export function PrintedTickets({ race, probs, tickets }: { race: Race; probs: Pr
           const t0 = g[0];
           const sum = g.reduce((a, t) => a + t.stake, 0);
           return (
-            <div key={k} className={`ticket ticket-${race.kind}`} style={{ animationDelay: `${k * 0.12}s` }}>
+            <div
+              key={k}
+              className={`ticket ticket-${race.kind}`}
+              style={{ animationDelay: `${k * 0.12}s` }}
+            >
               <div className="ticket-top">
                 <span className="ticket-venue">{race.venue}</span>
                 <span className="ticket-r">{race.no}R</span>
@@ -468,8 +605,16 @@ export function PrintedTickets({ race, probs, tickets }: { race: Race; probs: Pr
                 {g.length > 6 && <div className="muted">ほか {g.length - 6} 通り</div>}
               </div>
               <div className="ticket-amount">
-                {g.length > 1 && <small>各{t0.stake.toLocaleString()}円 {g.length}通り</small>}
-                <b>{iconText("★★")}{sum.toLocaleString()}{iconText("円★★")}</b>
+                {g.length > 1 && (
+                  <small>
+                    各{t0.stake.toLocaleString()}円 {g.length}通り
+                  </small>
+                )}
+                <b>
+                  {iconText('★★')}
+                  {sum.toLocaleString()}
+                  {iconText('円★★')}
+                </b>
               </div>
               <div className="ticket-foot">
                 <span className="ticket-bars" />

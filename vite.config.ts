@@ -7,27 +7,52 @@ import { appVersion } from './scripts/app-version.mjs';
 
 const builtAt = new Date().toISOString();
 let revision = 'local';
-try { revision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { /* Source archives can still be built. */ }
+try {
+  revision = execFileSync('git', ['rev-parse', 'HEAD'], {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'ignore'],
+  }).trim();
+} catch {
+  /* Source archives can still be built. */
+}
 const appBuild = { id: revision + '@' + builtAt, version: appVersion(), builtAt };
 function versionMetadata(): Plugin {
-  return { name: 'world-version',
-    configureServer(server) { server.middlewares.use((req, res, next) => {
-      if (new URL(req.url ?? '/', 'http://vite.local').pathname !== '/version.json') return next();
-      res.setHeader('Content-Type', 'application/json'); res.setHeader('Cache-Control', 'no-store');
-      res.end(JSON.stringify(appBuild));
-    }); },
-    generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify(appBuild) }); },
+  return {
+    name: 'world-version',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (new URL(req.url ?? '/', 'http://vite.local').pathname !== '/version.json')
+          return next();
+        res.setHeader('Content-Type', 'application/json');
+        res.setHeader('Cache-Control', 'no-store');
+        res.end(JSON.stringify(appBuild));
+      });
+    },
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'version.json', source: JSON.stringify(appBuild) });
+    },
   };
 }
 
 function offlineCache() {
-  return { name: 'world-offline-cache', apply: 'build' as const, closeBundle() {
-    const root = 'dist', files: string[] = [];
-    const walk = (dir: string) => { for (const f of readdirSync(dir, { withFileTypes: true })) {
-      const path = join(dir, f.name); if (f.isDirectory()) walk(path); else if (f.name !== 'sw.js' && f.name !== 'version.json') files.push('./' + relative(root, path).replace(/\\/g, '/'));
-    }};
-    walk(root);
-    writeFileSync(join(root, 'sw.js'), `
+  return {
+    name: 'world-offline-cache',
+    apply: 'build' as const,
+    closeBundle() {
+      const root = 'dist',
+        files: string[] = [];
+      const walk = (dir: string) => {
+        for (const f of readdirSync(dir, { withFileTypes: true })) {
+          const path = join(dir, f.name);
+          if (f.isDirectory()) walk(path);
+          else if (f.name !== 'sw.js' && f.name !== 'version.json')
+            files.push('./' + relative(root, path).replace(/\\/g, '/'));
+        }
+      };
+      walk(root);
+      writeFileSync(
+        join(root, 'sw.js'),
+        `
 const CACHE = 'open-world-offline-${Date.now()}';
 const FILES = ${JSON.stringify(files)};
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(url => new Request(url, { cache: 'reload' }))))));
@@ -50,8 +75,10 @@ self.addEventListener('fetch', event => {
     const response = await fetch(event.request); if(response.ok) await cache.put(event.request, response.clone()); return response;
   })());
 });
-`);
-  }};
+`,
+      );
+    },
+  };
 }
 
 // base: './' so the built files work from any folder (static hosting, file preview)

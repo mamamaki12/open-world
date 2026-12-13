@@ -37,13 +37,16 @@ export const ESTATE_PLOT = 1;
 export const TOWN_HOUSE_PLOTS: Record<number, string> = {
   // 2026-12-06 しんご「多すぎるから3分の1に」で19軒→7軒（地区ごとに間を空けて残す）
   // 静かな住宅街
-  [-9]: 'japanese', [-6]: 'hiraya',
+  [-9]: 'japanese',
+  [-6]: 'hiraya',
   // 郊外の住宅地
   [-3]: 'steel-family',
   // 駅近
-  [3]: 'wood-apartment', [6]: 'narrow',
+  [3]: 'wood-apartment',
+  [6]: 'narrow',
   // 都心
-  [10]: 'residence', [15]: 'tower',
+  [10]: 'residence',
+  [15]: 'tower',
 };
 
 export const FIRST_PLOT = Math.min(...DISTRICTS.map((d) => d.from));
@@ -57,18 +60,31 @@ export function plotX(plot: number): number {
 export const BLOCK_COLUMNS = 4;
 export const BLOCK_ROWS = 2;
 export const LOTS_PER_BLOCK = 4;
-const LOT_WIDTH = LOT_W * GRID, LOT_DEPTH = LOT_D * GRID;
-const BLOCK_W = LOT_WIDTH * 2 + 4, BLOCK_D = LOT_DEPTH * 2 + 6;
+const LOT_WIDTH = LOT_W * GRID,
+  LOT_DEPTH = LOT_D * GRID;
+const BLOCK_W = LOT_WIDTH * 2 + 4,
+  BLOCK_D = LOT_DEPTH * 2 + 6;
 const ROAD_WIDTH = 10;
 function rawPlot(plot: number) {
-  const index = plot - FIRST_PLOT, block = Math.floor(index / LOTS_PER_BLOCK), local = index % LOTS_PER_BLOCK;
-  return { x: (block % BLOCK_COLUMNS) * (BLOCK_W + ROAD_WIDTH) + (local % 2) * (LOT_WIDTH + 4),
-    z: Math.floor(block / BLOCK_COLUMNS) * (BLOCK_D + ROAD_WIDTH) + Math.floor(local / 2) * (LOT_DEPTH + 6) };
+  const index = plot - FIRST_PLOT,
+    block = Math.floor(index / LOTS_PER_BLOCK),
+    local = index % LOTS_PER_BLOCK;
+  return {
+    x: (block % BLOCK_COLUMNS) * (BLOCK_W + ROAD_WIDTH) + (local % 2) * (LOT_WIDTH + 4),
+    z:
+      Math.floor(block / BLOCK_COLUMNS) * (BLOCK_D + ROAD_WIDTH) +
+      Math.floor(local / 2) * (LOT_DEPTH + 6),
+  };
 }
-export function plotZ(plot: number): number { return rawPlot(plot).z - rawPlot(START_PLOT).z; }
-export function blockOf(plot: number): number { return Math.floor((plot - FIRST_PLOT) / LOTS_PER_BLOCK); }
+export function plotZ(plot: number): number {
+  return rawPlot(plot).z - rawPlot(START_PLOT).z;
+}
+export function blockOf(plot: number): number {
+  return Math.floor((plot - FIRST_PLOT) / LOTS_PER_BLOCK);
+}
 export const TOWN_BOUNDS = {
-  x0: -rawPlot(START_PLOT).x, z0: -rawPlot(START_PLOT).z,
+  x0: -rawPlot(START_PLOT).x,
+  z0: -rawPlot(START_PLOT).z,
   x1: BLOCK_COLUMNS * BLOCK_W + (BLOCK_COLUMNS - 1) * ROAD_WIDTH - rawPlot(START_PLOT).x,
   z1: BLOCK_ROWS * BLOCK_D + (BLOCK_ROWS - 1) * ROAD_WIDTH - rawPlot(START_PLOT).z,
 };
@@ -80,7 +96,12 @@ export const TOWN_ROADS = [
     return { x0: x - 5, x1: x + 5, z0: TOWN_BOUNDS.z0 - 10, z1: TOWN_BOUNDS.z1 + 6.2 };
   }),
   ...Array.from({ length: BLOCK_ROWS + 1 }, (_, i) => {
-    const z = i === 0 ? TOWN_BOUNDS.z0 - 5 : i === BLOCK_ROWS ? TOWN_BOUNDS.z1 + 3.2 : TOWN_BOUNDS.z0 + i * (BLOCK_D + ROAD_WIDTH) - 5;
+    const z =
+      i === 0
+        ? TOWN_BOUNDS.z0 - 5
+        : i === BLOCK_ROWS
+          ? TOWN_BOUNDS.z1 + 3.2
+          : TOWN_BOUNDS.z0 + i * (BLOCK_D + ROAD_WIDTH) - 5;
     const half = i === BLOCK_ROWS ? 3 : 5;
     return { x0: TOWN_BOUNDS.x0 - 10, x1: TOWN_BOUNDS.x1 + 10, z0: z - half, z1: z + half };
   }),
@@ -106,7 +127,9 @@ export function plotsOf(location: string): number[] {
 /** その立地で空いている区画。rng があればランダムに、なければカジノに近い順でいちばん近いもの */
 export function freePlot(location: string, taken: Iterable<number>, rng?: Rng): number | null {
   const used = new Set(taken);
-  const free = plotsOf(location).filter((p) => !TOWN_HOUSE_PLOTS[p]).filter((p) => !used.has(p));
+  const free = plotsOf(location)
+    .filter((p) => !TOWN_HOUSE_PLOTS[p])
+    .filter((p) => !used.has(p));
   if (free.length === 0) return null;
   if (rng) return free[randInt(rng, free.length)];
   return free.reduce((a, b) => (Math.abs(b - CASINO_PLOT) < Math.abs(a - CASINO_PLOT) ? b : a));
@@ -116,7 +139,10 @@ export function freePlot(location: string, taken: Iterable<number>, rng?: Rng): 
  * 区画が決まっていないもの（古いセーブの土地など）に区画を割り当てる。
  * すでに決まっている区画はそのまま。はじめの土地は START_PLOT を優先する
  */
-export function assignPlots<T extends { location: string; plot?: number | null }>(items: T[], taken: Iterable<number> = []): T[] {
+export function assignPlots<T extends { location: string; plot?: number | null }>(
+  items: T[],
+  taken: Iterable<number> = [],
+): T[] {
   const used = new Set(taken);
   for (const it of items) if (typeof it.plot === 'number') used.add(it.plot);
   return items.map((it) => {
@@ -128,7 +154,6 @@ export function assignPlots<T extends { location: string; plot?: number | null }
     return { ...it, plot };
   });
 }
-
 
 /** つなげた土地で、東側の区画の家をずらすマス数（区画の間の通路ぶんも土地になる） */
 export const JOIN_SHIFT = Math.round((LOT_WIDTH + 4) / GRID);

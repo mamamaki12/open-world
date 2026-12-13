@@ -23,8 +23,26 @@ import { playerMemory } from './Player';
 import { GRID, LOT_D, LOT_W } from '../building/dimensions';
 import { getLocation } from '../economy/market';
 import { yen } from '../economy/money';
-import { TOWN_HOUSE_PLOTS, FIRST_PLOT, LAST_PLOT, PLOT_PITCH, TOWN_BOUNDS, TOWN_ROADS, CIVIC_SITE, districtOf, plotX, plotZ } from '../economy/town';
-import { lotCells, lotHouse, offerPrice, originShift, useCurrentPlot, useEconomy } from '../state/economy';
+import {
+  TOWN_HOUSE_PLOTS,
+  FIRST_PLOT,
+  LAST_PLOT,
+  PLOT_PITCH,
+  TOWN_BOUNDS,
+  TOWN_ROADS,
+  CIVIC_SITE,
+  districtOf,
+  plotX,
+  plotZ,
+} from '../economy/town';
+import {
+  lotCells,
+  lotHouse,
+  offerPrice,
+  originShift,
+  useCurrentPlot,
+  useEconomy,
+} from '../state/economy';
 import { CasinoBuilding } from './CasinoBuilding';
 import { Streetscape, centerLines } from './Streetscape';
 
@@ -55,38 +73,62 @@ const EAST = TOWN_BOUNDS.x1 + 80;
 
 export function Town() {
   const { camera, controls } = useThree();
-  const showRoofs = useGame(s => s.mode === 'walk' || ['select', 'erase', 'roof'].includes(s.tool));
+  const showRoofs = useGame(
+    (s) => s.mode === 'walk' || ['select', 'erase', 'roof'].includes(s.tool),
+  );
   const here = useCurrentPlot();
   const lots = useEconomy((s) => s.lots);
   const currentLotId = useEconomy((s) => s.currentLotId);
   const offers = useEconomy((s) => s.offers);
   const market = useEconomy((s) => s.market);
   const today = useEconomy((s) => s.day);
-  const shift = -plotX(here), shiftZ = -plotZ(here);
-  const taken = useMemo(() => new Set([...lots.flatMap((l) => [l.plot, l.joined]), ...offers.map((o) => o.plot)].filter((p): p is number => typeof p === 'number')), [lots, offers]);
+  const shift = -plotX(here),
+    shiftZ = -plotZ(here);
+  const taken = useMemo(
+    () =>
+      new Set(
+        [...lots.flatMap((l) => [l.plot, l.joined]), ...offers.map((o) => o.plot)].filter(
+          (p): p is number => typeof p === 'number',
+        ),
+      ),
+    [lots, offers],
+  );
   const tiles = useMemo(() => {
     const out: { x: number; z: number }[] = [];
-    for (let x = WEST; x < EAST; x += TILE) for (let z = TOWN_BOUNDS.z0 - 80; z < TOWN_BOUNDS.z1 + 80; z += TILE) out.push({ x: x + TILE / 2, z: z + TILE / 2 });
+    for (let x = WEST; x < EAST; x += TILE)
+      for (let z = TOWN_BOUNDS.z0 - 80; z < TOWN_BOUNDS.z1 + 80; z += TILE)
+        out.push({ x: x + TILE / 2, z: z + TILE / 2 });
     return out;
   }, []);
 
   // 土地をつなげて原点が西の区画に移ったら、見えている場所が変わらないようカメラと人をずらす
   useLayoutEffect(() => {
     originShift.listener = (dx, dz) => {
-      camera.position.x += dx; camera.position.z += dz;
+      camera.position.x += dx;
+      camera.position.z += dz;
       const orbit = controls as unknown as OrbitControlsImpl | undefined;
-      if (orbit) { orbit.target.x += dx; orbit.target.z += dz; orbit.update(); }
+      if (orbit) {
+        orbit.target.x += dx;
+        orbit.target.z += dz;
+        orbit.update();
+      }
       camera.updateMatrixWorld();
-      playerMemory.x += dx; playerMemory.z += dz;
+      playerMemory.x += dx;
+      playerMemory.z += dz;
     };
-    return () => { originShift.listener = null; };
+    return () => {
+      originShift.listener = null;
+    };
   }, [camera, controls]);
 
   const activate = (id: string, e: ThreeEvent<PointerEvent>, ref?: PartRef) => {
     if (useGame.getState().mode !== 'build' || e.button !== 0) return;
     e.stopPropagation();
     const blocked = editBlocked(id);
-    if (blocked) { useGame.getState().notify(blocked); return; }
+    if (blocked) {
+      useGame.getState().notify(blocked);
+      return;
+    }
     if (!focus(id)) return;
     useInteraction.setState({ ignorePartClickUntil: Date.now() + 100 });
     if (!ref) return;
@@ -99,11 +141,17 @@ export function Town() {
   const focus = (id: string) => {
     const offset = activateOwnedHouse(id);
     if (offset === null) return false;
-    camera.position.x -= offset.x; camera.position.z -= offset.z;
+    camera.position.x -= offset.x;
+    camera.position.z -= offset.z;
     const orbit = controls as unknown as OrbitControlsImpl | undefined;
-    if (orbit) { orbit.target.x -= offset.x; orbit.target.z -= offset.z; orbit.update(); }
+    if (orbit) {
+      orbit.target.x -= offset.x;
+      orbit.target.z -= offset.z;
+      orbit.update();
+    }
     camera.updateMatrixWorld();
-    playerMemory.x -= offset.x; playerMemory.z -= offset.z;
+    playerMemory.x -= offset.x;
+    playerMemory.z -= offset.z;
     return true;
   };
   /** 町に最初から建っている家をクリック：その家を編集できる土地にして編集先にする */
@@ -131,22 +179,65 @@ export function Town() {
           </mesh>
         ))}
         {TOWN_ROADS.map((road, i) => {
-          const width = road.x1 - road.x0, depth = road.z1 - road.z0;
-          return <group key={i}>
-            <mesh rotation-x={-Math.PI / 2} position={[(road.x0 + road.x1) / 2, -0.008, (road.z0 + road.z1) / 2]} receiveShadow>
-              <planeGeometry args={[width, depth]} /><meshStandardMaterial color="#555b60" roughness={0.95} />
-            </mesh>
-          </group>;
+          const width = road.x1 - road.x0,
+            depth = road.z1 - road.z0;
+          return (
+            <group key={i}>
+              <mesh
+                rotation-x={-Math.PI / 2}
+                position={[(road.x0 + road.x1) / 2, -0.008, (road.z0 + road.z1) / 2]}
+                receiveShadow
+              >
+                <planeGeometry args={[width, depth]} />
+                <meshStandardMaterial color="#555b60" roughness={0.95} />
+              </mesh>
+            </group>
+          );
         })}
         {/* 中央線（交差点と横断歩道の手前で切る） */}
-        {CENTER_LINES.map((l, i) => <mesh key={'cl-' + i} rotation-x={-Math.PI / 2} position={[(l.x0 + l.x1) / 2, -0.003, (l.z0 + l.z1) / 2]}>
-          <planeGeometry args={[l.x1 - l.x0, l.z1 - l.z0]} /><meshStandardMaterial color="#d6cfac" />
-        </mesh>)}
+        {CENTER_LINES.map((l, i) => (
+          <mesh
+            key={'cl-' + i}
+            rotation-x={-Math.PI / 2}
+            position={[(l.x0 + l.x1) / 2, -0.003, (l.z0 + l.z1) / 2]}
+          >
+            <planeGeometry args={[l.x1 - l.x0, l.z1 - l.z0]} />
+            <meshStandardMaterial color="#d6cfac" />
+          </mesh>
+        ))}
         <Streetscape />
-        {SHOP_PATHS.map((p, i) => <mesh key={'shop-path-' + i} rotation-x={-Math.PI / 2} position={[(p.x0+p.x1)/2, .002, (p.z0+p.z1)/2]} receiveShadow>
-          <planeGeometry args={[p.x1-p.x0, p.z1-p.z0]}/><meshStandardMaterial color="#c9c3b7" roughness={.95}/>
-        </mesh>)}
-        <group position={[CIVIC_SITE.x, 0, CIVIC_SITE.z]}><VenueExteriorDetail kind="casino"><CasinoBuilding /></VenueExteriorDetail><VenueExteriorDetail kind="estate"><EstateBuilding /></VenueExteriorDetail><VenueExteriorDetail kind="dealer"><DealerBuilding /></VenueExteriorDetail><VenueExteriorDetail kind="tuner"><TunerBuilding /></VenueExteriorDetail><VenueExteriorDetail kind="exchange"><ExchangeBuilding /></VenueExteriorDetail><VenueExteriorDetail kind="salon"><SalonBuilding /></VenueExteriorDetail><BoutiqueBuildings /></group>
+        {SHOP_PATHS.map((p, i) => (
+          <mesh
+            key={'shop-path-' + i}
+            rotation-x={-Math.PI / 2}
+            position={[(p.x0 + p.x1) / 2, 0.002, (p.z0 + p.z1) / 2]}
+            receiveShadow
+          >
+            <planeGeometry args={[p.x1 - p.x0, p.z1 - p.z0]} />
+            <meshStandardMaterial color="#c9c3b7" roughness={0.95} />
+          </mesh>
+        ))}
+        <group position={[CIVIC_SITE.x, 0, CIVIC_SITE.z]}>
+          <VenueExteriorDetail kind="casino">
+            <CasinoBuilding />
+          </VenueExteriorDetail>
+          <VenueExteriorDetail kind="estate">
+            <EstateBuilding />
+          </VenueExteriorDetail>
+          <VenueExteriorDetail kind="dealer">
+            <DealerBuilding />
+          </VenueExteriorDetail>
+          <VenueExteriorDetail kind="tuner">
+            <TunerBuilding />
+          </VenueExteriorDetail>
+          <VenueExteriorDetail kind="exchange">
+            <ExchangeBuilding />
+          </VenueExteriorDetail>
+          <VenueExteriorDetail kind="salon">
+            <SalonBuilding />
+          </VenueExteriorDetail>
+          <BoutiqueBuildings />
+        </group>
 
         {/* 地区の境目の看板 */}
         {[FIRST_PLOT, ...[3, 9].filter((p) => p <= LAST_PLOT)].map((p) => (
@@ -165,17 +256,63 @@ export function Town() {
           return (
             <group key={l.id} position={[x, 0, plotZ(l.plot) + shiftZ]}>
               {!current && (
-                <mesh rotation-x={-Math.PI / 2} position={[padW / 2, 0.002, lotD / 2]} receiveShadow onPointerDown={(e) => activate(l.id, e)}>
+                <mesh
+                  rotation-x={-Math.PI / 2}
+                  position={[padW / 2, 0.002, lotD / 2]}
+                  receiveShadow
+                  onPointerDown={(e) => activate(l.id, e)}
+                >
                   <planeGeometry args={[padW, lotD]} />
                   <meshStandardMaterial color="#b9b2a3" roughness={1} />
                 </mesh>
               )}
-              {!current && house && <BuildingDetail bounds={houseEnvelope(house).bounds}>{tier => tier === 'distant' ? <group onPointerDown={e => activate(l.id,e)}><DistantHouse house={house}/></group> : <HouseParts house={house} showRoofs={showRoofs} exteriorOnly={tier === 'exterior'} activate={(e, ref) => activate(l.id, e, ref)}/>}</BuildingDetail>}
-              {l.rented && l.built && !l.construction && !sessionGate.shared && <Tenants house={l.built} lotId={l.id} />}
-              {l.shop ? <Signboard lines={shopSign(l.shop, today)} tone="shop" /> : <Signboard
-                lines={[l.town ? (TOWN_HOUSE_PLOTS[l.plot] ? '町の家' : 'みんなの土地') : !sessionGate.shared || l.owner === savedBundle().profile.id ? 'あなたの土地' : l.owner ? `${l.ownerName || 'ほかの人'}の土地` : '共有の土地', l.name.replace(/（.*）$/, ''), l.construction ? '工事中' : l.rented ? '貸し出し中' : typeof l.joined === 'number' ? '2区画つなげた土地' : '']}
-                tone="owned"
-              />}
+              {!current && house && (
+                <BuildingDetail bounds={houseEnvelope(house).bounds}>
+                  {(tier) =>
+                    tier === 'distant' ? (
+                      <group onPointerDown={(e) => activate(l.id, e)}>
+                        <DistantHouse house={house} />
+                      </group>
+                    ) : (
+                      <HouseParts
+                        house={house}
+                        showRoofs={showRoofs}
+                        exteriorOnly={tier === 'exterior'}
+                        activate={(e, ref) => activate(l.id, e, ref)}
+                      />
+                    )
+                  }
+                </BuildingDetail>
+              )}
+              {l.rented && l.built && !l.construction && !sessionGate.shared && (
+                <Tenants house={l.built} lotId={l.id} />
+              )}
+              {l.shop ? (
+                <Signboard lines={shopSign(l.shop, today)} tone="shop" />
+              ) : (
+                <Signboard
+                  lines={[
+                    l.town
+                      ? TOWN_HOUSE_PLOTS[l.plot]
+                        ? '町の家'
+                        : 'みんなの土地'
+                      : !sessionGate.shared || l.owner === savedBundle().profile.id
+                        ? 'あなたの土地'
+                        : l.owner
+                          ? `${l.ownerName || 'ほかの人'}の土地`
+                          : '共有の土地',
+                    l.name.replace(/（.*）$/, ''),
+                    l.construction
+                      ? '工事中'
+                      : l.rented
+                        ? '貸し出し中'
+                        : typeof l.joined === 'number'
+                          ? '2区画つなげた土地'
+                          : '',
+                  ]}
+                  tone="owned"
+                />
+              )}
             </group>
           );
         })}
@@ -228,7 +365,10 @@ function SaleRope() {
 /** お店の看板：看板の文字（なければ店名）と、これからのイベント */
 function shopSign(shop: Shop, today: number) {
   const e = shop.event && shop.event.day >= today ? shop.event : undefined;
-  return [shop.sign || shop.name, e ? `${e.day === today ? '今日' : `${e.day}日目`} ${e.title}` : 'OPEN'];
+  return [
+    shop.sign || shop.name,
+    e ? `${e.day === today ? '今日' : `${e.day}日目`} ${e.title}` : 'OPEN',
+  ];
 }
 
 function boardTexture(lines: string[], tone: 'owned' | 'sale' | 'district' | 'shop') {
@@ -238,7 +378,14 @@ function boardTexture(lines: string[], tone: 'owned' | 'sale' | 'district' | 'sh
   c.width = w;
   c.height = h;
   const g = c.getContext('2d')!;
-  const bg = tone === 'sale' ? '#fffdf6' : tone === 'owned' ? '#1f4e8c' : tone === 'shop' ? '#c4561d' : '#3d5a3a';
+  const bg =
+    tone === 'sale'
+      ? '#fffdf6'
+      : tone === 'owned'
+        ? '#1f4e8c'
+        : tone === 'shop'
+          ? '#c4561d'
+          : '#3d5a3a';
   const fg = tone === 'sale' ? '#b3261e' : '#ffffff';
   g.fillStyle = bg;
   g.fillRect(0, 0, w, h);
@@ -294,7 +441,10 @@ function DistrictSign({ plot }: { plot: number }) {
   const name = d ? getLocation(d.location).name : '';
   const tex = useMemo(() => boardTexture([name, 'ここから'], 'district'), [name]);
   return (
-    <group position={[plotX(plot) - (PLOT_PITCH - lotW) / 2, 0, plotZ(plot) + ROAD_Z + 4]} rotation-y={Math.PI}>
+    <group
+      position={[plotX(plot) - (PLOT_PITCH - lotW) / 2, 0, plotZ(plot) + ROAD_Z + 4]}
+      rotation-y={Math.PI}
+    >
       <mesh position={[0, 1.1, 0.03]} castShadow>
         <boxGeometry args={[0.1, 2.2, 0.1]} />
         <meshStandardMaterial color="#5b5b5b" />
@@ -306,4 +456,3 @@ function DistrictSign({ plot }: { plot: number }) {
     </group>
   );
 }
-

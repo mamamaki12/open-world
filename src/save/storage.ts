@@ -43,7 +43,9 @@ export function isHouse(h: unknown): h is House {
   const o = h as Record<string, unknown>;
   return (
     o.version === 1 &&
-    ['floors', 'walls', 'openings', 'stairs', 'roofs', 'furniture'].every((k) => Array.isArray(o[k]))
+    ['floors', 'walls', 'openings', 'stairs', 'roofs', 'furniture'].every((k) =>
+      Array.isArray(o[k]),
+    )
   );
 }
 
@@ -59,5 +61,8 @@ export function clearAutosave() {
 export const saveSlot = (slot: number, house: House) => write(SLOT_KEY(slot), house);
 export const loadSlot = (slot: number) => read(SLOT_KEY(slot))?.house ?? null;
 export function slotInfos(): SlotInfo[] {
-  return Array.from({ length: SLOT_COUNT }, (_, i) => ({ slot: i + 1, savedAt: read(SLOT_KEY(i + 1))?.savedAt ?? null }));
+  return Array.from({ length: SLOT_COUNT }, (_, i) => ({
+    slot: i + 1,
+    savedAt: read(SLOT_KEY(i + 1))?.savedAt ?? null,
+  }));
 }

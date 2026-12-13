@@ -1,7 +1,15 @@
 // 土地を買うとき、隣の自分の土地とつなげるかどうかのチェック
 import { ownedNeighbor, useEconomy } from '../state/economy';
 
-export function JoinOption({ plot, checked, onChange }: { plot: number | undefined; checked: boolean; onChange: (v: boolean) => void }) {
+export function JoinOption({
+  plot,
+  checked,
+  onChange,
+}: {
+  plot: number | undefined;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+}) {
   const neighbor = useEconomy((s) => ownedNeighbor(s.lots, plot));
   if (!neighbor) return null;
   return (

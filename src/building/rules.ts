@@ -3,8 +3,26 @@
 import { stairRects } from './stairs';
 import { getFurniture, getOpening, furnitureDef, furnitureFootprint } from '../catalog';
 import type { FurnitureDef } from '../catalog';
-import { GRID, lotSize, MAX_LEVEL, SLAB_THICKNESS, STAIR_WIDTH, WALL_HEIGHT, WALL_THICKNESS, floorY } from './dimensions';
-import type { FurniturePart, House, OpeningPart, PartRef, StairPart, StairRail, WallHeight, WallPart } from './types';
+import {
+  GRID,
+  lotSize,
+  MAX_LEVEL,
+  SLAB_THICKNESS,
+  STAIR_WIDTH,
+  WALL_HEIGHT,
+  WALL_THICKNESS,
+  floorY,
+} from './dimensions';
+import type {
+  FurniturePart,
+  House,
+  OpeningPart,
+  PartRef,
+  StairPart,
+  StairRail,
+  WallHeight,
+  WallPart,
+} from './types';
 
 export interface Rect {
   x0: number;
@@ -29,7 +47,9 @@ export function normalizeRect(r: Rect): Rect {
 }
 
 export function rectInsideLot(r: Rect): boolean {
-  return r.x0 >= 0 && r.z0 >= 0 && r.x1 <= lotSize.w && r.z1 <= lotSize.d && r.x1 > r.x0 && r.z1 > r.z0;
+  return (
+    r.x0 >= 0 && r.z0 >= 0 && r.x1 <= lotSize.w && r.z1 <= lotSize.d && r.x1 > r.x0 && r.z1 > r.z0
+  );
 }
 
 function rectsOverlap(a: Rect, b: Rect): boolean {
@@ -48,20 +68,28 @@ export function wallsUnder(house: House, level: number, r: Rect): boolean {
     const z0 = Math.min(w.z0, w.z1);
     const z1 = Math.max(w.z0, w.z1);
     // 角で点だけ接しているものは数えない
-    return x0 <= r.x1 && x1 >= r.x0 && z0 <= r.z1 && z1 >= r.z0 && ((x1 > r.x0 && x0 < r.x1) || (z1 > r.z0 && z0 < r.z1));
+    return (
+      x0 <= r.x1 &&
+      x1 >= r.x0 &&
+      z0 <= r.z1 &&
+      z1 >= r.z0 &&
+      ((x1 > r.x0 && x0 < r.x1) || (z1 > r.z0 && z0 < r.z1))
+    );
   });
 }
 
 /** 角だけでなく、辺が正の長さで接している。 */
 export function floorEdgesTouch(a: Rect, b: Rect): boolean {
-  return ((a.x1 === b.x0 || b.x1 === a.x0) && Math.min(a.z1, b.z1) > Math.max(a.z0, b.z0)) ||
-    ((a.z1 === b.z0 || b.z1 === a.z0) && Math.min(a.x1, b.x1) > Math.max(a.x0, b.x0));
+  return (
+    ((a.x1 === b.x0 || b.x1 === a.x0) && Math.min(a.z1, b.z1) > Math.max(a.z0, b.z0)) ||
+    ((a.z1 === b.z0 || b.z1 === a.z0) && Math.min(a.x1, b.x1) > Math.max(a.x0, b.x0))
+  );
 }
 
 /** 同じ階の床をたどり、直下の全高壁につながっているか。循環だけでは支持にならない。 */
 function floorSupported(house: House, level: number, r: Rect): boolean {
   const pending: Rect[] = [r];
-  const remaining = new Set(house.floors.filter(f => f.level === level));
+  const remaining = new Set(house.floors.filter((f) => f.level === level));
   for (let i = 0; i < pending.length; i++) {
     const current = pending[i];
     if (wallsUnder(house, level - 1, current)) return true;
@@ -77,14 +105,17 @@ function floorSupported(house: House, level: number, r: Rect): boolean {
 /** 床は地面、全高壁の上、またはその壁に支えられた同じ階の床の隣に張れる。 */
 export function canPlaceFloor(house: House, level: number, r: Rect): string | null {
   if (!rectInsideLot(r)) return '土地の外には置けません';
-  if (house.floors.some((f) => f.level === level && rectsOverlap(f, r))) return 'すでに床があります';
-  if (level > 0 && !floorSupported(house, level, r)) return '床は地面・壁の上か、壁に支えられた同じ階の床につなげて張れます';
+  if (house.floors.some((f) => f.level === level && rectsOverlap(f, r)))
+    return 'すでに床があります';
+  if (level > 0 && !floorSupported(house, level, r))
+    return '床は地面・壁の上か、壁に支えられた同じ階の床につなげて張れます';
   return null;
 }
 
 export function canPlaceRoof(house: House, level: number, r: Rect): string | null {
   if (!rectInsideLot(r)) return '土地の外には置けません';
-  if (house.roofs.some((f) => f.level === level && rectsOverlap(f, r))) return 'すでに屋根があります';
+  if (house.roofs.some((f) => f.level === level && rectsOverlap(f, r)))
+    return 'すでに屋根があります';
   return null;
 }
 
@@ -92,7 +123,13 @@ export function canPlaceRoof(house: House, level: number, r: Rect): string | nul
 
 /** 壁の高さ（m） */
 export function wallHeight(w: Pick<WallPart, 'height'>): number {
-  return w.height === 'fence' ? 1.2 : w.height === 'privacyFence' ? 1.8 : w.height === 'half' ? WALL_HEIGHT / 2 : WALL_HEIGHT;
+  return w.height === 'fence'
+    ? 1.2
+    : w.height === 'privacyFence'
+      ? 1.8
+      : w.height === 'half'
+        ? WALL_HEIGHT / 2
+        : WALL_HEIGHT;
 }
 
 /** 外構の塀は基礎の高さを足さず、地面から立てる。 */
@@ -101,7 +138,11 @@ export function wallBaseY(w: Pick<WallPart, 'level' | 'height'>): number {
 }
 
 /** 壁の高さを変えたときに、付いている窓・ドアが収まるか */
-export function canChangeWallHeight(house: House, wallId: string, height: WallHeight): string | null {
+export function canChangeWallHeight(
+  house: House,
+  wallId: string,
+  height: WallHeight,
+): string | null {
   const top = wallHeight({ height }) - 0.05;
   const tooTall = house.openings.some((o) => {
     if (o.wallId !== wallId) return false;
@@ -155,24 +196,48 @@ export function canPlaceWall(
 ): string | null {
   if (w.x0 !== w.x1 && w.z0 !== w.z1) return '壁は縦か横にまっすぐ引いてください';
   if (w.x0 === w.x1 && w.z0 === w.z1) return '壁の長さが0です';
-  const pts = [w.x0, w.x1].every((x) => x >= 0 && x <= lotSize.w) && [w.z0, w.z1].every((z) => z >= 0 && z <= lotSize.d);
+  const pts =
+    [w.x0, w.x1].every((x) => x >= 0 && x <= lotSize.w) &&
+    [w.z0, w.z1].every((z) => z >= 0 && z <= lotSize.d);
   if (!pts) return '土地の外には建てられません';
-  if (house.walls.some((o) => o.level === w.level && wallsOverlap(o, w))) return 'すでに壁があります';
+  if (house.walls.some((o) => o.level === w.level && wallsOverlap(o, w)))
+    return 'すでに壁があります';
   return null;
 }
 
 /** その階のその地点（m）が床で覆われているか */
-export function floorCovers(house: House, level: number, x: number, z: number, roomsOnly = false): boolean {
+export function floorCovers(
+  house: House,
+  level: number,
+  x: number,
+  z: number,
+  roomsOnly = false,
+): boolean {
   const gx = x / GRID;
   const gz = z / GRID;
   return house.floors.some(
-      (f) => f.level === level && !(roomsOnly && f.kind === 'terrace') && gx >= f.x0 && gx < f.x1 && gz >= f.z0 && gz < f.z1,
+    (f) =>
+      f.level === level &&
+      !(roomsOnly && f.kind === 'terrace') &&
+      gx >= f.x0 &&
+      gx < f.x1 &&
+      gz >= f.z0 &&
+      gz < f.z1,
   );
 }
 
 /** 家具を置く高さ：その階の床の上。1階で床のない所（庭）なら地面 */
-export function furnitureBaseY(house: House, f: Pick<FurniturePart, 'level' | 'x' | 'z'> & { type?: string; design?: FurnitureDef }): number {
-  if (f.type && furnitureDef(f).ceiling) return floorY(f.level) + WALL_HEIGHT - .035 - (floorCovers(house,f.level+1,f.x,f.z)?SLAB_THICKNESS:0);
+export function furnitureBaseY(
+  house: House,
+  f: Pick<FurniturePart, 'level' | 'x' | 'z'> & { type?: string; design?: FurnitureDef },
+): number {
+  if (f.type && furnitureDef(f).ceiling)
+    return (
+      floorY(f.level) +
+      WALL_HEIGHT -
+      0.035 -
+      (floorCovers(house, f.level + 1, f.x, f.z) ? SLAB_THICKNESS : 0)
+    );
   if (f.type && furnitureDef(f).grounded) return 0;
   if (f.level > 0 || floorCovers(house, 0, f.x, f.z)) return floorY(f.level);
   return 0;
@@ -200,7 +265,8 @@ function enclosedCells(house: House, level: number): Uint8Array {
   const hBlock = new Set<number>();
   for (const w of house.walls) {
     if (w.level !== level || wallHeight(w) !== WALL_HEIGHT) continue;
-    if (w.x0 === w.x1) for (let z = Math.min(w.z0, w.z1); z < Math.max(w.z0, w.z1); z++) vBlock.add(idx(w.x0, z));
+    if (w.x0 === w.x1)
+      for (let z = Math.min(w.z0, w.z1); z < Math.max(w.z0, w.z1); z++) vBlock.add(idx(w.x0, z));
     else for (let x = Math.min(w.x0, w.x1); x < Math.max(w.x0, w.x1); x++) hBlock.add(idx(x, w.z0));
   }
   const seen = new Uint8Array(W * D);
@@ -224,7 +290,8 @@ function enclosedCells(house: House, level: number): Uint8Array {
     go(x, z - 1, hBlock.has(idx(x, z)));
   }
   const out = new Uint8Array(LOT_W * LOT_D);
-  for (let z = 0; z < LOT_D; z++) for (let x = 0; x < LOT_W; x++) if (!seen[idx(x, z)]) out[z * LOT_W + x] = 1;
+  for (let z = 0; z < LOT_D; z++)
+    for (let x = 0; x < LOT_W; x++) if (!seen[idx(x, z)]) out[z * LOT_W + x] = 1;
   byLevel.set(key, out);
   return out;
 }
@@ -245,8 +312,17 @@ export function wallOutsideSide(house: House, w: WallPart): 1 | -1 | 0 | 2 {
   const inside = (x: number, z: number) => {
     const cx = Math.floor(x / GRID);
     const cz = Math.floor(z / GRID);
-    if (cx < 0 || cz < 0 || cx >= lotSize.w || cz >= lotSize.d || !enclosed[cz * lotSize.w + cx]) return false;
-    return !house.floors.some((f) => f.level === w.level && f.kind === 'terrace' && cx >= f.x0 && cx < f.x1 && cz >= f.z0 && cz < f.z1);
+    if (cx < 0 || cz < 0 || cx >= lotSize.w || cz >= lotSize.d || !enclosed[cz * lotSize.w + cx])
+      return false;
+    return !house.floors.some(
+      (f) =>
+        f.level === w.level &&
+        f.kind === 'terrace' &&
+        cx >= f.x0 &&
+        cx < f.x1 &&
+        cz >= f.z0 &&
+        cz < f.z1,
+    );
   };
   let leftIn = false;
   let rightIn = false;
@@ -314,8 +390,12 @@ export function canPlaceOpening(
 /** 階段の占めるマス（グリッド点の四角形） */
 export function stairFootprint(s: Pick<StairPart, 'x' | 'z' | 'rot' | 'shape'>): Rect {
   const rects = stairRects(s);
-  return { x0: Math.min(...rects.map(r => r.x0)), x1: Math.max(...rects.map(r => r.x1)),
-    z0: Math.min(...rects.map(r => r.z0)), z1: Math.max(...rects.map(r => r.z1)) };
+  return {
+    x0: Math.min(...rects.map((r) => r.x0)),
+    x1: Math.max(...rects.map((r) => r.x1)),
+    z0: Math.min(...rects.map((r) => r.z0)),
+    z1: Math.max(...rects.map((r) => r.z1)),
+  };
 }
 
 /** 手すりの位置（階段ローカルの X。上る向き +Z に見て左が +X）。両側なら2本、なしなら空 */
@@ -324,15 +404,28 @@ export function stairRailXs(rail: StairRail = 'left'): number[] {
   return { left: [x], right: [-x], both: [x, -x], none: [] }[rail];
 }
 
-export function canPlaceStair(house: House, s: Omit<StairPart, 'id' | 'finish'>, ignoreId?: string): string | null {
+export function canPlaceStair(
+  house: House,
+  s: Omit<StairPart, 'id' | 'finish'>,
+  ignoreId?: string,
+): string | null {
   if (s.level >= MAX_LEVEL) return 'この階より上には階段を架けられません';
   const fp = stairFootprint(s);
   if (!rectInsideLot(fp)) return '土地の外には置けません';
   // 折り返し（U字）階段は上り口と上がった先が同じ側にあるので、階段室として各階の同じ位置に積み重ねられる
   const stacked = (o: Omit<StairPart, 'id' | 'finish'>) =>
-    Math.abs(o.level - s.level) === 1 && o.shape === 'u' && s.shape === 'u' && o.x === s.x && o.z === s.z && o.rot === s.rot;
+    Math.abs(o.level - s.level) === 1 &&
+    o.shape === 'u' &&
+    s.shape === 'u' &&
+    o.x === s.x &&
+    o.z === s.z &&
+    o.rot === s.rot;
   const clash = house.stairs.some(
-    (o) => o.id !== ignoreId && (o.level === s.level || Math.abs(o.level - s.level) === 1) && !stacked(o) && stairRects(o).some(a => stairRects(s).some(b => rectsOverlap(a, b))),
+    (o) =>
+      o.id !== ignoreId &&
+      (o.level === s.level || Math.abs(o.level - s.level) === 1) &&
+      !stacked(o) &&
+      stairRects(o).some((a) => stairRects(s).some((b) => rectsOverlap(a, b))),
   );
   if (clash) return '他の階段と重なります';
   return null;
@@ -407,11 +500,14 @@ export function partsInRect(house: House, r: Rect): PartRef[] {
     const w = house.walls.find((ww) => ww.id === o.wallId);
     if (!w) continue;
     const { dx, dz } = wallDir(w);
-    if (inside(w.x0 + (dx * o.offset) / GRID, w.z0 + (dz * o.offset) / GRID)) refs.push({ kind: 'opening', id: o.id });
+    if (inside(w.x0 + (dx * o.offset) / GRID, w.z0 + (dz * o.offset) / GRID))
+      refs.push({ kind: 'opening', id: o.id });
   }
-  for (const s of house.stairs) if (rectsOverlap(stairFootprint(s), r)) refs.push({ kind: 'stair', id: s.id });
+  for (const s of house.stairs)
+    if (rectsOverlap(stairFootprint(s), r)) refs.push({ kind: 'stair', id: s.id });
   for (const rf of house.roofs) if (rectsOverlap(rf, r)) refs.push({ kind: 'roof', id: rf.id });
-  for (const f of house.furniture) if (inside(f.x / GRID, f.z / GRID)) refs.push({ kind: 'furniture', id: f.id });
+  for (const f of house.furniture)
+    if (inside(f.x / GRID, f.z / GRID)) refs.push({ kind: 'furniture', id: f.id });
   return refs;
 }
 
@@ -434,4 +530,3 @@ export function openingSpan(o: OpeningPart): { lo: number; hi: number } {
 }
 
 export const HALF_WALL = WALL_THICKNESS / 2;
-

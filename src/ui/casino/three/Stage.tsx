@@ -4,7 +4,13 @@ import { Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
 import type { ReactNode } from 'react';
 
-export function Stage({ children, camera, height, label, target = [0, 0, 0] }: {
+export function Stage({
+  children,
+  camera,
+  height,
+  label,
+  target = [0, 0, 0],
+}: {
   children: ReactNode;
   camera: { position: [number, number, number]; fov: number };
   height: number;
@@ -27,9 +33,27 @@ export function Stage({ children, camera, height, label, target = [0, 0, 0] }: {
       >
         {/* 映り込み用の明かり（天井のシャンデリアと、まわりの赤い壁） */}
         <Environment resolution={128}>
-          <Lightformer intensity={2.2} position={[0, 6, 0]} rotation-x={Math.PI / 2} scale={[6, 6, 1]} color="#ffe2b0" />
-          <Lightformer intensity={0.7} position={[-6, 2, 0]} rotation-y={Math.PI / 2} scale={[10, 4, 1]} color="#ff7a5a" />
-          <Lightformer intensity={0.7} position={[6, 2, 0]} rotation-y={-Math.PI / 2} scale={[10, 4, 1]} color="#ffb070" />
+          <Lightformer
+            intensity={2.2}
+            position={[0, 6, 0]}
+            rotation-x={Math.PI / 2}
+            scale={[6, 6, 1]}
+            color="#ffe2b0"
+          />
+          <Lightformer
+            intensity={0.7}
+            position={[-6, 2, 0]}
+            rotation-y={Math.PI / 2}
+            scale={[10, 4, 1]}
+            color="#ff7a5a"
+          />
+          <Lightformer
+            intensity={0.7}
+            position={[6, 2, 0]}
+            rotation-y={-Math.PI / 2}
+            scale={[10, 4, 1]}
+            color="#ffb070"
+          />
           <Lightformer intensity={0.4} position={[0, 2, 6]} scale={[10, 4, 1]} color="#fff0d8" />
         </Environment>
         <ambientLight intensity={0.25} color="#ffe6c8" />

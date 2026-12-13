@@ -5,7 +5,13 @@ export const LIKE_STEP = 0.01;
 export const LIKE_MAX_BONUS = 0.5;
 
 export function cleanLikes(v: unknown): string[] {
-  return Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string' && x.length > 0 && x.length <= 100))].slice(0, LIKE_LIMIT) : [];
+  return Array.isArray(v)
+    ? [
+        ...new Set(
+          v.filter((x): x is string => typeof x === 'string' && x.length > 0 && x.length <= 100),
+        ),
+      ].slice(0, LIKE_LIMIT)
+    : [];
 }
 
 export function likeFactor(likes: unknown): number {
@@ -13,7 +19,10 @@ export function likeFactor(likes: unknown): number {
 }
 
 /** いいねを付ける／外す。だめなら理由 */
-export function toggleLike(lot: { owner?: string; built: unknown; likes?: unknown; town?: true }, who: string): string[] | string {
+export function toggleLike(
+  lot: { owner?: string; built: unknown; likes?: unknown; town?: true },
+  who: string,
+): string[] | string {
   if (lot.town) return '町の家にはいいねできません';
   if (!lot.built) return 'まだ家が建っていません';
   if (lot.owner === who) return '自分の家にはいいねできません';
@@ -24,6 +33,10 @@ export function toggleLike(lot: { owner?: string; built: unknown; likes?: unknow
 }
 
 /** いいねの多い順 */
-export function likeRanking<T extends { likes?: unknown; built: unknown; town?: true }>(lots: T[]): T[] {
-  return lots.filter((l) => l.built && !l.town).sort((a, b) => cleanLikes(b.likes).length - cleanLikes(a.likes).length);
+export function likeRanking<T extends { likes?: unknown; built: unknown; town?: true }>(
+  lots: T[],
+): T[] {
+  return lots
+    .filter((l) => l.built && !l.town)
+    .sort((a, b) => cleanLikes(b.likes).length - cleanLikes(a.likes).length);
 }

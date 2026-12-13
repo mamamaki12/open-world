@@ -16,15 +16,30 @@ export async function reloadLatest(): Promise<void> {
       const r = await navigator.serviceWorker.getRegistration(new URL('./', document.baseURI));
       if (r) {
         await r.update();
-        if (r.installing) await new Promise<void>(resolve => {
-          const worker = r.installing!, timeout = setTimeout(resolve, 10000);
-          worker.addEventListener('statechange', () => { if (['installed', 'redundant'].includes(worker.state)) { clearTimeout(timeout); resolve(); } });
-        });
-        if (r.waiting) await new Promise<void>(resolve => {
-          const timeout = setTimeout(resolve, 5000);
-          navigator.serviceWorker.addEventListener('controllerchange', () => { clearTimeout(timeout); resolve(); }, { once: true });
-          r.waiting!.postMessage('ACTIVATE_UPDATE');
-        });
+        if (r.installing)
+          await new Promise<void>((resolve) => {
+            const worker = r.installing!,
+              timeout = setTimeout(resolve, 10000);
+            worker.addEventListener('statechange', () => {
+              if (['installed', 'redundant'].includes(worker.state)) {
+                clearTimeout(timeout);
+                resolve();
+              }
+            });
+          });
+        if (r.waiting)
+          await new Promise<void>((resolve) => {
+            const timeout = setTimeout(resolve, 5000);
+            navigator.serviceWorker.addEventListener(
+              'controllerchange',
+              () => {
+                clearTimeout(timeout);
+                resolve();
+              },
+              { once: true },
+            );
+            r.waiting!.postMessage('ACTIVATE_UPDATE');
+          });
       }
     }
   } catch {
