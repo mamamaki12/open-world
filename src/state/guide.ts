@@ -37,13 +37,22 @@ interface GuideState extends GuideData {
 }
 
 function load(): GuideData {
-  const base: GuideData = { tutorial: 'active', next: 0, active: null, delivered: 0, folded: false };
+  const base: GuideData = {
+    tutorial: 'active',
+    next: 0,
+    active: null,
+    delivered: 0,
+    folded: false,
+  };
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? 'null');
     if (v && typeof v === 'object') return { ...base, ...v };
     // 前から遊んでいる人（売ったことがある）はチュートリアルを出さない
-    if (useEconomy.getState().ledger.some((t) => t.label.startsWith('売却'))) base.tutorial = 'done';
-  } catch { /* 初めから */ }
+    if (useEconomy.getState().ledger.some((t) => t.label.startsWith('売却')))
+      base.tutorial = 'done';
+  } catch {
+    /* 初めから */
+  }
   return base;
 }
 
@@ -63,16 +72,25 @@ export const useGuide = create<GuideState>((set, get) => ({
     if (lot.town) return '町の家は納品できません';
     if (lot.construction) return '工事が終わってから納品できます';
     if (!lot.built) return 'まだ家が建っていません（不動産屋で着工してください）';
-    if (!questDone(checkQuest(q, lot.built, lot.location))) return '建っている家が条件を満たしていません（設計を変えたら着工し直してください）';
+    if (!questDone(checkQuest(q, lot.built, lot.location)))
+      return '建っている家が条件を満たしていません（設計を変えたら着工し直してください）';
     const price = lotNumbers(lot, eco.market).sale;
     const err = eco.sell(lot.id);
     if (err) return err;
     useEconomy.getState().receive(q.bonus, `依頼のお礼（${q.client}）`);
     const n = get().active!;
     // 納品した依頼の枠に、新しい依頼を出す
-    const board = get().board().map((x) => Number(x.id.slice(1)));
-    set({ active: null, delivered: get().delivered + 1, next: board.includes(n) ? get().next + 1 : get().next });
-    useGame.getState().notify(`🎉 ${q.client}に納品しました：売値 ${yen(price)}＋お礼 ${yen(q.bonus)}`);
+    const board = get()
+      .board()
+      .map((x) => Number(x.id.slice(1)));
+    set({
+      active: null,
+      delivered: get().delivered + 1,
+      next: board.includes(n) ? get().next + 1 : get().next,
+    });
+    useGame
+      .getState()
+      .notify(`🎉 ${q.client}に納品しました：売値 ${yen(price)}＋お礼 ${yen(q.bonus)}`);
     return null;
   },
   finishTutorial: (tutorial) => set({ tutorial }),
@@ -83,5 +101,9 @@ export const useGuide = create<GuideState>((set, get) => ({
 
 useGuide.subscribe((s) => {
   const { tutorial, next, active, delivered, folded, start } = s;
-  try { localStorage.setItem(KEY, JSON.stringify({ tutorial, next, active, delivered, folded, start })); } catch { /* 保存できなくても遊べる */ }
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ tutorial, next, active, delivered, folded, start }));
+  } catch {
+    /* 保存できなくても遊べる */
+  }
 });

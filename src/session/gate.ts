@@ -10,7 +10,10 @@ export const sessionGate: {
   applying: boolean;
   edit: null | ((before: House, after: House) => void);
   undo: null | (() => void);
-  receipts: Record<string, { sender: string; cost: number; delta?: Change[]; undone?: boolean; cancelled?: boolean }>;
+  receipts: Record<
+    string,
+    { sender: string; cost: number; delta?: Change[]; undone?: boolean; cancelled?: boolean }
+  >;
   worldId: string;
   visitors: () => { x: number; y: number; z: number; walking?: boolean; driving?: string | null }[];
   /** ほかのプレイヤーの車（町の座標）。相乗りに使う。 */
@@ -23,6 +26,21 @@ export const sessionGate: {
   superseded: boolean;
   money: null | ((delta: number, label: string) => void);
   act: null | ((lot: string, action: SharedAction, reserved: number) => string | null);
-} = { shared: false, superseded: false, money: null, act: null, role: 'home', applying: false, edit: null, undo: null, receipts: {}, worldId: '', visitors: () => [], remoteCars: () => [], vehicleOccupants: () => [], selfId: () => 'local' };
+} = {
+  shared: false,
+  superseded: false,
+  money: null,
+  act: null,
+  role: 'home',
+  applying: false,
+  edit: null,
+  undo: null,
+  receipts: {},
+  worldId: '',
+  visitors: () => [],
+  remoteCars: () => [],
+  vehicleOccupants: () => [],
+  selfId: () => 'local',
+};
 export const visitingWorld = () => sessionGate.role === 'guest';
 export const onlineWorld = () => sessionGate.role !== 'home';

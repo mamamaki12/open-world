@@ -40,14 +40,28 @@ export function RaceView({ race, motion, order, onDone, ticketPanel }: Props) {
   const [height, setHeight] = useState(300);
   const viewRef = useRef<HTMLDivElement>(null);
   // 全画面：スマホではレースが始まると自動で全画面になり、ゴールのあと結果を見せるときに戻る
-  const [full, setFull] = useState(() => typeof window !== 'undefined' && (window.innerWidth < 700 || window.innerHeight < 500));
+  const [full, setFull] = useState(
+    () => typeof window !== 'undefined' && (window.innerWidth < 700 || window.innerHeight < 500),
+  );
   const fullRef = useRef(full);
   fullRef.current = full;
-  const sim = useRef<RaceSim>({ t: -PRE, dist: race.runners.map(() => 0), lat: race.runners.map(() => 0), standings: [], overview: false, pacer: null });
+  const sim = useRef<RaceSim>({
+    t: -PRE,
+    dist: race.runners.map(() => 0),
+    lat: race.runners.map(() => 0),
+    standings: [],
+    overview: false,
+    pacer: null,
+  });
   const [speed, setSpeed] = useState(2);
   const [overview, setOverview] = useState(false);
   const [calls, setCalls] = useState<Call[]>([]);
-  const [hud, setHud] = useState<{ clock: string; remain: string; standings: number[]; bell: boolean }>({
+  const [hud, setHud] = useState<{
+    clock: string;
+    remain: string;
+    standings: number[];
+    bell: boolean;
+  }>({
     clock: '0:00.0',
     remain: '',
     standings: [],
@@ -68,11 +82,20 @@ export function RaceView({ race, motion, order, onDone, ticketPanel }: Props) {
     const lastFinish = Math.max(...motion.finish);
     // スタート直後の横の位置（ゲート・発走位置・コース）
     const startLat = race.runners.map((_, i) =>
-      race.kind === 'horse' ? 0.8 + i * 1.25 : race.kind === 'keirin' ? 0.5 + i * 0.75 : 4 + i * 6.5,
+      race.kind === 'horse'
+        ? 0.8 + i * 1.25
+        : race.kind === 'keirin'
+          ? 0.5 + i * 0.75
+          : 4 + i * 6.5,
     );
-    const seedish = (i: number) => ((Math.sin(race.seed * 0.001 + i * 12.9898) * 43758.5453) % 1 + 1) % 1;
+    const seedish = (i: number) =>
+      (((Math.sin(race.seed * 0.001 + i * 12.9898) * 43758.5453) % 1) + 1) % 1;
     const railLat = race.runners.map((r, i) =>
-      race.kind === 'horse' ? 0.9 + seedish(i) * 1.2 + (r.style === '追込' ? 1.5 : 0) : race.kind === 'keirin' ? 0.55 : 3 + seedish(i) * 3,
+      race.kind === 'horse'
+        ? 0.9 + seedish(i) * 1.2 + (r.style === '追込' ? 1.5 : 0)
+        : race.kind === 'keirin'
+          ? 0.55
+          : 3 + seedish(i) * 3,
     );
     const packer = new Packer(startLat);
     let t = -PRE;
@@ -92,7 +115,8 @@ export function RaceView({ race, motion, order, onDone, ticketPanel }: Props) {
       // 実況アナウンサーの声（速めに、ゴールは少し高く）
       speak(text, { rate: 1.3, pitch: key === 'goal' ? 1.2 : 1.05, interrupt: key === 'goal' });
     };
-    const name = (i: number) => `${race.runners[i].no}番${race.kind === 'horse' ? race.runners[i].name : race.runners[i].name.split(' ')[0]}`;
+    const name = (i: number) =>
+      `${race.runners[i].no}番${race.kind === 'horse' ? race.runners[i].name : race.runners[i].name.split(' ')[0]}`;
     const boatName = (i: number) => `${race.runners[i].no}号艇`;
     const who = race.kind === 'boat' ? boatName : name;
 
@@ -136,7 +160,9 @@ export function RaceView({ race, motion, order, onDone, ticketPanel }: Props) {
       mctx.strokeStyle = 'rgba(255,255,255,0.75)';
       mctx.lineWidth = 2;
       mctx.beginPath();
-      minimapPath.forEach((p, k) => (k ? mctx.lineTo(ox + p.x * ms, oy + p.y * ms) : mctx.moveTo(ox + p.x * ms, oy + p.y * ms)));
+      minimapPath.forEach((p, k) =>
+        k ? mctx.lineTo(ox + p.x * ms, oy + p.y * ms) : mctx.moveTo(ox + p.x * ms, oy + p.y * ms),
+      );
       mctx.stroke();
       const g = pointAt(c, c.finishP, c.width / 2);
       mctx.fillStyle = '#e53935';
@@ -174,11 +200,14 @@ export function RaceView({ race, motion, order, onDone, ticketPanel }: Props) {
       // 大きく時間が飛んだときは少しずつ詰める
       const steps = Math.max(1, Math.ceil(dt / 0.05));
       let lat = packer.lateral;
-      for (let s = 0; s < steps; s++) lat = packer.update(dt / steps, dist, pref, pack, c.width - 1.2);
+      for (let s = 0; s < steps; s++)
+        lat = packer.update(dt / steps, dist, pref, pack, c.width - 1.2);
       const pos = race.runners.map((_, i) => pointAt(c, courseP(c, dist[i]), lat[i]));
       const standings = race.runners
         .map((r) => r.index)
-        .sort((a, b) => (dist[a] >= L && dist[b] >= L ? motion.finish[a] - motion.finish[b] : dist[b] - dist[a]));
+        .sort((a, b) =>
+          dist[a] >= L && dist[b] >= L ? motion.finish[a] - motion.finish[b] : dist[b] - dist[a],
+        );
       const lead = standings[0];
       const leadD = dist[lead];
 
@@ -211,11 +240,20 @@ export function RaceView({ race, motion, order, onDone, ticketPanel }: Props) {
       if (t >= 0) {
         if (race.kind === 'horse') {
           say('start', 'ゲートが開いて、各馬いっせいにスタートしました！');
-          if (leadD > 250) say('early', `先行争い。先頭は ${who(lead)}、続いて ${standings.slice(1, 3).map(who).join('、')}`);
-          if (leadD > L * 0.5 && L >= 1400) say('half', `半分を通過。先頭は ${who(lead)}、続いて ${standings.slice(1, 3).map(who).join('、')}`);
+          if (leadD > 250)
+            say(
+              'early',
+              `先行争い。先頭は ${who(lead)}、続いて ${standings.slice(1, 3).map(who).join('、')}`,
+            );
+          if (leadD > L * 0.5 && L >= 1400)
+            say(
+              'half',
+              `半分を通過。先頭は ${who(lead)}、続いて ${standings.slice(1, 3).map(who).join('、')}`,
+            );
           const inStretch = remain < c.finishP + 2 && remain > 0;
           if (inStretch) say('stretch', `最後の直線に入りました！ 先頭は ${who(lead)}！`);
-          if (remain < 200 && remain > 0) say('200', `残り200！ ${who(lead)} 先頭、${who(standings[1])} が迫る！`);
+          if (remain < 200 && remain > 0)
+            say('200', `残り200！ ${who(lead)} 先頭、${who(standings[1])} が迫る！`);
         } else if (race.kind === 'keirin') {
           say('start', '号砲一発、スタートしました。誘導員の後ろに並びます');
           if (leadD > 150) {
@@ -224,17 +262,28 @@ export function RaceView({ race, motion, order, onDone, ticketPanel }: Props) {
           }
           if (bellAt >= 0) say('bell', '打鐘！ ジャンが鳴りました！ 残り1周半');
           if (remain < 400 && remain > 0) say('home', `最終ホーム！ 先頭は ${who(lead)}`);
-          if (remain < 220 && remain > 0) say('back', `最終バック！ ${who(lead)} 先頭、${who(standings[1])} が番手から！`);
+          if (remain < 220 && remain > 0)
+            say('back', `最終バック！ ${who(lead)} 先頭、${who(standings[1])} が番手から！`);
           if (remain < 80 && remain > 0) say('4c', `4コーナーを回って直線！ ${top3}`);
         } else {
           if (t > 0.4) {
-            const best = race.runners.map((r) => r.index).sort((a, b) => motion.st[a] - motion.st[b])[0];
-            say('start', `スタート！ ${who(best)} トップスタート（ST .${String(Math.round(motion.st[best] * 100)).padStart(2, '0')}）`);
+            const best = race.runners
+              .map((r) => r.index)
+              .sort((a, b) => motion.st[a] - motion.st[b])[0];
+            say(
+              'start',
+              `スタート！ ${who(best)} トップスタート（ST .${String(Math.round(motion.st[best] * 100)).padStart(2, '0')}）`,
+            );
           }
           const firstTurn = c.straight - c.finishP + Math.PI * c.radius + 15;
-          if (leadD > firstTurn) say('1M', `1周1マーク、${who(lead)} が先頭に立ちました。2番手 ${who(standings[1])}`);
+          if (leadD > firstTurn)
+            say('1M', `1周1マーク、${who(lead)} が先頭に立ちました。2番手 ${who(standings[1])}`);
           for (let lap = 2; lap <= (race.laps ?? 3); lap++) {
-            if (leadD > (lap - 1) * c.circumference) say(`lap${lap}`, lap === race.laps ? `最終周回！ 先頭 ${who(lead)}` : `${lap}周目、${top3}`);
+            if (leadD > (lap - 1) * c.circumference)
+              say(
+                `lap${lap}`,
+                lap === race.laps ? `最終周回！ 先頭 ${who(lead)}` : `${lap}周目、${top3}`,
+              );
           }
         }
       }
@@ -262,7 +311,11 @@ export function RaceView({ race, motion, order, onDone, ticketPanel }: Props) {
           clock: raceTime(Math.max(0, Math.min(t, motion.finish[order[0]]))),
           remain: remainText,
           standings,
-          bell: race.kind === 'keirin' && bellAt >= 0 && t - bellAt < 4 * speedRef.current && remain > 0,
+          bell:
+            race.kind === 'keirin' &&
+            bellAt >= 0 &&
+            t - bellAt < 4 * speedRef.current &&
+            remain > 0,
         });
       }
 
@@ -286,20 +339,31 @@ export function RaceView({ race, motion, order, onDone, ticketPanel }: Props) {
   useEffect(() => {
     const el = viewRef.current;
     if (!el) return;
-    const doc = document as Document & { webkitFullscreenElement?: Element; webkitExitFullscreen?: () => void };
-    const fe = el as unknown as { requestFullscreen?: () => Promise<void>; webkitRequestFullscreen?: () => Promise<void> };
+    const doc = document as Document & {
+      webkitFullscreenElement?: Element;
+      webkitExitFullscreen?: () => void;
+    };
+    const fe = el as unknown as {
+      requestFullscreen?: () => Promise<void>;
+      webkitRequestFullscreen?: () => Promise<void>;
+    };
     const req = fe.requestFullscreen ?? fe.webkitRequestFullscreen;
     const current = doc.fullscreenElement ?? doc.webkitFullscreenElement;
     if (full && !current && req) {
       Promise.resolve()
         .then(() => req.call(el))
-        .then(() => (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> })?.lock?.('landscape'))
+        .then(() =>
+          (
+            screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }
+          )?.lock?.('landscape'),
+        )
         .catch(() => undefined);
     } else if (!full && current === el) {
       (doc.exitFullscreen ?? doc.webkitExitFullscreen)?.call(doc);
     }
     const onChange = () => {
-      if (!(doc.fullscreenElement ?? doc.webkitFullscreenElement) && fullRef.current && req) setFull(false);
+      if (!(doc.fullscreenElement ?? doc.webkitFullscreenElement) && fullRef.current && req)
+        setFull(false);
     };
     document.addEventListener('fullscreenchange', onChange);
     document.addEventListener('webkitfullscreenchange', onChange);
@@ -311,7 +375,8 @@ export function RaceView({ race, motion, order, onDone, ticketPanel }: Props) {
   useEffect(
     () => () => {
       const doc = document as Document & { webkitFullscreenElement?: Element };
-      if ((doc.fullscreenElement ?? doc.webkitFullscreenElement) === viewRef.current) void document.exitFullscreen?.().catch(() => undefined);
+      if ((doc.fullscreenElement ?? doc.webkitFullscreenElement) === viewRef.current)
+        void document.exitFullscreen?.().catch(() => undefined);
     },
     [],
   );
@@ -320,24 +385,50 @@ export function RaceView({ race, motion, order, onDone, ticketPanel }: Props) {
   return (
     <div className={`race-view${full ? ' full' : ''}`} ref={viewRef}>
       <div className="race-hud">
-        <b>{race.venue} {race.no}R</b>
-        <span className="race-title">{race.name}　{race.surface ?? ''}{race.distance}m</span>
+        <b>
+          {race.venue} {race.no}R
+        </b>
+        <span className="race-title">
+          {race.name}　{race.surface ?? ''}
+          {race.distance}m
+        </span>
         <span className="race-clock">{hud.clock}</span>
         <span className="race-remain">{hud.remain}</span>
-        {ticketPanel && <button className="race-tickets-toggle" aria-expanded={showTickets} onClick={()=>setShowTickets(!showTickets)}>{iconText("🎟 購入した券を見る")}</button>}
+        {ticketPanel && (
+          <button
+            className="race-tickets-toggle"
+            aria-expanded={showTickets}
+            onClick={() => setShowTickets(!showTickets)}
+          >
+            {iconText('🎟 購入した券を見る')}
+          </button>
+        )}
       </div>
-      {showTickets && <section className="race-ticket-drawer" aria-label="購入した券"><button className="btn small" onClick={()=>setShowTickets(false)}>閉じる</button>{ticketPanel}</section>}
+      {showTickets && (
+        <section className="race-ticket-drawer" aria-label="購入した券">
+          <button className="btn small" onClick={() => setShowTickets(false)}>
+            閉じる
+          </button>
+          {ticketPanel}
+        </section>
+      )}
       <div className="race-screen" ref={wrapRef}>
         <Race3D race={race} course={motion.course} sim={sim} height={full ? '100%' : height} />
-        <button className="race-full-btn" onClick={() => setFull(!full)} aria-label={full ? '全画面をやめる' : '全画面で見る'}>
+        <button
+          className="race-full-btn"
+          onClick={() => setFull(!full)}
+          aria-label={full ? '全画面をやめる' : '全画面で見る'}
+        >
           {iconText(full ? '✕ 戻る' : '⛶ 全画面')}
         </button>
         <canvas className="race-mini" ref={miniRef} aria-hidden />
-        {hud.bell && <div className="race-bell">{iconText("🔔 打鐘")}</div>}
+        {hud.bell && <div className="race-bell">{iconText('🔔 打鐘')}</div>}
       </div>
       <div className="race-calls" aria-live="polite">
         {calls.slice(0, 2).map((c, k) => (
-          <div key={c.key} className={k === 0 ? 'now' : 'prev'}>{iconText(c.text)}</div>
+          <div key={c.key} className={k === 0 ? 'now' : 'prev'}>
+            {iconText(c.text)}
+          </div>
         ))}
       </div>
       <div className="race-strip">
@@ -347,7 +438,10 @@ export function RaceView({ race, motion, order, onDone, ticketPanel }: Props) {
           return (
             <span key={i} className="strip-item">
               <small>{k + 1}</small>
-              <span className="badge" style={race.kind === 'horse' ? undefined : { background: col.bg, color: col.fg }}>
+              <span
+                className="badge"
+                style={race.kind === 'horse' ? undefined : { background: col.bg, color: col.fg }}
+              >
                 {race.runners[i].no}
               </span>
             </span>
@@ -357,14 +451,29 @@ export function RaceView({ race, motion, order, onDone, ticketPanel }: Props) {
       <div className="row race-controls">
         <span className="muted">速さ</span>
         {SPEEDS.map((s) => (
-          <button key={s} className={`btn small${s === speed ? ' on' : ''}`} onClick={() => setSpeed(s)} aria-label="閉じる">{iconText("×")}{s}
+          <button
+            key={s}
+            className={`btn small${s === speed ? ' on' : ''}`}
+            onClick={() => setSpeed(s)}
+            aria-label="閉じる"
+          >
+            {iconText('×')}
+            {s}
           </button>
         ))}
-        <button className={`btn small${overview ? ' on' : ''}`} onClick={() => setOverview(!overview)}>
+        <button
+          className={`btn small${overview ? ' on' : ''}`}
+          onClick={() => setOverview(!overview)}
+        >
           {overview ? '中継に戻す' : 'コース全体を見る'}
         </button>
-        <button className="btn small" onClick={() => (skipRef.current = true)}>結果まで飛ばす</button>
-        <span className="muted">{iconText(cfg.icon)}{iconText(" 実際の時計で再生すると ×1")}</span>
+        <button className="btn small" onClick={() => (skipRef.current = true)}>
+          結果まで飛ばす
+        </button>
+        <span className="muted">
+          {iconText(cfg.icon)}
+          {iconText(' 実際の時計で再生すると ×1')}
+        </span>
       </div>
     </div>
   );

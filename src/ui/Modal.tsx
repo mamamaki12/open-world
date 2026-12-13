@@ -16,9 +16,17 @@ interface Props<T extends string> {
   className?: string;
 }
 
-export function Modal<T extends string>({ title, onClose, tabs, tab, onTab, children, className }: Props<T>) {
-  const reconnecting = useSession(s => s.status === 'reconnecting');
-  const networkMessage = useSession(s => s.message);
+export function Modal<T extends string>({
+  title,
+  onClose,
+  tabs,
+  tab,
+  onTab,
+  children,
+  className,
+}: Props<T>) {
+  const reconnecting = useSession((s) => s.status === 'reconnecting');
+  const networkMessage = useSession((s) => s.message);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -33,14 +41,32 @@ export function Modal<T extends string>({ title, onClose, tabs, tab, onTab, chil
           <div className="modal-title">{iconText(title)}</div>
           <div className="modal-tabs">
             {tabs.map((t) => (
-              <button key={t.id} className={`tool${t.id === tab ? ' on' : ''}`} onClick={() => onTab(t.id)} title={t.icon ? t.label : undefined}>
-                {t.icon ? <IconLabel icon={t.icon} text={t.label} short={t.short} /> : iconText(t.label)}
+              <button
+                key={t.id}
+                className={`tool${t.id === tab ? ' on' : ''}`}
+                onClick={() => onTab(t.id)}
+                title={t.icon ? t.label : undefined}
+              >
+                {t.icon ? (
+                  <IconLabel icon={t.icon} text={t.label} short={t.short} />
+                ) : (
+                  iconText(t.label)
+                )}
               </button>
             ))}
           </div>
-          <button className="tool close" onClick={onClose} aria-label="閉じる" title="閉じる"><IconLabel icon="close" text="閉じる" pcIcon /></button>
+          <button className="tool close" onClick={onClose} aria-label="閉じる" title="閉じる">
+            <IconLabel icon="close" text="閉じる" pcIcon />
+          </button>
         </div>
-        <div className="modal-body">{reconnecting && <p className="modal-network-warning" role="status">{networkMessage}</p>}{children}</div>
+        <div className="modal-body">
+          {reconnecting && (
+            <p className="modal-network-warning" role="status">
+              {networkMessage}
+            </p>
+          )}
+          {children}
+        </div>
       </div>
     </div>
   );

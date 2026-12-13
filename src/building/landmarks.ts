@@ -31,7 +31,12 @@ export const CASINO = {
 };
 
 /** 入口前の広場（道路から入口まで） */
-export const CASINO_PLAZA: Box = { x0: CASINO.x0 - 2, x1: CASINO.x1 + 2, z0: lotD + 6.2, z1: CASINO.z0 };
+export const CASINO_PLAZA: Box = {
+  x0: CASINO.x0 - 2,
+  x1: CASINO.x1 + 2,
+  z0: lotD + 6.2,
+  z1: CASINO.z0,
+};
 
 const PILLAR = 0.25;
 /** 西の商店街の不動産屋。入口は道路側（-Z）。 */
@@ -54,13 +59,23 @@ export const CASINO_PLANTERS: Box[] = [-1, 1].map((s) => {
 
 /** 歩くときにぶつかるもの */
 export const LANDMARK_COLLIDERS: Box[] = [
-  ...[-1, 1].map(side => ({ x0: CASINO.door.x + side * 9 - 1.15, x1: CASINO.door.x + side * 9 + 1.15, z0: CASINO.z0 - 2.75, z1: CASINO.z0 - 0.45 })),
+  ...[-1, 1].map((side) => ({
+    x0: CASINO.door.x + side * 9 - 1.15,
+    x1: CASINO.door.x + side * 9 + 1.15,
+    z0: CASINO.z0 - 2.75,
+    z1: CASINO.z0 - 0.45,
+  })),
   { x0: ESTATE.x0, x1: ESTATE.x1, z0: ESTATE.z0, z1: ESTATE.z1 },
   { x0: CASINO.x0, x1: CASINO.x1, z0: CASINO.z0, z1: CASINO.z1 },
   ...BOUTIQUE_IDS.map((id) => ({ ...BOUTIQUES[id] })),
   { x0: SALON.x0, x1: SALON.x1, z0: SALON.z0, z1: SALON.z1 },
   ...CASINO_PLANTERS,
-  ...CASINO_PILLARS.map((p) => ({ x0: p.x - PILLAR, x1: p.x + PILLAR, z0: p.z - PILLAR, z1: p.z + PILLAR })),
+  ...CASINO_PILLARS.map((p) => ({
+    x0: p.x - PILLAR,
+    x1: p.x + PILLAR,
+    z0: p.z - PILLAR,
+    z1: p.z + PILLAR,
+  })),
 ];
 
 /** 施設にめり込んだら、いちばん近い辺の外へ押し戻す */
@@ -86,13 +101,22 @@ export function resolveLandmarks(p: Vec2, radius = PLAYER.radius): Vec2 {
 
 /** カジノの入口の前に立っているか（ここで「入る」ができる） */
 export function atCasinoDoor(x: number, z: number, y = 0): boolean {
-  return Math.abs(y) < 0.6 && Math.abs(x - CASINO.door.x) < CASINO.door.width / 2 + 0.6 && z > CASINO.z0 - 2.4 && z <= CASINO.z0 + 0.01;
+  return (
+    Math.abs(y) < 0.6 &&
+    Math.abs(x - CASINO.door.x) < CASINO.door.width / 2 + 0.6 &&
+    z > CASINO.z0 - 2.4 &&
+    z <= CASINO.z0 + 0.01
+  );
 }
 
 export function atEstateDoor(x: number, z: number, y = 0): boolean {
-  return Math.abs(y) < 0.6 && Math.abs(x - ESTATE.door.x) < ESTATE.door.width / 2 + 0.6 && z > ESTATE.z0 - 2.4 && z <= ESTATE.z0 + 0.01;
+  return (
+    Math.abs(y) < 0.6 &&
+    Math.abs(x - ESTATE.door.x) < ESTATE.door.width / 2 + 0.6 &&
+    z > ESTATE.z0 - 2.4 &&
+    z <= ESTATE.z0 + 0.01
+  );
 }
 
 /** 「カジノへ行く」で立つ場所：入口の少し手前で、入口を向く */
 export const CASINO_ARRIVAL = { x: CASINO.door.x, z: CASINO.z0 - 1.6, yaw: Math.PI };
-

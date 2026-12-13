@@ -8,5 +8,10 @@ export function StableCarModel({ car }: { car: OwnedCar }) {
   const pose = useRef({ ...car });
   Object.assign(pose.current, car);
   const appearance = JSON.stringify([car.model, car.color, car.mods]);
-  return useMemo(() => <CarModel def={getCar(car.model)!} color={car.color} mods={car.mods} pose={pose.current}/>, [appearance]);
+  return useMemo(
+    () => (
+      <CarModel def={getCar(car.model)!} color={car.color} mods={car.mods} pose={pose.current} />
+    ),
+    [appearance],
+  );
 }

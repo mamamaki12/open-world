@@ -2,7 +2,11 @@
 import { create } from 'zustand';
 
 export type GraphicsQuality = 'high' | 'medium' | 'low';
-export const GRAPHICS_LABEL: Record<GraphicsQuality, string> = { high: '高', medium: '中', low: '低' };
+export const GRAPHICS_LABEL: Record<GraphicsQuality, string> = {
+  high: '高',
+  medium: '中',
+  low: '低',
+};
 const KEY = 'open-world:graphics';
 
 export interface GraphicsSettings {
@@ -23,9 +27,33 @@ export interface GraphicsSettings {
 }
 
 export const GRAPHICS: Record<GraphicsQuality, GraphicsSettings> = {
-  high: { dpr: [1, 2], shadowSize: 2048, envResolution: 256, lod: 'pc', lights: 8, precipitation: 1, maxFps: 0 },
-  medium: { dpr: [1, 1.5], shadowSize: 1024, envResolution: 128, lod: 'mobile', lights: 8, precipitation: 0.5, maxFps: 0 },
-  low: { dpr: 0.75, shadowSize: 0, envResolution: 64, lod: 'low', lights: 8, precipitation: 0.25, maxFps: 30 },
+  high: {
+    dpr: [1, 2],
+    shadowSize: 2048,
+    envResolution: 256,
+    lod: 'pc',
+    lights: 8,
+    precipitation: 1,
+    maxFps: 0,
+  },
+  medium: {
+    dpr: [1, 1.5],
+    shadowSize: 1024,
+    envResolution: 128,
+    lod: 'mobile',
+    lights: 8,
+    precipitation: 0.5,
+    maxFps: 0,
+  },
+  low: {
+    dpr: 0.75,
+    shadowSize: 0,
+    envResolution: 64,
+    lod: 'low',
+    lights: 8,
+    precipitation: 0.25,
+    maxFps: 30,
+  },
 };
 
 import { isTouchDevice } from '../ui/useTouchDevice';
@@ -33,7 +61,11 @@ import { isTouchDevice } from '../ui/useTouchDevice';
 /** 自動テスト（Playwright など）では今までどおり（PC＝高・スマホ＝中、自動で下げない）。?gfxAuto=1 で自動を試せる */
 function legacyDefaults(): boolean {
   if (typeof navigator === 'undefined' || !navigator.webdriver) return false;
-  try { return new URLSearchParams(location.search).get('gfxAuto') !== '1'; } catch { return true; }
+  try {
+    return new URLSearchParams(location.search).get('gfxAuto') !== '1';
+  } catch {
+    return true;
+  }
 }
 
 /** 自動のときの最初の画質：PC もスマホも中（PC の高は重いため） */
@@ -47,7 +79,9 @@ function loadSaved(): GraphicsQuality | null {
   try {
     const v = localStorage.getItem(KEY);
     if (v === 'high' || v === 'medium' || v === 'low') return v;
-  } catch { /* 保存できない環境でも遊べる */ }
+  } catch {
+    /* 保存できない環境でも遊べる */
+  }
   return null;
 }
 
@@ -67,11 +101,19 @@ export const useGraphics = create<GraphicsState>((set, get) => ({
   quality: saved ?? defaultQuality(),
   auto: saved === null && !legacyDefaults(),
   setQuality: (quality) => {
-    try { localStorage.setItem(KEY, quality); } catch { /* 保存できなくても今回は変える */ }
+    try {
+      localStorage.setItem(KEY, quality);
+    } catch {
+      /* 保存できなくても今回は変える */
+    }
     set({ quality, auto: false });
   },
   setAuto: () => {
-    try { localStorage.setItem(KEY, 'auto'); } catch { /* 同上 */ }
+    try {
+      localStorage.setItem(KEY, 'auto');
+    } catch {
+      /* 同上 */
+    }
     set({ quality: defaultQuality(), auto: true });
   },
   stepDown: () => {
@@ -89,7 +131,9 @@ export function autoMinFps(): number {
   try {
     const v = Number(new URLSearchParams(location.search).get('gfxMinFps'));
     if (v > 0) return v;
-  } catch { /* 既定値を使う */ }
+  } catch {
+    /* 既定値を使う */
+  }
   return AUTO_MIN_FPS;
 }
 

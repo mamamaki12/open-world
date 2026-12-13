@@ -54,7 +54,16 @@ export function planClimb(house: House, passage: WindowPassage, start: Point3): 
   const dz = passage.z + nz * out;
   const dy = surfaceHeight(house, dx, dz, passage.sillY);
   const drop = passage.sillY - dy;
-  return { passage, yaw, start, stand, perch, dest: { x: dx, y: dy, z: dz }, drop, leap: drop > LEAP_DROP };
+  return {
+    passage,
+    yaw,
+    start,
+    stand,
+    perch,
+    dest: { x: dx, y: dy, z: dz },
+    drop,
+    leap: drop > LEAP_DROP,
+  };
 }
 
 const clamp01 = (v: number) => Math.min(Math.max(v, 0), 1);
@@ -84,7 +93,12 @@ export interface ClimbFrame {
 
 /** 動きの全体の長さ（飛び降りる場合は飛び出すまで） */
 export function climbDuration(plan: ClimbPlan): number {
-  return CLIMB_TIME.approach + CLIMB_TIME.climb + (plan.leap ? CLIMB_TIME.perchHigh : CLIMB_TIME.perch) + (plan.leap ? 0 : CLIMB_TIME.hop);
+  return (
+    CLIMB_TIME.approach +
+    CLIMB_TIME.climb +
+    (plan.leap ? CLIMB_TIME.perchHigh : CLIMB_TIME.perch) +
+    (plan.leap ? 0 : CLIMB_TIME.hop)
+  );
 }
 
 /** 経過時間 t 秒の体の位置としぐさ。飛び降りでは最後に phase 'leap' を返す */
@@ -110,7 +124,10 @@ export function climbFrame(plan: ClimbPlan, t: number): ClimbFrame {
     // 少し沈んでから体を引き上げ、遅れて前へ乗り出す
     const up = ease((u - 0.12) / 0.7);
     const fwd = ease((u - 0.35) / 0.65);
-    const y = lerp(stand.y, perch.y, up) + Math.sin(Math.PI * up) * 0.1 - (u < 0.12 ? Math.sin((u / 0.12) * Math.PI) * 0.04 : 0);
+    const y =
+      lerp(stand.y, perch.y, up) +
+      Math.sin(Math.PI * up) * 0.1 -
+      (u < 0.12 ? Math.sin((u / 0.12) * Math.PI) * 0.04 : 0);
     return {
       phase: 'climb',
       pos: { x: lerp(stand.x, perch.x, fwd), y, z: lerp(stand.z, perch.z, fwd) },

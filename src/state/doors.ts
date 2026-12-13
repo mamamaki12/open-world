@@ -45,9 +45,11 @@ export const useDoors = create<DoorsState>((set, get) => ({
   setAtCasino: (atCasino) => {
     if (get().atCasino !== atCasino) set({ atCasino });
   },
-  setAtEstate: (atEstate) => { if (get().atEstate !== atEstate) set({ atEstate }); },
-  closeAll: () => set({ open: {}, target: null, climb: null, climbing: false, atCasino: false, atEstate: false }),
+  setAtEstate: (atEstate) => {
+    if (get().atEstate !== atEstate) set({ atEstate });
+  },
+  closeAll: () =>
+    set({ open: {}, target: null, climb: null, climbing: false, atCasino: false, atEstate: false }),
 }));
 
 export const isDoorOpen = (id: string) => id in useDoors.getState().open;
-

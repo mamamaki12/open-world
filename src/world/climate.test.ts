@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { DAY_MS, SEASON_MS, WEATHER_MS, climateAt, climateMarketFactor, seasonAt, weatherAt } from './climate';
+import {
+  DAY_MS,
+  SEASON_MS,
+  WEATHER_MS,
+  climateAt,
+  climateMarketFactor,
+  seasonAt,
+  weatherAt,
+} from './climate';
 
 describe('climate', () => {
   it('同じ時刻なら誰が計算しても同じ', () => {
@@ -11,7 +19,12 @@ describe('climate', () => {
     expect(climateAt(0).night).toBe(1);
   });
   it('季節は春夏秋冬の順', () => {
-    expect([0, 1, 2, 3].map((i) => seasonAt(i * SEASON_MS + 1))).toEqual(['spring', 'summer', 'autumn', 'winter']);
+    expect([0, 1, 2, 3].map((i) => seasonAt(i * SEASON_MS + 1))).toEqual([
+      'spring',
+      'summer',
+      'autumn',
+      'winter',
+    ]);
   });
   it('雪は冬だけ、天気はいろいろ出る', () => {
     const seen = new Set<string>();

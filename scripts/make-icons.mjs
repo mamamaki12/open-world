@@ -14,7 +14,10 @@ const icons = [
 const browser = await chromium.launch();
 const page = await browser.newPage();
 for (const [name, size, src] of icons) {
-  const svg = readFileSync(dir + src, 'utf8').replace('<svg ', `<svg width="${size}" height="${size}" style="display:block" `);
+  const svg = readFileSync(dir + src, 'utf8').replace(
+    '<svg ',
+    `<svg width="${size}" height="${size}" style="display:block" `,
+  );
   await page.setViewportSize({ width: size, height: size });
   await page.setContent(`<html><body style="margin:0">${svg}</body></html>`);
   await page.screenshot({ path: dir + name, clip: { x: 0, y: 0, width: size, height: size } });

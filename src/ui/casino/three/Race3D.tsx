@@ -27,13 +27,24 @@ type Elev = (p: number, lat: number) => number;
 const flat: Elev = () => 0;
 
 /** コースに沿った帯（内側 lat0 から外側 lat1）。u はコースに沿って uvLen m ごとに 1 */
-function ribbon(c: Course, lat0: number, lat1: number, step: number, elev: Elev = flat, uvLen = 20, dy = 0.01) {
+function ribbon(
+  c: Course,
+  lat0: number,
+  lat1: number,
+  step: number,
+  elev: Elev = flat,
+  uvLen = 20,
+  dy = 0.01,
+) {
   const n = Math.ceil(c.circumference / step);
   const pos: number[] = [];
   const uv: number[] = [];
   for (let k = 0; k <= n; k++) {
     const p = (k * c.circumference) / n;
-    for (const [j, lat] of [[0, lat0], [1, lat1]] as const) {
+    for (const [j, lat] of [
+      [0, lat0],
+      [1, lat1],
+    ] as const) {
       const q = pointAt(c, p, lat);
       pos.push(q.x, elev(p, lat) + dy, q.y);
       uv.push(p / uvLen, j);
@@ -43,7 +54,15 @@ function ribbon(c: Course, lat0: number, lat1: number, step: number, elev: Elev 
 }
 
 /** コースに沿った縦の壁（柵・フェンス） */
-function wall(c: Course, lat: number, h0: number, h1: number, step: number, elev: Elev = flat, uvLen = 8) {
+function wall(
+  c: Course,
+  lat: number,
+  h0: number,
+  h1: number,
+  step: number,
+  elev: Elev = flat,
+  uvLen = 8,
+) {
   const n = Math.ceil(c.circumference / step);
   const pos: number[] = [];
   const uv: number[] = [];
@@ -64,7 +83,10 @@ function crossLine(c: Course, p: number, lat0: number, lat1: number, w: number, 
   const uv: number[] = [];
   for (let k = 0; k <= n; k++) {
     const lat = lat0 + ((lat1 - lat0) * k) / n;
-    for (const [j, dp] of [[0, -w / 2], [1, w / 2]] as const) {
+    for (const [j, dp] of [
+      [0, -w / 2],
+      [1, w / 2],
+    ] as const) {
       const q = pointAt(c, p + dp, lat);
       pos.push(q.x, elev(p + dp, lat) + 0.03, q.y);
       uv.push(k / n, j);
@@ -94,7 +116,19 @@ function strip(pos: number[], uv: number[], n: number, faceUp: boolean) {
 }
 
 /** コース上の位置に、進む向きにそろえて物を置く */
-function At({ c, p, lat, y = 0, children }: { c: Course; p: number; lat: number; y?: number; children: React.ReactNode }) {
+function At({
+  c,
+  p,
+  lat,
+  y = 0,
+  children,
+}: {
+  c: Course;
+  p: number;
+  lat: number;
+  y?: number;
+  children: React.ReactNode;
+}) {
   const pt = pointAt(c, p, lat);
   return (
     <group position={[pt.x, y, pt.y]} rotation-y={-pt.angle}>
@@ -140,10 +174,16 @@ function Trees({ points }: { points: [number, number, number][] }) {
 }
 
 /** 木を並べる場所（コースの外まわりに散らす） */
-function treeRing(c: Course, latFrom: number, count: number, seed: number, avoid?: (x: number, z: number) => boolean) {
+function treeRing(
+  c: Course,
+  latFrom: number,
+  count: number,
+  seed: number,
+  avoid?: (x: number, z: number) => boolean,
+) {
   const out: [number, number, number][] = [];
   let s = seed;
-  const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
   for (let k = 0; k < count * 3 && out.length < count; k++) {
     const p = r() * c.circumference;
     const pt = pointAt(c, p, latFrom + r() * 60);
@@ -154,7 +194,19 @@ function treeRing(c: Course, latFrom: number, count: number, seed: number, avoid
 }
 
 /** スタンド（ホームストレッチの外）：傾いた客席、屋根、柱 */
-function Grandstand({ x, z, length, depth, height }: { x: number; z: number; length: number; depth: number; height: number }) {
+function Grandstand({
+  x,
+  z,
+  length,
+  depth,
+  height,
+}: {
+  x: number;
+  z: number;
+  length: number;
+  depth: number;
+  height: number;
+}) {
   const crowd = useMemo(() => {
     const t = crowdTexture().clone();
     t.repeat.set(length / 40, 2);
@@ -166,7 +218,10 @@ function Grandstand({ x, z, length, depth, height }: { x: number; z: number; len
   const pillars = Math.max(2, Math.round(length / 30));
   return (
     <group position={[x, 0, z]}>
-      <mesh position={[0, height * 0.18 + height * 0.375, depth / 2 + 1]} rotation-x={-Math.PI / 2 + slope}>
+      <mesh
+        position={[0, height * 0.18 + height * 0.375, depth / 2 + 1]}
+        rotation-x={-Math.PI / 2 + slope}
+      >
         <planeGeometry args={[length, run]} />
         <meshStandardMaterial map={crowd} roughness={0.9} />
       </mesh>
@@ -185,7 +240,10 @@ function Grandstand({ x, z, length, depth, height }: { x: number; z: number; len
         <meshStandardMaterial color="#eeeeea" roughness={0.5} metalness={0.2} />
       </mesh>
       {Array.from({ length: pillars + 1 }, (_, k) => (
-        <mesh key={k} position={[-length / 2 + (k * length) / pillars, height / 2 + 0.6, depth + 0.6]}>
+        <mesh
+          key={k}
+          position={[-length / 2 + (k * length) / pillars, height / 2 + 0.6, depth + 0.6]}
+        >
           <boxGeometry args={[0.8, height + 1.4, 0.8]} />
           <meshStandardMaterial color="#b9b5ac" />
         </mesh>
@@ -211,7 +269,9 @@ function HorseTrack({ c, race }: { c: Course; race: Race }) {
   const geo = useMemo(
     () => ({
       track: ribbon(c, -0.8, c.width + 0.8, 3, flat, 16),
-      inner: dirtRace ? ribbon(c, c.width + 4, c.width + 22, 4, flat, 16) : ribbon(c, -16, -4, 4, flat, 16),
+      inner: dirtRace
+        ? ribbon(c, c.width + 4, c.width + 22, 4, flat, 16)
+        : ribbon(c, -16, -4, 4, flat, 16),
       innerRail: wall(c, -0.8, 0.85, 1.05, 3),
       innerSkirt: wall(c, -0.8, 0.0, 0.85, 3),
       outerRail: wall(c, c.width + 0.8, 0.85, 1.05, 3),
@@ -222,7 +282,8 @@ function HorseTrack({ c, race }: { c: Course; race: Race }) {
   );
   const posts = useMemo(() => {
     const out: { p: number; lat: number }[] = [];
-    for (let p = 0; p < c.circumference; p += 4) out.push({ p, lat: -0.8 }, { p: p + 2, lat: c.width + 0.8 });
+    for (let p = 0; p < c.circumference; p += 4)
+      out.push({ p, lat: -0.8 }, { p: p + 2, lat: c.width + 0.8 });
     return out;
   }, [c]);
   const postsRef = useRef<THREE.InstancedMesh>(null);
@@ -239,7 +300,14 @@ function HorseTrack({ c, race }: { c: Course; race: Race }) {
   }, [c, posts]);
   const fin = pointAt(c, c.finishP, c.width + 30);
   const trees = useMemo(
-    () => treeRing(c, c.width + 40, 160, 7, (x, z) => z > c.radius + c.width + 10 && Math.abs(x - fin.x) < 260),
+    () =>
+      treeRing(
+        c,
+        c.width + 40,
+        160,
+        7,
+        (x, z) => z > c.radius + c.width + 10 && Math.abs(x - fin.x) < 260,
+      ),
     [c, fin.x],
   );
   const innerTrees = useMemo(() => treeRing(c, -c.radius + 15, 40, 11), [c]);
@@ -262,7 +330,13 @@ function HorseTrack({ c, race }: { c: Course; race: Race }) {
         </mesh>
       ))}
       <mesh geometry={geo.innerSkirt}>
-        <meshStandardMaterial color="#e9f1e6" roughness={0.6} side={THREE.DoubleSide} transparent opacity={0.35} />
+        <meshStandardMaterial
+          color="#e9f1e6"
+          roughness={0.6}
+          side={THREE.DoubleSide}
+          transparent
+          opacity={0.35}
+        />
       </mesh>
       <instancedMesh ref={postsRef} args={[undefined, undefined, posts.length]}>
         <boxGeometry args={[0.12, 1, 0.12]} />
@@ -313,7 +387,13 @@ function HorseTrack({ c, race }: { c: Course; race: Race }) {
           </mesh>
         </At>
       ))}
-      <Grandstand x={fin.x} z={c.radius + c.width + 14} length={Math.min(c.straight * 0.9, 340)} depth={34} height={22} />
+      <Grandstand
+        x={fin.x}
+        z={c.radius + c.width + 14}
+        length={Math.min(c.straight * 0.9, 340)}
+        depth={34}
+        height={22}
+      />
       {/* 内馬場の池と、大型ビジョン */}
       <mesh rotation-x={-Math.PI / 2} position={[c.straight * 0.12, 0.02, -c.radius * 0.25]}>
         <circleGeometry args={[c.radius * 0.45, 48]} />
@@ -368,7 +448,10 @@ function KeirinTrack({ c, race }: { c: Course; race: Race }) {
     [c],
   );
   const fin = pointAt(c, c.finishP, c.width + 10);
-  const trees = useMemo(() => treeRing(c, c.width + 30, 70, 5, (x, z) => z > c.radius + 10 && Math.abs(x - fin.x) < 70), [c, fin.x]);
+  const trees = useMemo(
+    () => treeRing(c, c.width + 30, 70, 5, (x, z) => z > c.radius + 10 && Math.abs(x - fin.x) < 70),
+    [c, fin.x],
+  );
   return (
     <group>
       <mesh rotation-x={-Math.PI / 2} position={[0, -0.02, 0]} receiveShadow>
@@ -392,7 +475,14 @@ function KeirinTrack({ c, race }: { c: Course; race: Race }) {
         <meshStandardMaterial map={boards} roughness={0.6} side={THREE.DoubleSide} />
       </mesh>
       <mesh geometry={geo.fenceTop}>
-        <meshStandardMaterial color="#c8d0d6" metalness={0.6} roughness={0.4} side={THREE.DoubleSide} transparent opacity={0.35} />
+        <meshStandardMaterial
+          color="#c8d0d6"
+          metalness={0.6}
+          roughness={0.4}
+          side={THREE.DoubleSide}
+          transparent
+          opacity={0.35}
+        />
       </mesh>
       {/* ゴールの線と、決勝線の判定台 */}
       <mesh geometry={geo.finish}>
@@ -457,7 +547,14 @@ function Wakes({ c, sim, n }: { c: Course; sim: MutableRefObject<RaceSim>; n: nu
         const d = d0 + ((d1 - d0) * k) / steps;
         const pt = pointAt(c, courseP(c, d), s.lat[i]);
         const t = s.t - dtSim * (1 - k / steps);
-        for (const side of [-1, 1]) parts.current.push({ x: pt.x - Math.cos(pt.angle) * 1.5, z: pt.y - Math.sin(pt.angle) * 1.5, t, yaw: -pt.angle, side });
+        for (const side of [-1, 1])
+          parts.current.push({
+            x: pt.x - Math.cos(pt.angle) * 1.5,
+            z: pt.y - Math.sin(pt.angle) * 1.5,
+            t,
+            yaw: -pt.angle,
+            side,
+          });
       }
       if (steps > 0) last.current[i] = d1;
     }
@@ -486,7 +583,13 @@ function Wakes({ c, sim, n }: { c: Course; sim: MutableRefObject<RaceSim>; n: nu
   return (
     <instancedMesh ref={ref} args={[disc, undefined, MAX]} frustumCulled={false} renderOrder={2}>
       {/* 足し算で重ねる：黒くなるほど見えなくなる */}
-      <meshBasicMaterial color="#ffffff" blending={THREE.AdditiveBlending} depthWrite={false} transparent toneMapped={false} />
+      <meshBasicMaterial
+        color="#ffffff"
+        blending={THREE.AdditiveBlending}
+        depthWrite={false}
+        transparent
+        toneMapped={false}
+      />
     </instancedMesh>
   );
 }
@@ -506,7 +609,8 @@ function BoatCourse({ c, race, sim }: { c: Course; race: Race; sim: MutableRefOb
   const fin = pointAt(c, c.finishP, c.width);
   const trees = useMemo(() => {
     const out: [number, number, number][] = [];
-    for (let k = 0; k < 60; k++) out.push([-420 + k * 14 + (k % 3) * 4, -c.radius - 120 - (k % 4) * 9, 1 + (k % 5) * 0.2]);
+    for (let k = 0; k < 60; k++)
+      out.push([-420 + k * 14 + (k % 3) * 4, -c.radius - 120 - (k % 4) * 9, 1 + (k % 5) * 0.2]);
     return out;
   }, [c.radius]);
   return (
@@ -587,14 +691,25 @@ function BoatCourse({ c, race, sim }: { c: Course; race: Race; sim: MutableRefOb
 
 // ---- 中継カメラ ----
 
-const CAM: Record<Race['kind'], { side: number; up: number; back: number; ahead: number; fov: number }> = {
+const CAM: Record<
+  Race['kind'],
+  { side: number; up: number; back: number; ahead: number; fov: number }
+> = {
   horse: { side: 24, up: 8.5, back: 11, ahead: 6, fov: 34 },
   // 競輪はバンクの内側（中央の芝生）から、外の金網を背に映す
   keirin: { side: -15, up: 4.5, back: 7, ahead: 3, fov: 40 },
   boat: { side: 38, up: 15, back: 22, ahead: 10, fov: 38 },
 };
 
-function BroadcastCamera({ c, race, sim }: { c: Course; race: Race; sim: MutableRefObject<RaceSim> }) {
+function BroadcastCamera({
+  c,
+  race,
+  sim,
+}: {
+  c: Course;
+  race: Race;
+  sim: MutableRefObject<RaceSim>;
+}) {
   const { camera } = useThree();
   const look = useRef(new THREE.Vector3());
   const first = useRef(true);
@@ -638,7 +753,11 @@ function BroadcastCamera({ c, race, sim }: { c: Course; race: Race; sim: Mutable
       const fx = Math.cos(a.angle);
       const fz = Math.sin(a.angle);
       // 外側（スタンド側）の少し後ろ、高いところから見る
-      pos = new THREE.Vector3(x + nx * cfg.side - fx * cfg.back, y + cfg.up, z + nz * cfg.side - fz * cfg.back);
+      pos = new THREE.Vector3(
+        x + nx * cfg.side - fx * cfg.back,
+        y + cfg.up,
+        z + nz * cfg.side - fz * cfg.back,
+      );
       tgt = new THREE.Vector3(x + fx * cfg.ahead, y + 1, z + fz * cfg.ahead);
     }
     if (cam.fov !== cfg.fov) {
@@ -657,14 +776,37 @@ function BroadcastCamera({ c, race, sim }: { c: Course; race: Race; sim: Mutable
 // ---- 全体 ----
 
 /** 騎手の勝負服（馬主ごとの色）。名前から決めるので、毎回同じ服になる */
-const SILKS = ['#c62828', '#1565c0', '#f9a825', '#2e7d32', '#6a1b9a', '#ef6c00', '#ad1457', '#00838f', '#212121', '#fafafa', '#4e342e', '#283593'];
+const SILKS = [
+  '#c62828',
+  '#1565c0',
+  '#f9a825',
+  '#2e7d32',
+  '#6a1b9a',
+  '#ef6c00',
+  '#ad1457',
+  '#00838f',
+  '#212121',
+  '#fafafa',
+  '#4e342e',
+  '#283593',
+];
 function silkOf(name: string) {
   let h = 0;
   for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return { silk: SILKS[h % SILKS.length], sleeve: SILKS[(h >>> 4) % SILKS.length] };
 }
 
-export function Race3D({ race, course, sim, height }: { race: Race; course: Course; sim: MutableRefObject<RaceSim>; height: number | string }) {
+export function Race3D({
+  race,
+  course,
+  sim,
+  height,
+}: {
+  race: Race;
+  course: Course;
+  sim: MutableRefObject<RaceSim>;
+  height: number | string;
+}) {
   const color = (i: number) => {
     const r = race.runners[i];
     return NUMBER_COLORS[(race.kind === 'horse' ? r.frame : r.no) - 1] ?? NUMBER_COLORS[0];
@@ -683,9 +825,22 @@ export function Race3D({ race, course, sim, height }: { race: Race; course: Cour
         }}
       >
         <fog attach="fog" args={['#cfe0ee', fogFar * 0.25, fogFar]} />
-        <Sky distance={4500} sunPosition={[120, 70, -160]} turbidity={6} rayleigh={1.2} mieCoefficient={0.004} mieDirectionalG={0.8} />
+        <Sky
+          distance={4500}
+          sunPosition={[120, 70, -160]}
+          turbidity={6}
+          rayleigh={1.2}
+          mieCoefficient={0.004}
+          mieDirectionalG={0.8}
+        />
         <Environment resolution={64}>
-          <Lightformer intensity={1.6} position={[0, 10, 0]} rotation-x={Math.PI / 2} scale={[40, 40, 1]} color="#dbeeff" />
+          <Lightformer
+            intensity={1.6}
+            position={[0, 10, 0]}
+            rotation-x={Math.PI / 2}
+            scale={[40, 40, 1]}
+            color="#dbeeff"
+          />
           <Lightformer intensity={0.6} position={[0, 2, 20]} scale={[60, 6, 1]} color="#fff4e0" />
         </Environment>
         <hemisphereLight args={['#d8ecff', '#5a7a44', 0.8]} />
@@ -696,12 +851,47 @@ export function Race3D({ race, course, sim, height }: { race: Race; course: Cour
         {race.runners.map((r, i) => {
           if (race.kind === 'horse') {
             const s = silkOf(r.name);
-            return <Horse key={i} course={course} sim={sim} i={i} coat={r.coat ?? '#7a4a2a'} cap={color(i).bg} silk={s.silk} sleeve={s.sleeve} no={r.no} />;
+            return (
+              <Horse
+                key={i}
+                course={course}
+                sim={sim}
+                i={i}
+                coat={r.coat ?? '#7a4a2a'}
+                cap={color(i).bg}
+                silk={s.silk}
+                sleeve={s.sleeve}
+                no={r.no}
+              />
+            );
           }
-          if (race.kind === 'keirin') return <Cyclist key={i} course={course} sim={sim} i={i} color={color(i).bg} no={r.no} tag={tagOf(i)} />;
-          return <Boat key={i} course={course} sim={sim} i={i} color={color(i).bg} no={r.no} tag={tagOf(i)} />;
+          if (race.kind === 'keirin')
+            return (
+              <Cyclist
+                key={i}
+                course={course}
+                sim={sim}
+                i={i}
+                color={color(i).bg}
+                no={r.no}
+                tag={tagOf(i)}
+              />
+            );
+          return (
+            <Boat
+              key={i}
+              course={course}
+              sim={sim}
+              i={i}
+              color={color(i).bg}
+              no={r.no}
+              tag={tagOf(i)}
+            />
+          );
         })}
-        {race.kind === 'keirin' && <Cyclist course={course} sim={sim} i={-1} color="#4a2a7a" no={0} pacer />}
+        {race.kind === 'keirin' && (
+          <Cyclist course={course} sim={sim} i={-1} color="#4a2a7a" no={0} pacer />
+        )}
         <BroadcastCamera c={course} race={race} sim={sim} />
       </Canvas>
     </div>

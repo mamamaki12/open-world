@@ -1,7 +1,15 @@
 import { iconText } from '../AppIcon';
 // スロット：3Dの台で3本のリールが回って、左から順に止まる
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CHERRY_PAY, REEL_SYMBOLS, SLOT_FACES, SLOT_PAYS, slotMultiplier, slotReturnRate, spinSlots } from '../../economy/casino';
+import {
+  CHERRY_PAY,
+  REEL_SYMBOLS,
+  SLOT_FACES,
+  SLOT_PAYS,
+  slotMultiplier,
+  slotReturnRate,
+  spinSlots,
+} from '../../economy/casino';
 import type { SlotSymbol } from '../../economy/casino';
 import { yen } from '../../economy/money';
 import { seeded } from '../../economy/rng';
@@ -52,7 +60,15 @@ function Symbol({ s }: { s: SlotSymbol }) {
 export function Slots() {
   const [bet, setBet] = useState(10_000);
   const strips = useMemo(() => [makeStrip(11), makeStrip(23), makeStrip(37)], []);
-  const reels = useRef<ReelMotion[]>(strips.map((st, i) => ({ pos: st.indexOf(['seven', 'bar', 'bell'][i] as SlotSymbol), phase: 'stop', from: 0, to: 0, t0: 0 })));
+  const reels = useRef<ReelMotion[]>(
+    strips.map((st, i) => ({
+      pos: st.indexOf(['seven', 'bar', 'bell'][i] as SlotSymbol),
+      phase: 'stop',
+      from: 0,
+      to: 0,
+      t0: 0,
+    })),
+  );
   const neighborL = useRef([{ pos: 3 }, { pos: 9 }, { pos: 14 }]);
   const neighborR = useRef([{ pos: 6 }, { pos: 1 }, { pos: 17 }]);
   const [spinning, setSpinning] = useState(false);
@@ -75,7 +91,8 @@ export function Slots() {
   const spin = () => {
     if (spinning) return;
     if (bet <= 0) return;
-    if (!useEconomy.getState().placeBet(bet, 'スロット')) return notify('賭け金が所持金を超えています');
+    if (!useEconomy.getState().placeBet(bet, 'スロット'))
+      return notify('賭け金が所持金を超えています');
     const final = spinSlots(Math.random);
     const mult = slotMultiplier(final);
     const win = Math.floor(bet * mult);
@@ -134,66 +151,109 @@ export function Slots() {
     <div className="game slots">
       {/* 横向きのスマホでは台を左、賭け金とボタンを右の列に並べる（ほかの画面では包みは無いのと同じ） */}
       <div className="casino-table-side">
-      <div className={`slot-floor${big ? ' big-win' : ''}`}>
-        <Stage camera={{ position: [0.5, 0.75, 3.3], fov: 40 }} target={[0.05, 0.42, 0]} height={460} label="スロット台">
-          {/* となりに並ぶ台（飾り） */}
-          <SlotMachine3D strips={strips} reels={neighborL} spinning={false} win={false} big={false} pulled={false} onPull={() => undefined} color="#1d3f9e" position={[-1.42, 0, -0.18]} rotationY={0.22} floor={false} />
-          <SlotMachine3D strips={strips} reels={neighborR} spinning={false} win={false} big={false} pulled={false} onPull={() => undefined} color="#5b1d8f" position={[1.42, 0, -0.18]} rotationY={-0.22} floor={false} />
-          <SlotMachine3D
-            strips={strips}
-            reels={reels}
-            spinning={spinning}
-            win={!!result && result.win > 0}
-            big={!!big}
-            pulled={lever}
-            onPull={spin}
-          />
-        </Stage>
-        <div className="slot-display">
-          {result ? (
-            result.win > 0 ? (
-              <b className="plus">{iconText("×")}{result.mult}　{yen(result.win)}</b>
+        <div className={`slot-floor${big ? ' big-win' : ''}`}>
+          <Stage
+            camera={{ position: [0.5, 0.75, 3.3], fov: 40 }}
+            target={[0.05, 0.42, 0]}
+            height={460}
+            label="スロット台"
+          >
+            {/* となりに並ぶ台（飾り） */}
+            <SlotMachine3D
+              strips={strips}
+              reels={neighborL}
+              spinning={false}
+              win={false}
+              big={false}
+              pulled={false}
+              onPull={() => undefined}
+              color="#1d3f9e"
+              position={[-1.42, 0, -0.18]}
+              rotationY={0.22}
+              floor={false}
+            />
+            <SlotMachine3D
+              strips={strips}
+              reels={neighborR}
+              spinning={false}
+              win={false}
+              big={false}
+              pulled={false}
+              onPull={() => undefined}
+              color="#5b1d8f"
+              position={[1.42, 0, -0.18]}
+              rotationY={-0.22}
+              floor={false}
+            />
+            <SlotMachine3D
+              strips={strips}
+              reels={reels}
+              spinning={spinning}
+              win={!!result && result.win > 0}
+              big={!!big}
+              pulled={lever}
+              onPull={spin}
+            />
+          </Stage>
+          <div className="slot-display">
+            {result ? (
+              result.win > 0 ? (
+                <b className="plus">
+                  {iconText('×')}
+                  {result.mult}　{yen(result.win)}
+                </b>
+              ) : (
+                <span>はずれ　また挑戦！</span>
+              )
+            ) : spinning ? (
+              <span className="blink">GOOD LUCK!</span>
             ) : (
-              <span>はずれ　また挑戦！</span>
-            )
-          ) : spinning ? (
-            <span className="blink">GOOD LUCK!</span>
-          ) : (
-            <span>BET {yen(bet)}　レバーか赤いボタンで回す</span>
+              <span>BET {yen(bet)}　レバーか赤いボタンで回す</span>
+            )}
+          </div>
+          {result && result.win > 0 && level > 0 && (
+            <WinBurst
+              key={result.id}
+              level={level}
+              amount={result.win}
+              text={level === 2 ? 'JACKPOT!!' : 'BIG WIN!'}
+            />
           )}
         </div>
-        {result && result.win > 0 && level > 0 && (
-          <WinBurst key={result.id} level={level} amount={result.win} text={level === 2 ? 'JACKPOT!!' : 'BIG WIN!'} />
-        )}
-      </div>
       </div>
       <div className="casino-side">
-      <BetInput value={bet} onChange={setBet} disabled={spinning} />
-      <div className="casino-go-bar">
-        <button className="btn casino-go big-btn" disabled={spinning || bet <= 0} onClick={spin}>
-          {spinning ? '回転中…' : 'レバーを引く'}
-        </button>
-      </div>
-      <div className="paytable-board">
-        {(Object.keys(SLOT_PAYS) as (keyof typeof SLOT_PAYS)[]).map((s) => (
-          <div key={s} className="pay-row">
-            <span className="pay-syms">
-              <Symbol s={s} />
-              <Symbol s={s} />
-              <Symbol s={s} />
-            </span>
-            <b>{iconText("×")}{iconText(SLOT_PAYS[s])}</b>
-          </div>
-        ))}
-        <div className="pay-row">
-          <span className="pay-syms">
-            <Symbol s="cherry" />
-            <small>左だけ</small>
-          </span>
-          <b>{iconText("×")}{CHERRY_PAY}</b>
+        <BetInput value={bet} onChange={setBet} disabled={spinning} />
+        <div className="casino-go-bar">
+          <button className="btn casino-go big-btn" disabled={spinning || bet <= 0} onClick={spin}>
+            {spinning ? '回転中…' : 'レバーを引く'}
+          </button>
         </div>
-        <p className="muted">還元率 {(slotReturnRate() * 100).toFixed(1)}%</p>
-      </div>
+        <div className="paytable-board">
+          {(Object.keys(SLOT_PAYS) as (keyof typeof SLOT_PAYS)[]).map((s) => (
+            <div key={s} className="pay-row">
+              <span className="pay-syms">
+                <Symbol s={s} />
+                <Symbol s={s} />
+                <Symbol s={s} />
+              </span>
+              <b>
+                {iconText('×')}
+                {iconText(SLOT_PAYS[s])}
+              </b>
+            </div>
+          ))}
+          <div className="pay-row">
+            <span className="pay-syms">
+              <Symbol s="cherry" />
+              <small>左だけ</small>
+            </span>
+            <b>
+              {iconText('×')}
+              {CHERRY_PAY}
+            </b>
+          </div>
+          <p className="muted">還元率 {(slotReturnRate() * 100).toFixed(1)}%</p>
+        </div>
       </div>
     </div>
   );

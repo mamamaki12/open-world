@@ -11,10 +11,12 @@ it('opens on a six-game lobby rather than immediately starting the last game', (
 
 it('keeps all game cards free from shared wheel and card layout classes', () => {
   const html = renderToStaticMarkup(<CasinoPanel />);
-  const buttons = [...html.matchAll(/<button\b[^>]*class="casino-game-card"[^>]*>[\s\S]*?<\/button>/g)].map(match => match[0]);
+  const buttons = [
+    ...html.matchAll(/<button\b[^>]*class="casino-game-card"[^>]*>[\s\S]*?<\/button>/g),
+  ].map((match) => match[0]);
   expect(buttons).toHaveLength(6);
   for (const label of ['スロット', 'ルーレット', 'ハイ＆ロー', '競馬', '競輪', 'ボートレース']) {
-    expect(buttons.some(button => button.includes(label))).toBe(true);
+    expect(buttons.some((button) => button.includes(label))).toBe(true);
   }
   for (const button of buttons) {
     expect(button).not.toMatch(/class="[^"]*\b(?:wheel|cards)\b/);

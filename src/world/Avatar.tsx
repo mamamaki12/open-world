@@ -10,7 +10,14 @@ import { getGarment } from '../catalog/clothes';
 import type { Outfit } from '../catalog/clothes';
 import { useWardrobe } from '../state/wardrobe';
 import { useLooks } from '../state/looks';
-import { DEFAULT_LOOKS, FACES, HAIR_COLORS, SKIN_TONES, buildWidth, getHair } from '../catalog/looks';
+import {
+  DEFAULT_LOOKS,
+  FACES,
+  HAIR_COLORS,
+  SKIN_TONES,
+  buildWidth,
+  getHair,
+} from '../catalog/looks';
 import type { HairShape, Looks } from '../catalog/looks';
 
 /** 体の寸法（m）。体は -Z が正面、原点は足もと */
@@ -116,13 +123,20 @@ export function useSmooth(): MutableRefObject<Smooth> {
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
 /** 目標へ指数的に近づける（フレームの速さによらず同じ感じになる） */
-const approach = (cur: number, goal: number, rate: number, dt: number) => cur + (goal - cur) * (1 - Math.exp(-rate * dt));
+const approach = (cur: number, goal: number, rate: number, dt: number) =>
+  cur + (goal - cur) * (1 - Math.exp(-rate * dt));
 
 /**
  * 2関節のIK。付け根から見て、前へ f・下へ down の点に先端を届かせる角度。
  * bendForward：ひざのように関節が前へ出るなら true、ひじのように後ろへ出るなら false
  */
-function twoBone(f: number, down: number, a: number, b: number, bendForward: boolean): [number, number] {
+function twoBone(
+  f: number,
+  down: number,
+  a: number,
+  b: number,
+  bendForward: boolean,
+): [number, number] {
   const d = clamp(Math.hypot(f, down), 0.05, a + b - 0.002);
   const toward = Math.atan2(f, down);
   const A = Math.acos(clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1));
@@ -215,7 +229,13 @@ export function poseRig(rig: Rig, sm: Smooth, input: PoseInput): number {
   }
 
   // ---- 上半身 ----
-  const lean = 0.035 * spd + 0.08 * run + 0.42 * crouch + 0.35 * land + 0.25 * sm.perch - 0.1 * air * clamp(input.velY, -1, 1);
+  const lean =
+    0.035 * spd +
+    0.08 * run +
+    0.42 * crouch +
+    0.35 * land +
+    0.25 * sm.perch -
+    0.1 * air * clamp(input.velY, -1, 1);
   rig.spine.rotation.set(-lean + breath * 0.012, Math.sin(p) * 0.09 * gait, sm.bank);
   rig.spine.scale.set(1 + breath * 0.008, 1, 1 + breath * 0.012);
   if (rig.head) {
@@ -264,14 +284,22 @@ const geometries = new Map<string, THREE.BufferGeometry>();
 function lathe(key: string, profile: [number, number][], segments = 24): THREE.BufferGeometry {
   const hit = geometries.get(key);
   if (hit) return hit;
-  const g = new THREE.LatheGeometry(new THREE.SplineCurve(profile.map(([r, y]) => new THREE.Vector2(r, y))).getPoints(profile.length * 6).map(p => new THREE.Vector2(Math.max(p.x, 0.0001), p.y)), segments);
+  const g = new THREE.LatheGeometry(
+    new THREE.SplineCurve(profile.map(([r, y]) => new THREE.Vector2(r, y)))
+      .getPoints(profile.length * 6)
+      .map((p) => new THREE.Vector2(Math.max(p.x, 0.0001), p.y)),
+    segments,
+  );
   g.computeVertexNormals();
   geometries.set(key, g);
   return g;
 }
 /** 着ている服から、体の各部の色と形を決める */
 export function outfitLook(outfit: Outfit) {
-  const top = getGarment(outfit.top), bottom = getGarment(outfit.bottom), shoes = getGarment(outfit.shoes), hat = getGarment(outfit.hat);
+  const top = getGarment(outfit.top),
+    bottom = getGarment(outfit.bottom),
+    shoes = getGarment(outfit.shoes),
+    hat = getGarment(outfit.hat);
   return {
     top: top?.color ?? '#3e6fa8',
     topStyle: top?.style ?? 'tee',
@@ -286,139 +314,548 @@ export function outfitLook(outfit: Outfit) {
 }
 
 /** The animation groups stay unchanged; continuous skinned limbs follow their joints. */
-export function AvatarModel({rig,children,outfit,looks,mannequin=false}:{rig:MutableRefObject<Rig>;children?:ReactNode;outfit?:Outfit;looks?:Looks;mannequin?:boolean}) {
-  const worn=useWardrobe(s=>s.outfit),mine=useLooks(s=>s.looks),look=outfitLook(outfit??worn),r=rig.current;
-  const me=mannequin?DEFAULT_LOOKS:looks??mine,female=me.sex==='f',bw=buildWidth(me.build),face=FACES[me.face]??FACES[0];
+export function AvatarModel({
+  rig,
+  children,
+  outfit,
+  looks,
+  mannequin = false,
+}: {
+  rig: MutableRefObject<Rig>;
+  children?: ReactNode;
+  outfit?: Outfit;
+  looks?: Looks;
+  mannequin?: boolean;
+}) {
+  const worn = useWardrobe((s) => s.outfit),
+    mine = useLooks((s) => s.looks),
+    look = outfitLook(outfit ?? worn),
+    r = rig.current;
+  const me = mannequin ? DEFAULT_LOOKS : (looks ?? mine),
+    female = me.sex === 'f',
+    bw = buildWidth(me.build),
+    face = FACES[me.face] ?? FACES[0];
   /** 肩幅：女性は肩を少し狭く。体型で全体の幅を変える */
-  const sw=bw*(female?.92:1),hw=bw;
-  const skin=plainMaterial(mannequin?'#ece8e0':SKIN_TONES[me.skin]??SKIN_TONES[1],'none',{roughness:.65});
-  const shirt=plainMaterial(look.top,'none',{roughness:look.topStyle==='knit'||look.topStyle==='hoodie'?1:.85});
-  const accent=plainMaterial(look.topAccent,'none',{roughness:.85});
-  const pants=plainMaterial(look.bottom,'none',{roughness:.9});
-  const hair=plainMaterial(HAIR_COLORS[me.hairColor]?.color??'#2a221d','none',{roughness:.9});
-  const shoe=plainMaterial(look.shoe,'none',{roughness:look.shoeStyle==='leather'?.3:.7});
-  const sole=plainMaterial(look.shoeStyle==='leather'?'#1a1310':look.shoeAccent??'#d9d6cf','none',{roughness:.8});
-  const eye=plainMaterial('#252222'),lip=plainMaterial(female?'#c46f6a':'#c98f7c');
-  const hatMat=look.hat?plainMaterial(look.hat.color):null,hatBand=look.hat?plainMaterial(look.hat.accent):null;
-  const outer=look.topStyle==='jacket'||look.topStyle==='coat',coat=look.topStyle==='coat',hood=look.topStyle==='hoodie';
-  const volume=outer?1.14:hood?1.12:1.04;
-  const topProfile:[number,number][]=[
-    [coat?.212:.192,coat?-.375:-.125],[coat?.22:.198,coat?-.37:-.12],[coat?.22:.198,coat?-.35:-.10],[coat?.218:.195,coat?-.33:-.08],
-    [.19,-.04],[.184,.1],[.19,.26],[.197,.38],[.19,.425],[.151,.465],[.07,.49],[.051,.495]
+  const sw = bw * (female ? 0.92 : 1),
+    hw = bw;
+  const skin = plainMaterial(
+    mannequin ? '#ece8e0' : (SKIN_TONES[me.skin] ?? SKIN_TONES[1]),
+    'none',
+    { roughness: 0.65 },
+  );
+  const shirt = plainMaterial(look.top, 'none', {
+    roughness: look.topStyle === 'knit' || look.topStyle === 'hoodie' ? 1 : 0.85,
+  });
+  const accent = plainMaterial(look.topAccent, 'none', { roughness: 0.85 });
+  const pants = plainMaterial(look.bottom, 'none', { roughness: 0.9 });
+  const hair = plainMaterial(HAIR_COLORS[me.hairColor]?.color ?? '#2a221d', 'none', {
+    roughness: 0.9,
+  });
+  const shoe = plainMaterial(look.shoe, 'none', {
+    roughness: look.shoeStyle === 'leather' ? 0.3 : 0.7,
+  });
+  const sole = plainMaterial(
+    look.shoeStyle === 'leather' ? '#1a1310' : (look.shoeAccent ?? '#d9d6cf'),
+    'none',
+    { roughness: 0.8 },
+  );
+  const eye = plainMaterial('#252222'),
+    lip = plainMaterial(female ? '#c46f6a' : '#c98f7c');
+  const hatMat = look.hat ? plainMaterial(look.hat.color) : null,
+    hatBand = look.hat ? plainMaterial(look.hat.accent) : null;
+  const outer = look.topStyle === 'jacket' || look.topStyle === 'coat',
+    coat = look.topStyle === 'coat',
+    hood = look.topStyle === 'hoodie';
+  const volume = outer ? 1.14 : hood ? 1.12 : 1.04;
+  const topProfile: [number, number][] = [
+    [coat ? 0.212 : 0.192, coat ? -0.375 : -0.125],
+    [coat ? 0.22 : 0.198, coat ? -0.37 : -0.12],
+    [coat ? 0.22 : 0.198, coat ? -0.35 : -0.1],
+    [coat ? 0.218 : 0.195, coat ? -0.33 : -0.08],
+    [0.19, -0.04],
+    [0.184, 0.1],
+    [0.19, 0.26],
+    [0.197, 0.38],
+    [0.19, 0.425],
+    [0.151, 0.465],
+    [0.07, 0.49],
+    [0.051, 0.495],
   ];
-  const body=lathe('tailored-top-'+look.topStyle,topProfile,40);
-  const panel=(key:string,points:[number,number][])=>{const old=geometries.get(key);if(old)return old;const shape=new THREE.Shape(points.map(([x,y])=>new THREE.Vector2(x,y)));const geo=new THREE.ShapeGeometry(shape);geometries.set(key,geo);return geo;};
-  const pelvis=lathe('tailored-hip',[[0,-.105],[.09,-.1],[.157,-.055],[.17,.02],[.16,.08],[.135,.12],[0,.12]],32);
-  const head=lathe('smooth-head',[[0,.012],[.034,.018],[.061,.042],[.083,.085],[.097,.132],[.093,.176],[.071,.206],[.035,.224],[0,.23]],40);
-  const wide=getGarment((outfit??worn).bottom)?.id==='ak-wide';
-  return <group ref={g=>(r.root=g)}>
-    <group ref={g=>(r.hips=g)} position={[0,STAND_HIP,0]}>
-      <mesh geometry={pelvis} scale={[hw,1,.78*Math.sqrt(hw)]} material={pants} castShadow/>
-      {look.bottomStyle==='skirt'&&<mesh geometry={lathe('draped-skirt',[[.27,-.51],[.26,-.49],[.235,-.3],[.195,-.1],[.17,.035],[.15,.085],[0,.085]],48)} scale={[1,1,.8]} material={pants} castShadow/>}
-      {[0,1].map(i=><group key={'leg'+i} ref={g=>(r.thigh[i]=g)} position={[(i===0?-1:1)*HIP_X,0,0]}>
-        <TailoredLimb rig={rig} index={i} leg style={look.bottomStyle} wide={wide} cloth={pants} skin={skin}/>
-        <group ref={g=>(r.knee[i]=g)} position={[0,-THIGH,0]}><group ref={g=>(r.ankle[i]=g)} position={[0,-SHIN,0]}>
-          {look.shoeStyle==='boot'&&<mesh position={[0,.035,0]} material={shoe} castShadow><cylinderGeometry args={[.05,.055,.15,24]}/></mesh>}
-          <mesh position={[0,-.032,-.042]} scale={[.94,look.shoeStyle==='leather'?.48:.63,1.95]} material={shoe} castShadow><sphereGeometry args={[.065,24,16]}/></mesh>
-          <mesh position={[0,-.067,-.042]} scale={[.95,.13,1.96]} material={sole}><sphereGeometry args={[.066,24,12]}/></mesh>
-        </group></group>
-      </group>)}
-      <group ref={g=>(r.spine=g)} position={[0,.06,0]}>
-        {/* A hanging garment shell, with no exposed anatomical chest shapes. */}
-        <mesh geometry={body} scale={[volume*bw*(female?.96:1),1,volume*.78*Math.sqrt(bw)]} material={shirt} castShadow/>
-        {outer&&<>
-          <mesh geometry={panel('inner-shirt',[[-.052,.465],[.052,.465],[.038,.11],[-.038,.11]])} position={[0,0,-.175*volume]} rotation-y={Math.PI} material={accent}/>
-          {[-1,1].map(side=><group key={'lapel'+side}>
-            <mesh geometry={panel('lapel'+side,[[side*.047,.476],[side*.11,.41],[side*.063,.268],[side*.012,.418]])} position={[0,0,-.18*volume]} rotation-y={Math.PI} material={shirt}/>
-            <mesh position={[side*.118,.095,-.146*volume]} rotation-z={side*.08} material={accent}><boxGeometry args={[.065,.008,.006]}/></mesh>
-          </group>)}
-          {[.19,.08,-.03].map(y=><mesh key={y} position={[.025,y,-.15*volume]} rotation-x={Math.PI/2} material={sole}><cylinderGeometry args={[.005,.005,.004,12]}/></mesh>)}
-        </>}
-        {look.topStyle==='shirt'&&<>
-          {[-1,1].map(side=><mesh key={'collar'+side} geometry={panel('shirt-collar'+side,[[side*.02,.495],[side*.067,.47],[side*.052,.422],[0,.47]])} rotation-y={Math.PI} position={[0,0,-.13]} material={accent}/>)}
-          <mesh position={[0,.2,-.171]} material={accent}><boxGeometry args={[.009,.43,.004]}/></mesh>
-          {[.09,.17,.25,.33].map(y=><mesh key={y} position={[0,y,-.175]} material={sole}><sphereGeometry args={[.003,8,6]}/></mesh>)}
-        </>}
-        <mesh geometry={lathe('neck-smooth',[[.049,-.02],[.045,.02],[.041,.065],[.042,.09]],24)} position={[0,.48,0]} material={skin}/>
-        <mesh position={[0,.5,0]} rotation-x={Math.PI/2} scale={[1,.8,1]} material={look.topStyle==='shirt'?accent:shirt}><torusGeometry args={[.056,outer?.014:.009,12,32]}/></mesh>
-        {hood&&<>
-          <mesh position={[0,.448,.087]} scale={[1.4,.9,.8]} material={shirt} castShadow><sphereGeometry args={[.09,24,16]}/></mesh>
-          {[-1,1].map(side=><mesh key={side} position={[side*.035,.365,-.153]} material={accent}><cylinderGeometry args={[.003,.003,.13,8]}/></mesh>)}
-          <mesh position={[0,.07,-.155]} scale={[1.7,.65,.12]} material={shirt}><sphereGeometry args={[.08,24,12]}/></mesh>
-        </>}
-        <group ref={g=>(r.head=g)} position={[0,.55,0]}>
-          <mesh geometry={head} scale={[.94,1,1]} material={skin} castShadow/>
-          {!mannequin&&<>
-            <mesh position={[0,.102,-.092]} scale={[.7*face.nose,1.15*face.nose,face.nose]} material={skin}><sphereGeometry args={[.014,16,12]}/></mesh>
-            {[-1,1].map(side=><group key={side}>
-              <mesh position={[side*.033,.131,-.087]} scale={[face.eye,.65*face.eye,.35]} material={eye}><sphereGeometry args={[.009,16,10]}/></mesh>
-              {female&&<mesh position={[side*.035,.137,-.088]} rotation-z={-side*.15} scale={[1.6*face.eye,.16,.25]} material={eye}><sphereGeometry args={[.009,12,8]}/></mesh>}
-              <mesh position={[side*.033,.149,-.085]} rotation-z={side*face.brow} scale={[female?1.4:1.6,female?.16:.24,.25]} material={hair}><sphereGeometry args={[.009,12,8]}/></mesh>
-              <mesh position={[side*.09,.108,0]} scale={[.4,1,.7]} material={skin}><sphereGeometry args={[.025,16,12]}/></mesh>
-            </group>)}
-            <mesh position={[0,.062,-.073]} scale={[1.5,.22,.3]} material={lip}><sphereGeometry args={[.011,16,8]}/></mesh>
-            <group scale={look.hat?.94:1}><Hair shape={getHair(me.hair).shape} material={hair}/></group>
-          </>}
-          {look.hat&&hatMat&&hatBand&&<Hat style={look.hat.style} material={hatMat} band={hatBand}/>}
-        </group>
-        {[0,1].map(i=><group key={'arm'+i} ref={g=>(r.shoulder[i]=g)} rotation-z={(i===0?-1:1)*.12} position={[(i===0?-1:1)*SHOULDER.x*sw,SHOULDER.y,0]}>
-          <TailoredLimb rig={rig} index={i} style={look.topStyle} cloth={shirt} skin={skin}/>
-          <group ref={g=>(r.elbow[i]=g)} position={[0,-UPPER_ARM,0]}>
-            <group position={[0,-FOREARM-.005,0]}>
-              <mesh position={[0,-.03,0]} scale={[.58,1,.84]} material={skin} castShadow><sphereGeometry args={[.042,24,16]}/></mesh>
-              <mesh position={[(i===0?1:-1)*.018,-.015,-.017]} rotation-x={.5} scale={[.6,1,.6]} material={skin}><sphereGeometry args={[.018,16,10]}/></mesh>
+  const body = lathe('tailored-top-' + look.topStyle, topProfile, 40);
+  const panel = (key: string, points: [number, number][]) => {
+    const old = geometries.get(key);
+    if (old) return old;
+    const shape = new THREE.Shape(points.map(([x, y]) => new THREE.Vector2(x, y)));
+    const geo = new THREE.ShapeGeometry(shape);
+    geometries.set(key, geo);
+    return geo;
+  };
+  const pelvis = lathe(
+    'tailored-hip',
+    [
+      [0, -0.105],
+      [0.09, -0.1],
+      [0.157, -0.055],
+      [0.17, 0.02],
+      [0.16, 0.08],
+      [0.135, 0.12],
+      [0, 0.12],
+    ],
+    32,
+  );
+  const head = lathe(
+    'smooth-head',
+    [
+      [0, 0.012],
+      [0.034, 0.018],
+      [0.061, 0.042],
+      [0.083, 0.085],
+      [0.097, 0.132],
+      [0.093, 0.176],
+      [0.071, 0.206],
+      [0.035, 0.224],
+      [0, 0.23],
+    ],
+    40,
+  );
+  const wide = getGarment((outfit ?? worn).bottom)?.id === 'ak-wide';
+  return (
+    <group ref={(g) => (r.root = g)}>
+      <group ref={(g) => (r.hips = g)} position={[0, STAND_HIP, 0]}>
+        <mesh geometry={pelvis} scale={[hw, 1, 0.78 * Math.sqrt(hw)]} material={pants} castShadow />
+        {look.bottomStyle === 'skirt' && (
+          <mesh
+            geometry={lathe(
+              'draped-skirt',
+              [
+                [0.27, -0.51],
+                [0.26, -0.49],
+                [0.235, -0.3],
+                [0.195, -0.1],
+                [0.17, 0.035],
+                [0.15, 0.085],
+                [0, 0.085],
+              ],
+              48,
+            )}
+            scale={[1, 1, 0.8]}
+            material={pants}
+            castShadow
+          />
+        )}
+        {[0, 1].map((i) => (
+          <group
+            key={'leg' + i}
+            ref={(g) => (r.thigh[i] = g)}
+            position={[(i === 0 ? -1 : 1) * HIP_X, 0, 0]}
+          >
+            <TailoredLimb
+              rig={rig}
+              index={i}
+              leg
+              style={look.bottomStyle}
+              wide={wide}
+              cloth={pants}
+              skin={skin}
+            />
+            <group ref={(g) => (r.knee[i] = g)} position={[0, -THIGH, 0]}>
+              <group ref={(g) => (r.ankle[i] = g)} position={[0, -SHIN, 0]}>
+                {look.shoeStyle === 'boot' && (
+                  <mesh position={[0, 0.035, 0]} material={shoe} castShadow>
+                    <cylinderGeometry args={[0.05, 0.055, 0.15, 24]} />
+                  </mesh>
+                )}
+                <mesh
+                  position={[0, -0.032, -0.042]}
+                  scale={[0.94, look.shoeStyle === 'leather' ? 0.48 : 0.63, 1.95]}
+                  material={shoe}
+                  castShadow
+                >
+                  <sphereGeometry args={[0.065, 24, 16]} />
+                </mesh>
+                <mesh position={[0, -0.067, -0.042]} scale={[0.95, 0.13, 1.96]} material={sole}>
+                  <sphereGeometry args={[0.066, 24, 12]} />
+                </mesh>
+              </group>
             </group>
           </group>
-        </group>)}
+        ))}
+        <group ref={(g) => (r.spine = g)} position={[0, 0.06, 0]}>
+          {/* A hanging garment shell, with no exposed anatomical chest shapes. */}
+          <mesh
+            geometry={body}
+            scale={[volume * bw * (female ? 0.96 : 1), 1, volume * 0.78 * Math.sqrt(bw)]}
+            material={shirt}
+            castShadow
+          />
+          {outer && (
+            <>
+              <mesh
+                geometry={panel('inner-shirt', [
+                  [-0.052, 0.465],
+                  [0.052, 0.465],
+                  [0.038, 0.11],
+                  [-0.038, 0.11],
+                ])}
+                position={[0, 0, -0.175 * volume]}
+                rotation-y={Math.PI}
+                material={accent}
+              />
+              {[-1, 1].map((side) => (
+                <group key={'lapel' + side}>
+                  <mesh
+                    geometry={panel('lapel' + side, [
+                      [side * 0.047, 0.476],
+                      [side * 0.11, 0.41],
+                      [side * 0.063, 0.268],
+                      [side * 0.012, 0.418],
+                    ])}
+                    position={[0, 0, -0.18 * volume]}
+                    rotation-y={Math.PI}
+                    material={shirt}
+                  />
+                  <mesh
+                    position={[side * 0.118, 0.095, -0.146 * volume]}
+                    rotation-z={side * 0.08}
+                    material={accent}
+                  >
+                    <boxGeometry args={[0.065, 0.008, 0.006]} />
+                  </mesh>
+                </group>
+              ))}
+              {[0.19, 0.08, -0.03].map((y) => (
+                <mesh
+                  key={y}
+                  position={[0.025, y, -0.15 * volume]}
+                  rotation-x={Math.PI / 2}
+                  material={sole}
+                >
+                  <cylinderGeometry args={[0.005, 0.005, 0.004, 12]} />
+                </mesh>
+              ))}
+            </>
+          )}
+          {look.topStyle === 'shirt' && (
+            <>
+              {[-1, 1].map((side) => (
+                <mesh
+                  key={'collar' + side}
+                  geometry={panel('shirt-collar' + side, [
+                    [side * 0.02, 0.495],
+                    [side * 0.067, 0.47],
+                    [side * 0.052, 0.422],
+                    [0, 0.47],
+                  ])}
+                  rotation-y={Math.PI}
+                  position={[0, 0, -0.13]}
+                  material={accent}
+                />
+              ))}
+              <mesh position={[0, 0.2, -0.171]} material={accent}>
+                <boxGeometry args={[0.009, 0.43, 0.004]} />
+              </mesh>
+              {[0.09, 0.17, 0.25, 0.33].map((y) => (
+                <mesh key={y} position={[0, y, -0.175]} material={sole}>
+                  <sphereGeometry args={[0.003, 8, 6]} />
+                </mesh>
+              ))}
+            </>
+          )}
+          <mesh
+            geometry={lathe(
+              'neck-smooth',
+              [
+                [0.049, -0.02],
+                [0.045, 0.02],
+                [0.041, 0.065],
+                [0.042, 0.09],
+              ],
+              24,
+            )}
+            position={[0, 0.48, 0]}
+            material={skin}
+          />
+          <mesh
+            position={[0, 0.5, 0]}
+            rotation-x={Math.PI / 2}
+            scale={[1, 0.8, 1]}
+            material={look.topStyle === 'shirt' ? accent : shirt}
+          >
+            <torusGeometry args={[0.056, outer ? 0.014 : 0.009, 12, 32]} />
+          </mesh>
+          {hood && (
+            <>
+              <mesh
+                position={[0, 0.448, 0.087]}
+                scale={[1.4, 0.9, 0.8]}
+                material={shirt}
+                castShadow
+              >
+                <sphereGeometry args={[0.09, 24, 16]} />
+              </mesh>
+              {[-1, 1].map((side) => (
+                <mesh key={side} position={[side * 0.035, 0.365, -0.153]} material={accent}>
+                  <cylinderGeometry args={[0.003, 0.003, 0.13, 8]} />
+                </mesh>
+              ))}
+              <mesh position={[0, 0.07, -0.155]} scale={[1.7, 0.65, 0.12]} material={shirt}>
+                <sphereGeometry args={[0.08, 24, 12]} />
+              </mesh>
+            </>
+          )}
+          <group ref={(g) => (r.head = g)} position={[0, 0.55, 0]}>
+            <mesh geometry={head} scale={[0.94, 1, 1]} material={skin} castShadow />
+            {!mannequin && (
+              <>
+                <mesh
+                  position={[0, 0.102, -0.092]}
+                  scale={[0.7 * face.nose, 1.15 * face.nose, face.nose]}
+                  material={skin}
+                >
+                  <sphereGeometry args={[0.014, 16, 12]} />
+                </mesh>
+                {[-1, 1].map((side) => (
+                  <group key={side}>
+                    <mesh
+                      position={[side * 0.033, 0.131, -0.087]}
+                      scale={[face.eye, 0.65 * face.eye, 0.35]}
+                      material={eye}
+                    >
+                      <sphereGeometry args={[0.009, 16, 10]} />
+                    </mesh>
+                    {female && (
+                      <mesh
+                        position={[side * 0.035, 0.137, -0.088]}
+                        rotation-z={-side * 0.15}
+                        scale={[1.6 * face.eye, 0.16, 0.25]}
+                        material={eye}
+                      >
+                        <sphereGeometry args={[0.009, 12, 8]} />
+                      </mesh>
+                    )}
+                    <mesh
+                      position={[side * 0.033, 0.149, -0.085]}
+                      rotation-z={side * face.brow}
+                      scale={[female ? 1.4 : 1.6, female ? 0.16 : 0.24, 0.25]}
+                      material={hair}
+                    >
+                      <sphereGeometry args={[0.009, 12, 8]} />
+                    </mesh>
+                    <mesh position={[side * 0.09, 0.108, 0]} scale={[0.4, 1, 0.7]} material={skin}>
+                      <sphereGeometry args={[0.025, 16, 12]} />
+                    </mesh>
+                  </group>
+                ))}
+                <mesh position={[0, 0.062, -0.073]} scale={[1.5, 0.22, 0.3]} material={lip}>
+                  <sphereGeometry args={[0.011, 16, 8]} />
+                </mesh>
+                <group scale={look.hat ? 0.94 : 1}>
+                  <Hair shape={getHair(me.hair).shape} material={hair} />
+                </group>
+              </>
+            )}
+            {look.hat && hatMat && hatBand && (
+              <Hat style={look.hat.style} material={hatMat} band={hatBand} />
+            )}
+          </group>
+          {[0, 1].map((i) => (
+            <group
+              key={'arm' + i}
+              ref={(g) => (r.shoulder[i] = g)}
+              rotation-z={(i === 0 ? -1 : 1) * 0.12}
+              position={[(i === 0 ? -1 : 1) * SHOULDER.x * sw, SHOULDER.y, 0]}
+            >
+              <TailoredLimb rig={rig} index={i} style={look.topStyle} cloth={shirt} skin={skin} />
+              <group ref={(g) => (r.elbow[i] = g)} position={[0, -UPPER_ARM, 0]}>
+                <group position={[0, -FOREARM - 0.005, 0]}>
+                  <mesh position={[0, -0.03, 0]} scale={[0.58, 1, 0.84]} material={skin} castShadow>
+                    <sphereGeometry args={[0.042, 24, 16]} />
+                  </mesh>
+                  <mesh
+                    position={[(i === 0 ? 1 : -1) * 0.018, -0.015, -0.017]}
+                    rotation-x={0.5}
+                    scale={[0.6, 1, 0.6]}
+                    material={skin}
+                  >
+                    <sphereGeometry args={[0.018, 16, 10]} />
+                  </mesh>
+                </group>
+              </group>
+            </group>
+          ))}
+        </group>
       </group>
+      {children}
     </group>
-    {children}
-  </group>;
+  );
 }
 
 /** 帽子。頭のグループの中に置く（頭の中心は y = 0.115） */
-function Hat({ style, material, band }: { style: string; material: THREE.Material; band: THREE.Material }) {
-  if (style === 'cap') return <>
-    <mesh position={[0, 0.15, 0.008]} scale={[0.98, 0.82, 1.05]} material={material} castShadow>
-      <sphereGeometry args={[0.114, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2]} />
-    </mesh>
-    <mesh position={[0, 0.155, -0.12]} rotation-x={0.12} scale={[1, 1, 1.4]} material={material}>
-      <cylinderGeometry args={[0.07, 0.07, 0.01, 18, 1, false, Math.PI / 2, Math.PI]} />
-    </mesh>
-  </>;
-  if (style === 'beanie') return <mesh position={[0, 0.14, 0.008]} scale={[1.0, 1.12, 1.06]} material={material} castShadow>
-    <sphereGeometry args={[0.115, 24, 14, 0, Math.PI * 2, 0, Math.PI / 1.9]} />
-  </mesh>;
-  return <group position={[0, 0.19, 0.008]}>
-    <mesh position={[0, 0.05, 0]} material={material} castShadow><cylinderGeometry args={[0.088, 0.103, 0.11, 24]} /></mesh>
-    <mesh position={[0, 0.012, 0]} material={band}><cylinderGeometry args={[0.105, 0.105, 0.026, 24]} /></mesh>
-    <mesh material={material} castShadow><cylinderGeometry args={[0.19, 0.19, 0.01, 32]} /></mesh>
-  </group>;
+function Hat({
+  style,
+  material,
+  band,
+}: {
+  style: string;
+  material: THREE.Material;
+  band: THREE.Material;
+}) {
+  if (style === 'cap')
+    return (
+      <>
+        <mesh position={[0, 0.15, 0.008]} scale={[0.98, 0.82, 1.05]} material={material} castShadow>
+          <sphereGeometry args={[0.114, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2]} />
+        </mesh>
+        <mesh
+          position={[0, 0.155, -0.12]}
+          rotation-x={0.12}
+          scale={[1, 1, 1.4]}
+          material={material}
+        >
+          <cylinderGeometry args={[0.07, 0.07, 0.01, 18, 1, false, Math.PI / 2, Math.PI]} />
+        </mesh>
+      </>
+    );
+  if (style === 'beanie')
+    return (
+      <mesh position={[0, 0.14, 0.008]} scale={[1.0, 1.12, 1.06]} material={material} castShadow>
+        <sphereGeometry args={[0.115, 24, 14, 0, Math.PI * 2, 0, Math.PI / 1.9]} />
+      </mesh>
+    );
+  return (
+    <group position={[0, 0.19, 0.008]}>
+      <mesh position={[0, 0.05, 0]} material={material} castShadow>
+        <cylinderGeometry args={[0.088, 0.103, 0.11, 24]} />
+      </mesh>
+      <mesh position={[0, 0.012, 0]} material={band}>
+        <cylinderGeometry args={[0.105, 0.105, 0.026, 24]} />
+      </mesh>
+      <mesh material={material} castShadow>
+        <cylinderGeometry args={[0.19, 0.19, 0.01, 32]} />
+      </mesh>
+    </group>
+  );
 }
 
 /** 髪。頭のグループの中に置く（頭の中心はおよそ y = 0.13、顔は -Z） */
-const PI=Math.PI;
-function Shell({r,y=.13,z=.004,phi=[0,2*PI],theta,sx=.96,sy=1,material}:{r:number;y?:number;z?:number;phi?:[number,number];theta:number;sx?:number;sy?:number;material:THREE.Material}){
-  return <mesh position={[0,y,z]} scale={[sx,sy,1.03]} material={material} castShadow><sphereGeometry args={[r,32,18,phi[0],phi[1],0,theta]}/></mesh>;
+const PI = Math.PI;
+function Shell({
+  r,
+  y = 0.13,
+  z = 0.004,
+  phi = [0, 2 * PI],
+  theta,
+  sx = 0.96,
+  sy = 1,
+  material,
+}: {
+  r: number;
+  y?: number;
+  z?: number;
+  phi?: [number, number];
+  theta: number;
+  sx?: number;
+  sy?: number;
+  material: THREE.Material;
+}) {
+  return (
+    <mesh position={[0, y, z]} scale={[sx, sy, 1.03]} material={material} castShadow>
+      <sphereGeometry args={[r, 32, 18, phi[0], phi[1], 0, theta]} />
+    </mesh>
+  );
 }
 /** 後ろ半分（+Z）に回り込む部分。spread で顔の横へどれだけ回り込むか */
-const back=(spread:number):[number,number]=>[-spread,PI+2*spread];
-export function Hair({shape,material:m}:{shape:HairShape;material:THREE.Material}){
-  switch(shape){
-    case 'buzz':return <Shell r={.1} theta={PI*.56} sy={.98} material={m}/>;
-    case 'short':return <><Shell r={.107} y={.135} theta={PI*.42} material={m}/><Shell r={.105} phi={back(.1)} theta={PI*.62} material={m}/></>;
-    case 'twoblock':return <><Shell r={.104} phi={back(.15)} theta={PI*.62} material={m}/><Shell r={.114} y={.142} theta={PI*.36} sy={.95} material={m}/></>;
-    case 'mash':return <><Shell r={.116} y={.13} theta={PI*.47} sy={.98} material={m}/><Shell r={.11} phi={back(.25)} theta={PI*.64} material={m}/></>;
-    case 'bob':return <><Shell r={.114} y={.135} theta={PI*.44} material={m}/><Shell r={.116} y={.125} phi={back(.65)} theta={PI*.8} sx={.98} material={m}/></>;
-    case 'wavy':return <><Shell r={.116} y={.135} theta={PI*.44} material={m}/><Shell r={.118} y={.125} phi={back(.6)} theta={PI*.78} sx={1} material={m}/>
-      {Array.from({length:9},(_,i)=>{const a=-.55+i*(PI+1.1)/8;return <mesh key={i} position={[-Math.cos(a)*.105,.03+Math.abs(Math.sin(i*1.7))*.02,Math.sin(a)*.105+.005]} material={m}><sphereGeometry args={[.035,14,10]}/></mesh>;})}</>;
-    case 'long':return <><Shell r={.113} y={.135} theta={PI*.44} material={m}/><Shell r={.115} y={.125} phi={back(.55)} theta={PI*.75} material={m}/>
-      <mesh position={[0,-.03,.07]} scale={[1,1,.42]} material={m} castShadow><cylinderGeometry args={[.105,.085,.3,24]}/></mesh>
-      <mesh position={[0,-.18,.07]} scale={[1,.35,.42]} material={m}><sphereGeometry args={[.085,20,12]}/></mesh></>;
-    case 'pony':return <><Shell r={.108} y={.134} theta={PI*.44} material={m}/><Shell r={.106} phi={back(.1)} theta={PI*.66} material={m}/>
-      <mesh position={[0,.15,.115]} material={m}><sphereGeometry args={[.03,14,10]}/></mesh>
-      <mesh position={[0,.05,.135]} rotation-x={PI+.2} material={m} castShadow><coneGeometry args={[.045,.24,16]}/></mesh></>;
-    case 'bun':return <><Shell r={.107} y={.134} theta={PI*.44} material={m}/><Shell r={.105} phi={back(.1)} theta={PI*.64} material={m}/>
-      <mesh position={[0,.235,.06]} material={m} castShadow><sphereGeometry args={[.052,20,14]}/></mesh></>;
+const back = (spread: number): [number, number] => [-spread, PI + 2 * spread];
+export function Hair({ shape, material: m }: { shape: HairShape; material: THREE.Material }) {
+  switch (shape) {
+    case 'buzz':
+      return <Shell r={0.1} theta={PI * 0.56} sy={0.98} material={m} />;
+    case 'short':
+      return (
+        <>
+          <Shell r={0.107} y={0.135} theta={PI * 0.42} material={m} />
+          <Shell r={0.105} phi={back(0.1)} theta={PI * 0.62} material={m} />
+        </>
+      );
+    case 'twoblock':
+      return (
+        <>
+          <Shell r={0.104} phi={back(0.15)} theta={PI * 0.62} material={m} />
+          <Shell r={0.114} y={0.142} theta={PI * 0.36} sy={0.95} material={m} />
+        </>
+      );
+    case 'mash':
+      return (
+        <>
+          <Shell r={0.116} y={0.13} theta={PI * 0.47} sy={0.98} material={m} />
+          <Shell r={0.11} phi={back(0.25)} theta={PI * 0.64} material={m} />
+        </>
+      );
+    case 'bob':
+      return (
+        <>
+          <Shell r={0.114} y={0.135} theta={PI * 0.44} material={m} />
+          <Shell r={0.116} y={0.125} phi={back(0.65)} theta={PI * 0.8} sx={0.98} material={m} />
+        </>
+      );
+    case 'wavy':
+      return (
+        <>
+          <Shell r={0.116} y={0.135} theta={PI * 0.44} material={m} />
+          <Shell r={0.118} y={0.125} phi={back(0.6)} theta={PI * 0.78} sx={1} material={m} />
+          {Array.from({ length: 9 }, (_, i) => {
+            const a = -0.55 + (i * (PI + 1.1)) / 8;
+            return (
+              <mesh
+                key={i}
+                position={[
+                  -Math.cos(a) * 0.105,
+                  0.03 + Math.abs(Math.sin(i * 1.7)) * 0.02,
+                  Math.sin(a) * 0.105 + 0.005,
+                ]}
+                material={m}
+              >
+                <sphereGeometry args={[0.035, 14, 10]} />
+              </mesh>
+            );
+          })}
+        </>
+      );
+    case 'long':
+      return (
+        <>
+          <Shell r={0.113} y={0.135} theta={PI * 0.44} material={m} />
+          <Shell r={0.115} y={0.125} phi={back(0.55)} theta={PI * 0.75} material={m} />
+          <mesh position={[0, -0.03, 0.07]} scale={[1, 1, 0.42]} material={m} castShadow>
+            <cylinderGeometry args={[0.105, 0.085, 0.3, 24]} />
+          </mesh>
+          <mesh position={[0, -0.18, 0.07]} scale={[1, 0.35, 0.42]} material={m}>
+            <sphereGeometry args={[0.085, 20, 12]} />
+          </mesh>
+        </>
+      );
+    case 'pony':
+      return (
+        <>
+          <Shell r={0.108} y={0.134} theta={PI * 0.44} material={m} />
+          <Shell r={0.106} phi={back(0.1)} theta={PI * 0.66} material={m} />
+          <mesh position={[0, 0.15, 0.115]} material={m}>
+            <sphereGeometry args={[0.03, 14, 10]} />
+          </mesh>
+          <mesh position={[0, 0.05, 0.135]} rotation-x={PI + 0.2} material={m} castShadow>
+            <coneGeometry args={[0.045, 0.24, 16]} />
+          </mesh>
+        </>
+      );
+    case 'bun':
+      return (
+        <>
+          <Shell r={0.107} y={0.134} theta={PI * 0.44} material={m} />
+          <Shell r={0.105} phi={back(0.1)} theta={PI * 0.64} material={m} />
+          <mesh position={[0, 0.235, 0.06]} material={m} castShadow>
+            <sphereGeometry args={[0.052, 20, 14]} />
+          </mesh>
+        </>
+      );
   }
 }

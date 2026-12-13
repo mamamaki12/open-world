@@ -62,7 +62,9 @@ export function roofShape(roof: RoofPart): RoofShape {
   });
   /** 壁面と同じ厚みで、u または v 方向を向いた縦の多角形 */
   const wallPoly = (pts: V3[], normal: V3): Slab => {
-    const shifted = pts.map(([u, y, v]) => [u - (normal[0] * t) / 2, y, v - (normal[2] * t) / 2] as V3);
+    const shifted = pts.map(
+      ([u, y, v]) => [u - (normal[0] * t) / 2, y, v - (normal[2] * t) / 2] as V3,
+    );
     return {
       points: shifted.map(toWorld),
       thickness: dirToWorld([normal[0] * t, 0, normal[2] * t]),
@@ -75,12 +77,26 @@ export function roofShape(roof: RoofPart): RoofShape {
       return {
         ridgeY: ridgeY + ROOF_THICKNESS,
         planes: [
-          plane([[-A, base, -B], [A, base, -B], [A, ridgeY, 0], [-A, ridgeY, 0]]),
-          plane([[-A, base, B], [A, base, B], [A, ridgeY, 0], [-A, ridgeY, 0]]),
+          plane([
+            [-A, base, -B],
+            [A, base, -B],
+            [A, ridgeY, 0],
+            [-A, ridgeY, 0],
+          ]),
+          plane([
+            [-A, base, B],
+            [A, base, B],
+            [A, ridgeY, 0],
+            [-A, ridgeY, 0],
+          ]),
         ],
         gables: [-1, 1].map((side) =>
           wallPoly(
-            [[side * Aw, yTop, -Bw], [side * Aw, yTop, Bw], [side * Aw, yTop + Bw * s, 0]],
+            [
+              [side * Aw, yTop, -Bw],
+              [side * Aw, yTop, Bw],
+              [side * Aw, yTop + Bw * s, 0],
+            ],
             [1, 0, 0],
           ),
         ),
@@ -92,10 +108,28 @@ export function roofShape(roof: RoofPart): RoofShape {
       return {
         ridgeY: ridgeY + ROOF_THICKNESS,
         planes: [
-          plane([[-A, base, -B], [A, base, -B], [r, ridgeY, 0], [-r, ridgeY, 0]]),
-          plane([[-A, base, B], [A, base, B], [r, ridgeY, 0], [-r, ridgeY, 0]]),
-          plane([[-A, base, -B], [-A, base, B], [-r, ridgeY, 0]]),
-          plane([[A, base, -B], [A, base, B], [r, ridgeY, 0]]),
+          plane([
+            [-A, base, -B],
+            [A, base, -B],
+            [r, ridgeY, 0],
+            [-r, ridgeY, 0],
+          ]),
+          plane([
+            [-A, base, B],
+            [A, base, B],
+            [r, ridgeY, 0],
+            [-r, ridgeY, 0],
+          ]),
+          plane([
+            [-A, base, -B],
+            [-A, base, B],
+            [-r, ridgeY, 0],
+          ]),
+          plane([
+            [A, base, -B],
+            [A, base, B],
+            [r, ridgeY, 0],
+          ]),
         ],
         gables: [],
       };
@@ -105,12 +139,34 @@ export function roofShape(roof: RoofPart): RoofShape {
       const wallHigh = yTop + 2 * Bw * s;
       return {
         ridgeY: highY + ROOF_THICKNESS,
-        planes: [plane([[-A, base, -B], [A, base, -B], [A, highY, B], [-A, highY, B]])],
+        planes: [
+          plane([
+            [-A, base, -B],
+            [A, base, -B],
+            [A, highY, B],
+            [-A, highY, B],
+          ]),
+        ],
         gables: [
           ...[-1, 1].map((side) =>
-            wallPoly([[side * Aw, yTop, -Bw], [side * Aw, yTop, Bw], [side * Aw, wallHigh, Bw]], [1, 0, 0]),
+            wallPoly(
+              [
+                [side * Aw, yTop, -Bw],
+                [side * Aw, yTop, Bw],
+                [side * Aw, wallHigh, Bw],
+              ],
+              [1, 0, 0],
+            ),
           ),
-          wallPoly([[-Aw, yTop, Bw], [Aw, yTop, Bw], [Aw, wallHigh, Bw], [-Aw, wallHigh, Bw]], [0, 0, 1]),
+          wallPoly(
+            [
+              [-Aw, yTop, Bw],
+              [Aw, yTop, Bw],
+              [Aw, wallHigh, Bw],
+              [-Aw, wallHigh, Bw],
+            ],
+            [0, 0, 1],
+          ),
         ],
       };
     }
@@ -119,13 +175,55 @@ export function roofShape(roof: RoofPart): RoofShape {
       const ph = top + PARAPET_HEIGHT;
       return {
         ridgeY: ph,
-        planes: [plane([[-A, yTop, -B], [A, yTop, -B], [A, yTop, B], [-A, yTop, B]], [0, FLAT_ROOF_THICKNESS, 0])],
+        planes: [
+          plane(
+            [
+              [-A, yTop, -B],
+              [A, yTop, -B],
+              [A, yTop, B],
+              [-A, yTop, B],
+            ],
+            [0, FLAT_ROOF_THICKNESS, 0],
+          ),
+        ],
         // パラペット（屋上の立ち上がり壁）
         gables: [
-          wallPoly([[-A, yTop, -B + t / 2], [A, yTop, -B + t / 2], [A, ph, -B + t / 2], [-A, ph, -B + t / 2]], [0, 0, 1]),
-          wallPoly([[-A, yTop, B - t / 2], [A, yTop, B - t / 2], [A, ph, B - t / 2], [-A, ph, B - t / 2]], [0, 0, 1]),
-          wallPoly([[-A + t / 2, yTop, -B], [-A + t / 2, yTop, B], [-A + t / 2, ph, B], [-A + t / 2, ph, -B]], [1, 0, 0]),
-          wallPoly([[A - t / 2, yTop, -B], [A - t / 2, yTop, B], [A - t / 2, ph, B], [A - t / 2, ph, -B]], [1, 0, 0]),
+          wallPoly(
+            [
+              [-A, yTop, -B + t / 2],
+              [A, yTop, -B + t / 2],
+              [A, ph, -B + t / 2],
+              [-A, ph, -B + t / 2],
+            ],
+            [0, 0, 1],
+          ),
+          wallPoly(
+            [
+              [-A, yTop, B - t / 2],
+              [A, yTop, B - t / 2],
+              [A, ph, B - t / 2],
+              [-A, ph, B - t / 2],
+            ],
+            [0, 0, 1],
+          ),
+          wallPoly(
+            [
+              [-A + t / 2, yTop, -B],
+              [-A + t / 2, yTop, B],
+              [-A + t / 2, ph, B],
+              [-A + t / 2, ph, -B],
+            ],
+            [1, 0, 0],
+          ),
+          wallPoly(
+            [
+              [A - t / 2, yTop, -B],
+              [A - t / 2, yTop, B],
+              [A - t / 2, ph, B],
+              [A - t / 2, ph, -B],
+            ],
+            [1, 0, 0],
+          ),
         ],
       };
     }
@@ -135,7 +233,14 @@ export function roofShape(roof: RoofPart): RoofShape {
 function dedupe(pts: V3[]): V3[] {
   const out: V3[] = [];
   for (const p of pts) {
-    if (!out.some((q) => Math.abs(q[0] - p[0]) < 1e-6 && Math.abs(q[1] - p[1]) < 1e-6 && Math.abs(q[2] - p[2]) < 1e-6)) {
+    if (
+      !out.some(
+        (q) =>
+          Math.abs(q[0] - p[0]) < 1e-6 &&
+          Math.abs(q[1] - p[1]) < 1e-6 &&
+          Math.abs(q[2] - p[2]) < 1e-6,
+      )
+    ) {
       out.push(p);
     }
   }
@@ -150,7 +255,11 @@ export const ROOF_TYPE_NAMES: Record<RoofPart['type'], string> = {
 };
 
 /** 屋根の上面・下面の高さ（ワールドY）。(x, z) が屋根（軒の出を含む）の外なら null */
-export function roofHeightAt(roof: RoofPart, x: number, z: number): { top: number; bottom: number } | null {
+export function roofHeightAt(
+  roof: RoofPart,
+  x: number,
+  z: number,
+): { top: number; bottom: number } | null {
   const cx = ((roof.x0 + roof.x1) / 2) * GRID;
   const cz = ((roof.z0 + roof.z1) / 2) * GRID;
   const halfX = (Math.abs(roof.x1 - roof.x0) * GRID) / 2;

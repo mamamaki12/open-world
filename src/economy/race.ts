@@ -5,9 +5,19 @@ import type { Rng } from './rng';
 import { gauss, pick, randInt, seeded } from './rng';
 
 export type RaceKind = 'horse' | 'keirin' | 'boat';
-export type BetType = 'win' | 'place' | 'bracket' | 'quinella' | 'wide' | 'exacta' | 'trio' | 'trifecta';
+export type BetType =
+  'win' | 'place' | 'bracket' | 'quinella' | 'wide' | 'exacta' | 'trio' | 'trifecta';
 
-export const BET_ORDER: BetType[] = ['win', 'place', 'bracket', 'quinella', 'wide', 'exacta', 'trio', 'trifecta'];
+export const BET_ORDER: BetType[] = [
+  'win',
+  'place',
+  'bracket',
+  'quinella',
+  'wide',
+  'exacta',
+  'trio',
+  'trifecta',
+];
 
 /** 券種ごとの選ぶ数と、順番を問うか */
 export const BET_SHAPE: Record<BetType, { k: number; ordered: boolean }> = {
@@ -50,8 +60,26 @@ export const RACES: Record<RaceKind, RaceConfig> = {
     who: '馬',
     numberName: '馬番',
     bets: ['win', 'place', 'bracket', 'quinella', 'wide', 'exacta', 'trio', 'trifecta'],
-    betNames: { win: '単勝', place: '複勝', bracket: '枠連', quinella: '馬連', wide: 'ワイド', exacta: '馬単', trio: '3連複', trifecta: '3連単' },
-    payout: { win: 0.8, place: 0.8, bracket: 0.775, quinella: 0.775, wide: 0.775, exacta: 0.75, trio: 0.75, trifecta: 0.725 },
+    betNames: {
+      win: '単勝',
+      place: '複勝',
+      bracket: '枠連',
+      quinella: '馬連',
+      wide: 'ワイド',
+      exacta: '馬単',
+      trio: '3連複',
+      trifecta: '3連単',
+    },
+    payout: {
+      win: 0.8,
+      place: 0.8,
+      bracket: 0.775,
+      quinella: 0.775,
+      wide: 0.775,
+      exacta: 0.75,
+      trio: 0.75,
+      trifecta: 0.725,
+    },
     venues: ['東京', '中山', '阪神', '京都', '札幌', '小倉'],
   },
   keirin: {
@@ -63,7 +91,14 @@ export const RACES: Record<RaceKind, RaceConfig> = {
     who: '選手',
     numberName: '車番',
     bets: ['bracket', 'quinella', 'exacta', 'wide', 'trio', 'trifecta'],
-    betNames: { bracket: '2枠複', quinella: '2車複', exacta: '2車単', wide: 'ワイド', trio: '3連複', trifecta: '3連単' },
+    betNames: {
+      bracket: '2枠複',
+      quinella: '2車複',
+      exacta: '2車単',
+      wide: 'ワイド',
+      trio: '3連複',
+      trifecta: '3連単',
+    },
     payout: { bracket: 0.75, quinella: 0.75, exacta: 0.75, wide: 0.75, trio: 0.75, trifecta: 0.75 },
     venues: ['立川', '松戸', '平塚', '伊東', '岸和田', '小倉'],
   },
@@ -76,8 +111,24 @@ export const RACES: Record<RaceKind, RaceConfig> = {
     who: '選手',
     numberName: '艇番',
     bets: ['win', 'place', 'quinella', 'wide', 'exacta', 'trio', 'trifecta'],
-    betNames: { win: '単勝', place: '複勝', quinella: '2連複', wide: '拡連複', exacta: '2連単', trio: '3連複', trifecta: '3連単' },
-    payout: { win: 0.75, place: 0.75, quinella: 0.75, wide: 0.75, exacta: 0.75, trio: 0.75, trifecta: 0.75 },
+    betNames: {
+      win: '単勝',
+      place: '複勝',
+      quinella: '2連複',
+      wide: '拡連複',
+      exacta: '2連単',
+      trio: '3連複',
+      trifecta: '3連単',
+    },
+    payout: {
+      win: 0.75,
+      place: 0.75,
+      quinella: 0.75,
+      wide: 0.75,
+      exacta: 0.75,
+      trio: 0.75,
+      trifecta: 0.75,
+    },
     venues: ['住之江', '戸田', '平和島', '大村', '常滑', '若松'],
   },
 };
@@ -95,10 +146,98 @@ export const NUMBER_COLORS = [
   { bg: '#7b4bb8', fg: '#fff' },
 ];
 
-const HORSE_A = ['サクラ', 'シルバー', 'ゴールド', 'ミラクル', 'ダイヤ', 'スター', 'レッド', 'ブルー', 'ドリーム', 'ライジング', 'ウインド', 'ハヤテ', 'ムーン', 'サニー', 'ロイヤル', 'ノーブル', 'マジック', 'アイアン', 'フェアリー', 'グランド'];
-const HORSE_B = ['ボルト', 'クイーン', 'キング', 'ウィナー', 'ロード', 'フラッシュ', 'ハート', 'スピリット', 'エース', 'ダンサー', 'アロー', 'ブレイブ', 'テイル', 'スマイル', 'リーフ', 'ソング', 'ジェット', 'メモリー', 'ステップ', 'ワルツ'];
-const FAMILY = ['佐藤', '鈴木', '高橋', '田中', '伊藤', '渡辺', '山本', '中村', '小林', '加藤', '吉田', '山田', '松本', '井上', '木村', '林', '清水', '森', '池田', '橋本', '石川', '前田', '藤田', '岡田'];
-const GIVEN = ['健太', '翔', '大輔', '拓也', '直樹', '亮', '誠', '剛', '悠斗', '蓮', '美咲', '彩', '真由', '瞳', '陽菜', '優', '一真', '隼人', '圭', '光'];
+const HORSE_A = [
+  'サクラ',
+  'シルバー',
+  'ゴールド',
+  'ミラクル',
+  'ダイヤ',
+  'スター',
+  'レッド',
+  'ブルー',
+  'ドリーム',
+  'ライジング',
+  'ウインド',
+  'ハヤテ',
+  'ムーン',
+  'サニー',
+  'ロイヤル',
+  'ノーブル',
+  'マジック',
+  'アイアン',
+  'フェアリー',
+  'グランド',
+];
+const HORSE_B = [
+  'ボルト',
+  'クイーン',
+  'キング',
+  'ウィナー',
+  'ロード',
+  'フラッシュ',
+  'ハート',
+  'スピリット',
+  'エース',
+  'ダンサー',
+  'アロー',
+  'ブレイブ',
+  'テイル',
+  'スマイル',
+  'リーフ',
+  'ソング',
+  'ジェット',
+  'メモリー',
+  'ステップ',
+  'ワルツ',
+];
+const FAMILY = [
+  '佐藤',
+  '鈴木',
+  '高橋',
+  '田中',
+  '伊藤',
+  '渡辺',
+  '山本',
+  '中村',
+  '小林',
+  '加藤',
+  '吉田',
+  '山田',
+  '松本',
+  '井上',
+  '木村',
+  '林',
+  '清水',
+  '森',
+  '池田',
+  '橋本',
+  '石川',
+  '前田',
+  '藤田',
+  '岡田',
+];
+const GIVEN = [
+  '健太',
+  '翔',
+  '大輔',
+  '拓也',
+  '直樹',
+  '亮',
+  '誠',
+  '剛',
+  '悠斗',
+  '蓮',
+  '美咲',
+  '彩',
+  '真由',
+  '瞳',
+  '陽菜',
+  '優',
+  '一真',
+  '隼人',
+  '圭',
+  '光',
+];
 const COATS = [
   { name: '鹿毛', color: '#7a4a2a' },
   { name: '栗毛', color: '#a5582a' },
@@ -117,7 +256,21 @@ const REGIONS = [
   { name: '四国', prefs: ['香川', '徳島', '愛媛', '高知'] },
   { name: '九州', prefs: ['福岡', '熊本', '大分', '長崎'] },
 ];
-const BOAT_BRANCHES = ['東京', '埼玉', '静岡', '愛知', '三重', '大阪', '兵庫', '岡山', '広島', '山口', '福岡', '佐賀', '長崎'];
+const BOAT_BRANCHES = [
+  '東京',
+  '埼玉',
+  '静岡',
+  '愛知',
+  '三重',
+  '大阪',
+  '兵庫',
+  '岡山',
+  '広島',
+  '山口',
+  '福岡',
+  '佐賀',
+  '長崎',
+];
 
 export type HorseStyle = '逃げ' | '先行' | '差し' | '追込';
 export type KeirinStyle = '逃' | '両' | '追';
@@ -204,7 +357,10 @@ export function makeRace(kind: RaceKind, no: number, seed: number): Race {
   if (kind === 'horse') {
     const n = 8 + randInt(rng, 11); // 8〜18頭
     const surface: '芝' | 'ダート' = rng() < 0.6 ? '芝' : 'ダート';
-    const distance = pick(rng, surface === '芝' ? [1200, 1400, 1600, 1800, 2000, 2400] : [1200, 1400, 1600, 1800]);
+    const distance = pick(
+      rng,
+      surface === '芝' ? [1200, 1400, 1600, 1800, 2000, 2400] : [1200, 1400, 1600, 1800],
+    );
     const frames = horseFrames(n);
     const age = 2 + randInt(rng, 4);
     const styles: HorseStyle[] = ['逃げ', '先行', '先行', '差し', '差し', '追込'];
@@ -238,7 +394,15 @@ export function makeRace(kind: RaceKind, no: number, seed: number): Race {
       kind,
       no,
       venue,
-      name: pick(rng, ['2歳未勝利', '3歳未勝利', '1勝クラス', '2勝クラス', '3勝クラス', 'オープン', 'ステークス(G3)']),
+      name: pick(rng, [
+        '2歳未勝利',
+        '3歳未勝利',
+        '1勝クラス',
+        '2勝クラス',
+        '3勝クラス',
+        'オープン',
+        'ステークス(G3)',
+      ]),
       distance,
       surface,
       condition: pick(rng, ['良', '良', '良', '稍重', '重', '不良']),
@@ -253,7 +417,19 @@ export function makeRace(kind: RaceKind, no: number, seed: number): Race {
     const n = rng() < 0.75 ? 9 : 7;
     const frames = keirinFrames(n);
     // ラインを組む（3・3・3 や 4・3・2 など）
-    const sizes = n === 9 ? pick(rng, [[3, 3, 3], [4, 3, 2], [3, 3, 2, 1], [4, 2, 2, 1]]) : pick(rng, [[3, 2, 2], [3, 3, 1], [4, 3]]);
+    const sizes =
+      n === 9
+        ? pick(rng, [
+            [3, 3, 3],
+            [4, 3, 2],
+            [3, 3, 2, 1],
+            [4, 2, 2, 1],
+          ])
+        : pick(rng, [
+            [3, 2, 2],
+            [3, 3, 1],
+            [4, 3],
+          ]);
     const regions = [...REGIONS].sort(() => rng() - 0.5).slice(0, sizes.length);
     const members: { line: number; pos: number; region: (typeof REGIONS)[number] }[] = [];
     sizes.forEach((size, line) => {
@@ -285,7 +461,10 @@ export function makeRace(kind: RaceKind, no: number, seed: number): Race {
       });
     }
     const lines = sizes.map((_, line) =>
-      runners.filter((r) => r.line === line).sort((a, b) => a.linePos! - b.linePos!).map((r) => r.no),
+      runners
+        .filter((r) => r.line === line)
+        .sort((a, b) => a.linePos! - b.linePos!)
+        .map((r) => r.no),
     );
     const race: Race = {
       id: `keirin-${seed}`,
@@ -346,7 +525,9 @@ export function makeRace(kind: RaceKind, no: number, seed: number): Race {
 /** 新聞の予想の印。本当の強さに少しぶれを足した順位で付ける */
 function addMarks(race: Race, rng: Rng) {
   const marks = ['◎', '○', '▲', '△', '△', '☆'];
-  const view = race.runners.map((r) => ({ r, v: r.strength + gauss(rng) * 0.35 })).sort((a, b) => b.v - a.v);
+  const view = race.runners
+    .map((r) => ({ r, v: r.strength + gauss(rng) * 0.35 }))
+    .sort((a, b) => b.v - a.v);
   view.forEach(({ r }, i) => (r.mark = marks[i] ?? ''));
 }
 
@@ -392,18 +573,22 @@ export function computeProbs(race: Race): Probs {
   const pc = placeCount(race);
   const place = Array(n).fill(0);
   if (pc === 2) {
-    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (i !== j) {
-      place[i] += exacta[i * n + j];
-      place[j] += exacta[i * n + j];
-    }
+    for (let i = 0; i < n; i++)
+      for (let j = 0; j < n; j++)
+        if (i !== j) {
+          place[i] += exacta[i * n + j];
+          place[j] += exacta[i * n + j];
+        }
   } else if (pc === 3) {
-    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) for (let k = 0; k < n; k++) {
-      const p = trifecta[(i * n + j) * n + k];
-      if (!p) continue;
-      place[i] += p;
-      place[j] += p;
-      place[k] += p;
-    }
+    for (let i = 0; i < n; i++)
+      for (let j = 0; j < n; j++)
+        for (let k = 0; k < n; k++) {
+          const p = trifecta[(i * n + j) * n + k];
+          if (!p) continue;
+          place[i] += p;
+          place[j] += p;
+          place[k] += p;
+        }
   }
   return { n, win, placeCount: pc, place, exacta, trifecta };
 }
@@ -427,14 +612,17 @@ export function comboProb(race: Race, pr: Probs, type: BetType, combo: number[])
       return a === b || b === c || a === c ? 0 : tri(a, b, c);
     case 'trio': {
       if (a === b || b === c || a === c) return 0;
-      return tri(a, b, c) + tri(a, c, b) + tri(b, a, c) + tri(b, c, a) + tri(c, a, b) + tri(c, b, a);
+      return (
+        tri(a, b, c) + tri(a, c, b) + tri(b, a, c) + tri(b, c, a) + tri(c, a, b) + tri(c, b, a)
+      );
     }
     case 'wide': {
       if (a === b) return 0;
       let p = 0;
       for (let k = 0; k < n; k++) {
         if (k === a || k === b) continue;
-        p += tri(a, b, k) + tri(b, a, k) + tri(a, k, b) + tri(b, k, a) + tri(k, a, b) + tri(k, b, a);
+        p +=
+          tri(a, b, k) + tri(b, a, k) + tri(a, k, b) + tri(b, k, a) + tri(k, a, b) + tri(k, b, a);
       }
       return p;
     }
@@ -482,7 +670,12 @@ export type BuyMethod = 'normal' | 'nagashi';
  *   順番を問わない券種はボックス（選んだ中の組み合わせ全部）
  * - nagashi：軸（cols[0] の1つ）と相手（cols[1]）。順番を問う券種は軸を1着に固定
  */
-export function expandCombos(race: Race, type: BetType, method: BuyMethod, cols: number[][]): number[][] {
+export function expandCombos(
+  race: Race,
+  type: BetType,
+  method: BuyMethod,
+  cols: number[][],
+): number[][] {
   const { k, ordered } = BET_SHAPE[type];
   const out: number[][] = [];
   const seen = new Set<string>();
@@ -544,7 +737,8 @@ function permutations(list: number[], k: number): number[][] {
   if (k === 0) return [[]];
   const out: number[][] = [];
   list.forEach((x, i) => {
-    for (const rest of permutations([...list.slice(0, i), ...list.slice(i + 1)], k - 1)) out.push([x, ...rest]);
+    for (const rest of permutations([...list.slice(0, i), ...list.slice(i + 1)], k - 1))
+      out.push([x, ...rest]);
   });
   return out;
 }
@@ -572,10 +766,15 @@ export function drawOrder(race: Race, rng: Rng): number[] {
   return order;
 }
 
-export function ticketHits(race: Race, order: number[], t: Pick<Ticket, 'type' | 'combo'>): boolean {
+export function ticketHits(
+  race: Race,
+  order: number[],
+  t: Pick<Ticket, 'type' | 'combo'>,
+): boolean {
   const c = t.combo;
   const top = (m: number) => order.slice(0, m);
-  const sameSet = (a: number[], b: number[]) => a.length === b.length && [...a].sort().join() === [...b].sort().join();
+  const sameSet = (a: number[], b: number[]) =>
+    a.length === b.length && [...a].sort().join() === [...b].sort().join();
   switch (t.type) {
     case 'win':
       return order[0] === c[0];
@@ -592,7 +791,10 @@ export function ticketHits(race: Race, order: number[], t: Pick<Ticket, 'type' |
     case 'wide':
       return c[0] !== c[1] && top(3).includes(c[0]) && top(3).includes(c[1]);
     case 'bracket':
-      return sameSet(top(2).map((i) => race.runners[i].frame), c);
+      return sameSet(
+        top(2).map((i) => race.runners[i].frame),
+        c,
+      );
   }
 }
 
@@ -630,7 +832,12 @@ export function winningCombos(race: Race, order: number[]): { type: BetType; com
         out.push({ type, combo: [a, b].sort((x, y) => x - y) });
         break;
       case 'wide':
-        for (const p of [[a, b], [a, c], [b, c]]) out.push({ type, combo: p.sort((x, y) => x - y) });
+        for (const p of [
+          [a, b],
+          [a, c],
+          [b, c],
+        ])
+          out.push({ type, combo: p.sort((x, y) => x - y) });
         break;
       case 'exacta':
         out.push({ type, combo: [a, b] });
@@ -647,14 +854,25 @@ export function winningCombos(race: Race, order: number[]): { type: BetType; com
 }
 
 /** 人気順（確率の高い順）の買い目。上位 limit 件 */
-export function popularCombos(race: Race, pr: Probs, type: BetType, limit = 10): { combo: number[]; p: number }[] {
+export function popularCombos(
+  race: Race,
+  pr: Probs,
+  type: BetType,
+  limit = 10,
+): { combo: number[]; p: number }[] {
   let all: number[][];
   const idx = race.runners.map((r) => r.index);
   if (type === 'bracket') {
     const frames = [...new Set(race.runners.map((r) => r.frame))];
     all = expandCombos(race, type, 'normal', [frames]);
   } else if (BET_SHAPE[type].k === 1) all = idx.map((i) => [i]);
-  else all = expandCombos(race, type, 'normal', BET_SHAPE[type].ordered ? Array(BET_SHAPE[type].k).fill(idx) : [idx]);
+  else
+    all = expandCombos(
+      race,
+      type,
+      'normal',
+      BET_SHAPE[type].ordered ? Array(BET_SHAPE[type].k).fill(idx) : [idx],
+    );
   return all
     .map((combo) => ({ combo, p: comboProb(race, pr, type, combo) }))
     .sort((x, y) => y.p - x.p)

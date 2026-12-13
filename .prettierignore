@@ -6,3 +6,4 @@ coverage/
 package-lock.json
 *.min.js
 *.model.json
+server/dist/

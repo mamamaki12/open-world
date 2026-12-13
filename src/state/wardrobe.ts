@@ -9,10 +9,18 @@ import { useGame } from './store';
 const KEY = 'open-world:wardrobe:v1';
 
 function load(): WardrobeData {
-  try { return sanitizeWardrobe(JSON.parse(localStorage.getItem(KEY) ?? 'null')); } catch { return sanitizeWardrobe(null); }
+  try {
+    return sanitizeWardrobe(JSON.parse(localStorage.getItem(KEY) ?? 'null'));
+  } catch {
+    return sanitizeWardrobe(null);
+  }
 }
 function save(d: WardrobeData) {
-  try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* 保存できなくても遊べる */ }
+  try {
+    localStorage.setItem(KEY, JSON.stringify(d));
+  } catch {
+    /* 保存できなくても遊べる */
+  }
 }
 
 interface WardrobeState extends WardrobeData {
@@ -27,13 +35,17 @@ export const useWardrobe = create<WardrobeState>((set, get) => ({
     const r = purchase(get(), id, eco.money);
     if (typeof r === 'string') return r;
     const g = getGarment(id)!;
-    if (!eco.pay(r.cost, `服（${BOUTIQUE_INFO[g.shop!].name} ${g.name}）`)) return 'お金が足りません';
-    set(r.data); save(r.data); saveEconomy();
+    if (!eco.pay(r.cost, `服（${BOUTIQUE_INFO[g.shop!].name} ${g.name}）`))
+      return 'お金が足りません';
+    set(r.data);
+    save(r.data);
+    saveEconomy();
     useGame.getState().notify(`👕 ${g.name} を買って着替えました`);
     return null;
   },
   wear: (slot, id) => {
     const d = wear(get(), slot, id);
-    set(d); save({ owned: d.owned, outfit: d.outfit });
+    set(d);
+    save({ owned: d.owned, outfit: d.outfit });
   },
 }));

@@ -80,7 +80,15 @@ function usePose(course: Course, sim: MutableRefObject<RaceSim>, i: number) {
       pr.t = s.t;
       pr.d = d;
     }
-    return { x: pt.x, z: pt.y, yaw: -pt.angle, y: elevation(course, p, lat), bank: bankAngle(course, p), d, v: pr.v };
+    return {
+      x: pt.x,
+      z: pt.y,
+      yaw: -pt.angle,
+      y: elevation(course, p, lat),
+      bank: bankAngle(course, p),
+      d,
+      v: pr.v,
+    };
   };
 }
 
@@ -99,7 +107,21 @@ function Blob({ w, h, y = 0.02 }: { w: number; h: number; y?: number }) {
 }
 
 /** 頭の上の番号の札（画面の上で同じ大きさに見える） */
-export function NumberTag({ no, bg, fg, y, sim, i }: { no: number; bg: string; fg: string; y: number; sim: MutableRefObject<RaceSim>; i: number }) {
+export function NumberTag({
+  no,
+  bg,
+  fg,
+  y,
+  sim,
+  i,
+}: {
+  no: number;
+  bg: string;
+  fg: string;
+  y: number;
+  sim: MutableRefObject<RaceSim>;
+  i: number;
+}) {
   const tex = useMemo(() => numberTexture(no, bg, fg), [no, bg, fg]);
   const ref = useRef<THREE.Sprite>(null);
   useFrame(({ camera, size }) => {
@@ -130,7 +152,16 @@ const LEGS = [
   { x: -0.6, z: -0.17, off: 0.12, front: false },
 ];
 
-export function Horse({ course, sim, i, coat, cap, silk, sleeve, no }: {
+export function Horse({
+  course,
+  sim,
+  i,
+  coat,
+  cap,
+  silk,
+  sleeve,
+  no,
+}: {
   course: Course;
   sim: MutableRefObject<RaceSim>;
   i: number;
@@ -184,16 +215,41 @@ export function Horse({ course, sim, i, coat, cap, silk, sleeve, no }: {
       <Blob w={3.2} h={1.3} />
       <group ref={body}>
         {/* 胴・胸・おしり */}
-        <mesh geometry={SPHERE} position={[0, 1.3, 0]} scale={[0.95, 0.38, 0.33]} castShadow>{coatMat}</mesh>
-        <mesh geometry={SPHERE} position={[0.55, 1.3, 0]} scale={[0.42, 0.42, 0.33]}>{coatMat}</mesh>
-        <mesh geometry={SPHERE} position={[-0.58, 1.34, 0]} scale={[0.46, 0.42, 0.36]}>{coatMat}</mesh>
+        <mesh geometry={SPHERE} position={[0, 1.3, 0]} scale={[0.95, 0.38, 0.33]} castShadow>
+          {coatMat}
+        </mesh>
+        <mesh geometry={SPHERE} position={[0.55, 1.3, 0]} scale={[0.42, 0.42, 0.33]}>
+          {coatMat}
+        </mesh>
+        <mesh geometry={SPHERE} position={[-0.58, 1.34, 0]} scale={[0.46, 0.42, 0.36]}>
+          {coatMat}
+        </mesh>
         {/* 首と頭 */}
         <group ref={neck} position={[0.72, 1.45, 0]}>
-          <mesh geometry={UNIT_CYL} position={[0.3, 0.27, 0]} rotation-z={-0.81} scale={[0.2, 0.8, 0.17]}>{coatMat}</mesh>
-          <mesh geometry={BOX} position={[0.22, 0.42, 0]} rotation-z={-0.81} scale={[0.07, 0.75, 0.06]}>
+          <mesh
+            geometry={UNIT_CYL}
+            position={[0.3, 0.27, 0]}
+            rotation-z={-0.81}
+            scale={[0.2, 0.8, 0.17]}
+          >
+            {coatMat}
+          </mesh>
+          <mesh
+            geometry={BOX}
+            position={[0.22, 0.42, 0]}
+            rotation-z={-0.81}
+            scale={[0.07, 0.75, 0.06]}
+          >
             <meshStandardMaterial color={dark} roughness={0.8} />
           </mesh>
-          <mesh geometry={UNIT_CYL} position={[0.8, 0.28, 0]} rotation-z={-2.3} scale={[0.12, 0.62, 0.11]}>{coatMat}</mesh>
+          <mesh
+            geometry={UNIT_CYL}
+            position={[0.8, 0.28, 0]}
+            rotation-z={-2.3}
+            scale={[0.12, 0.62, 0.11]}
+          >
+            {coatMat}
+          </mesh>
           {[0.06, -0.06].map((z) => (
             <mesh key={z} position={[0.6, 0.6, z]} rotation-z={-0.3}>
               <coneGeometry args={[0.04, 0.14, 8]} />
@@ -203,7 +259,12 @@ export function Horse({ course, sim, i, coat, cap, silk, sleeve, no }: {
         </group>
         {/* しっぽ */}
         <group ref={tail} position={[-0.98, 1.45, 0]}>
-          <mesh geometry={UNIT_CYL} position={[-0.22, -0.32, 0]} rotation-z={2.5} scale={[0.07, 0.8, 0.07]}>
+          <mesh
+            geometry={UNIT_CYL}
+            position={[-0.22, -0.32, 0]}
+            rotation-z={2.5}
+            scale={[0.07, 0.8, 0.07]}
+          >
             <meshStandardMaterial color={dark} roughness={0.9} />
           </mesh>
         </group>
@@ -220,7 +281,13 @@ export function Horse({ course, sim, i, coat, cap, silk, sleeve, no }: {
         {/* 脚 */}
         {LEGS.map((l, k) => (
           <group key={k} position={[l.x, 1.12, l.z]} ref={(el) => (upper.current[k] = el)}>
-            <mesh geometry={UNIT_CYL} position={[0, -0.27, 0]} scale={[l.front ? 0.085 : 0.11, 0.56, l.front ? 0.085 : 0.11]}>{coatMat}</mesh>
+            <mesh
+              geometry={UNIT_CYL}
+              position={[0, -0.27, 0]}
+              scale={[l.front ? 0.085 : 0.11, 0.56, l.front ? 0.085 : 0.11]}
+            >
+              {coatMat}
+            </mesh>
             <group position={[0, -0.55, 0]} ref={(el) => (lower.current[k] = el)}>
               <mesh geometry={UNIT_CYL} position={[0, -0.25, 0]} scale={[0.05, 0.5, 0.05]}>
                 <meshStandardMaterial color={k % 2 ? dark : coat} roughness={0.5} />
@@ -236,10 +303,20 @@ export function Horse({ course, sim, i, coat, cap, silk, sleeve, no }: {
       <group ref={jockey} position={[0.1, 1.72, 0]}>
         {[0.2, -0.2].map((z) => (
           <group key={z}>
-            <mesh geometry={UNIT_CYL} position={[0.05, 0.1, z]} rotation-z={-1.1} scale={[0.07, 0.42, 0.07]}>
+            <mesh
+              geometry={UNIT_CYL}
+              position={[0.05, 0.1, z]}
+              rotation-z={-1.1}
+              scale={[0.07, 0.42, 0.07]}
+            >
               <meshStandardMaterial color="#f2f2f2" roughness={0.7} />
             </mesh>
-            <mesh geometry={UNIT_CYL} position={[0.08, -0.12, z * 0.95]} rotation-z={0.5} scale={[0.055, 0.36, 0.055]}>
+            <mesh
+              geometry={UNIT_CYL}
+              position={[0.08, -0.12, z * 0.95]}
+              rotation-z={0.5}
+              scale={[0.055, 0.36, 0.055]}
+            >
               <meshStandardMaterial color="#1b1b1b" roughness={0.5} />
             </mesh>
           </group>
@@ -248,7 +325,13 @@ export function Horse({ course, sim, i, coat, cap, silk, sleeve, no }: {
           <meshStandardMaterial color={silk} roughness={0.35} />
         </mesh>
         {[0.15, -0.15].map((z) => (
-          <mesh key={z} geometry={UNIT_CYL} position={[0.55, 0.26, z]} rotation-z={-1.75} scale={[0.05, 0.5, 0.05]}>
+          <mesh
+            key={z}
+            geometry={UNIT_CYL}
+            position={[0.55, 0.26, z]}
+            rotation-z={-1.75}
+            scale={[0.05, 0.5, 0.05]}
+          >
             <meshStandardMaterial color={sleeve} roughness={0.35} />
           </mesh>
         ))}
@@ -269,7 +352,15 @@ export function Horse({ course, sim, i, coat, cap, silk, sleeve, no }: {
 const CRANK = { x: 0, y: 0.3, r: 0.17 };
 const HIP = { x: -0.14, y: 0.98 };
 
-export function Cyclist({ course, sim, i, color, no, tag, pacer = false }: {
+export function Cyclist({
+  course,
+  sim,
+  i,
+  color,
+  no,
+  tag,
+  pacer = false,
+}: {
   course: Course;
   sim: MutableRefObject<RaceSim>;
   i: number;
@@ -302,7 +393,15 @@ export function Cyclist({ course, sim, i, color, no, tag, pacer = false }: {
         pr.t = s.t;
         pr.d = pc.d;
       }
-      ps = { x: pt.x, z: pt.y, yaw: -pt.angle, y: elevation(course, p, pc.lat), bank: bankAngle(course, p), d: pc.d, v: pr.v };
+      ps = {
+        x: pt.x,
+        z: pt.y,
+        yaw: -pt.angle,
+        y: elevation(course, p, pc.lat),
+        bank: bankAngle(course, p),
+        d: pc.d,
+        v: pr.v,
+      };
     } else ps = pose();
     g.position.set(ps.x, ps.y, ps.z);
     g.rotation.set(-ps.bank, ps.yaw, 0, 'YXZ');
@@ -320,7 +419,9 @@ export function Cyclist({ course, sim, i, color, no, tag, pacer = false }: {
     });
   });
 
-  const frame = <meshStandardMaterial color={pacer ? '#d8d8d8' : '#c0c4c8'} metalness={0.8} roughness={0.25} />;
+  const frame = (
+    <meshStandardMaterial color={pacer ? '#d8d8d8' : '#c0c4c8'} metalness={0.8} roughness={0.25} />
+  );
   const suit = <meshStandardMaterial color={color} roughness={0.4} />;
   return (
     <group ref={root}>
@@ -342,7 +443,12 @@ export function Cyclist({ course, sim, i, color, no, tag, pacer = false }: {
           <meshStandardMaterial color="#111" roughness={0.6} />
         </mesh>
         {[0, 1, 2, 3, 4, 5].map((k) => (
-          <mesh key={k} geometry={UNIT_CYL} rotation-z={(k * Math.PI) / 6} scale={[0.004, 0.66, 0.004]}>
+          <mesh
+            key={k}
+            geometry={UNIT_CYL}
+            rotation-z={(k * Math.PI) / 6}
+            scale={[0.004, 0.66, 0.004]}
+          >
             <meshStandardMaterial color="#ddd" metalness={0.8} roughness={0.2} />
           </mesh>
         ))}
@@ -356,7 +462,12 @@ export function Cyclist({ course, sim, i, color, no, tag, pacer = false }: {
         [-0.12, 0.84, -0.5, 0.34],
         [0.46, 0.84, 0.52, 0.34],
       ].map(([ax, ay, bx, by], k) => (
-        <mesh key={k} geometry={UNIT_CYL} ref={(m) => between(m, ax, ay, bx, by)} scale={[0.022, 1, 0.022]}>
+        <mesh
+          key={k}
+          geometry={UNIT_CYL}
+          ref={(m) => between(m, ax, ay, bx, by)}
+          scale={[0.022, 1, 0.022]}
+        >
           {frame}
         </mesh>
       ))}
@@ -376,16 +487,36 @@ export function Cyclist({ course, sim, i, color, no, tag, pacer = false }: {
       {/* 脚（太もも・すね）：ペダルに合わせて曲げ伸ばし */}
       {[0.1, -0.1].map((z, k) => (
         <group key={z} position={[0, 0, z]}>
-          <mesh geometry={UNIT_CYL} ref={(m) => (legs.current[k * 2] = m)} scale={[0.075, 1, 0.075]}>{suit}</mesh>
-          <mesh geometry={UNIT_CYL} ref={(m) => (legs.current[k * 2 + 1] = m)} scale={[0.055, 1, 0.055]}>
+          <mesh
+            geometry={UNIT_CYL}
+            ref={(m) => (legs.current[k * 2] = m)}
+            scale={[0.075, 1, 0.075]}
+          >
+            {suit}
+          </mesh>
+          <mesh
+            geometry={UNIT_CYL}
+            ref={(m) => (legs.current[k * 2 + 1] = m)}
+            scale={[0.055, 1, 0.055]}
+          >
             <meshStandardMaterial color={pacer ? '#222' : '#f2f2f2'} roughness={0.6} />
           </mesh>
         </group>
       ))}
       {/* 上半身：深い前傾 */}
-      <mesh geometry={BOX} position={[0.13, 1.1, 0]} rotation-z={-0.38} scale={[0.62, 0.2, 0.34]}>{suit}</mesh>
+      <mesh geometry={BOX} position={[0.13, 1.1, 0]} rotation-z={-0.38} scale={[0.62, 0.2, 0.34]}>
+        {suit}
+      </mesh>
       {[0.16, -0.16].map((z) => (
-        <mesh key={z} geometry={UNIT_CYL} ref={(m) => between(m, 0.38, 1.2, 0.6, 0.8)} position-z={z} scale={[0.045, 1, 0.045]}>{suit}</mesh>
+        <mesh
+          key={z}
+          geometry={UNIT_CYL}
+          ref={(m) => between(m, 0.38, 1.2, 0.6, 0.8)}
+          position-z={z}
+          scale={[0.045, 1, 0.045]}
+        >
+          {suit}
+        </mesh>
       ))}
       <mesh geometry={SPHERE} position={[0.52, 1.32, 0]} scale={[0.15, 0.13, 0.13]}>
         <meshStandardMaterial color={pacer ? '#f2f2f2' : color} roughness={0.25} metalness={0.1} />
@@ -397,7 +528,14 @@ export function Cyclist({ course, sim, i, color, no, tag, pacer = false }: {
 
 // ---- ボートとレーサー ----
 
-export function Boat({ course, sim, i, color, no, tag }: {
+export function Boat({
+  course,
+  sim,
+  i,
+  color,
+  no,
+  tag,
+}: {
   course: Course;
   sim: MutableRefObject<RaceSim>;
   i: number;
@@ -418,7 +556,13 @@ export function Boat({ course, sim, i, color, no, tag }: {
     s.lineTo(-1.45, -0.68);
     s.lineTo(0.5, -0.74);
     s.quadraticCurveTo(1.3, -0.72, 1.75, 0);
-    const g = new THREE.ExtrudeGeometry(s, { depth: 0.32, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 2 });
+    const g = new THREE.ExtrudeGeometry(s, {
+      depth: 0.32,
+      bevelEnabled: true,
+      bevelSize: 0.04,
+      bevelThickness: 0.04,
+      bevelSegments: 2,
+    });
     g.rotateX(-Math.PI / 2);
     return g;
   }, []);
@@ -439,7 +583,11 @@ export function Boat({ course, sim, i, color, no, tag }: {
     roll.current += (targetRoll - roll.current) * 0.1;
     if (tilt.current) {
       const fast = Math.min(1, ps.v / 15);
-      tilt.current.rotation.set(roll.current, 0, 0.05 + fast * 0.05 + Math.sin(clock.elapsedTime * 7 + i) * 0.015 * fast);
+      tilt.current.rotation.set(
+        roll.current,
+        0,
+        0.05 + fast * 0.05 + Math.sin(clock.elapsedTime * 7 + i) * 0.015 * fast,
+      );
       tilt.current.position.y = 0.05 + Math.sin(clock.elapsedTime * 5.3 + i * 2) * 0.03 * fast;
     }
   });
@@ -461,7 +609,12 @@ export function Boat({ course, sim, i, color, no, tag }: {
           </mesh>
         ))}
         {/* レーサー：ひざをついて前かがみ */}
-        <mesh geometry={BOX} position={[-0.25, 0.62, 0]} rotation-z={-0.55} scale={[0.6, 0.28, 0.42]}>
+        <mesh
+          geometry={BOX}
+          position={[-0.25, 0.62, 0]}
+          rotation-z={-0.55}
+          scale={[0.6, 0.28, 0.42]}
+        >
           <meshStandardMaterial color={color} roughness={0.45} />
         </mesh>
         <mesh geometry={BOX} position={[-0.55, 0.42, 0]} scale={[0.5, 0.2, 0.44]}>
@@ -474,7 +627,12 @@ export function Boat({ course, sim, i, color, no, tag }: {
           <meshStandardMaterial color="#111" roughness={0.1} />
         </mesh>
         {/* ハンドルと、後ろのモーター */}
-        <mesh geometry={UNIT_CYL} position={[0.35, 0.6, 0]} rotation-x={Math.PI / 2} scale={[0.02, 0.5, 0.02]}>
+        <mesh
+          geometry={UNIT_CYL}
+          position={[0.35, 0.6, 0]}
+          rotation-x={Math.PI / 2}
+          scale={[0.02, 0.5, 0.02]}
+        >
           <meshStandardMaterial color="#222" />
         </mesh>
         <mesh geometry={BOX} position={[-1.62, 0.55, 0]} scale={[0.36, 0.5, 0.3]}>

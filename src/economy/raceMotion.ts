@@ -78,7 +78,17 @@ export function makeCourse(race: Race): Course {
   const R = 12;
   const S = (C - 2 * Math.PI * R) / 2;
   const finishP = S * 0.55;
-  return { kind: race.kind, circumference: C, straight: S, radius: R, width: 50, right: false, finishP, startP: finishP, distance: L };
+  return {
+    kind: race.kind,
+    circumference: C,
+    straight: S,
+    radius: R,
+    width: 50,
+    right: false,
+    finishP,
+    startP: finishP,
+    distance: L,
+  };
 }
 
 export function mod(a: number, m: number): number {
@@ -155,8 +165,8 @@ function paceAt(c: Course, d: number): number {
     // 誘導員の後ろでゆっくり → 打鐘（残り1周半）で一気に上がる
     const start = 0.35 + 0.65 * Math.min(1, d / 60);
     let v = 0.62;
-    if (d > L - 900) v = 0.62 + (Math.min(d, L - 600) - (L - 900)) / 300 * 0.23;
-    if (d > L - 600) v = 0.85 + (Math.min(d, L - 400) - (L - 600)) / 200 * 0.3;
+    if (d > L - 900) v = 0.62 + ((Math.min(d, L - 600) - (L - 900)) / 300) * 0.23;
+    if (d > L - 600) v = 0.85 + ((Math.min(d, L - 400) - (L - 600)) / 200) * 0.3;
     if (d > L - 400) v = 1.18;
     if (d > L - 60) v = 1.12;
     return start * v;
@@ -178,7 +188,8 @@ export function paceTable(c: Course, samples = 600): (u: number) => number {
   return (u: number) => {
     if (u <= 0) return 0;
     if (u >= 1) return 1;
-    let lo = 0, hi = samples;
+    let lo = 0,
+      hi = samples;
     while (hi - lo > 1) {
       const mid = (lo + hi) >> 1;
       if (tau[mid] < u) lo = mid;
@@ -215,7 +226,9 @@ export function makeMotion(race: Race, order: number[], rng: Rng): Motion {
   let winTime: number;
   let gapMean: number;
   if (race.kind === 'horse') {
-    const v = (race.surface === 'ダート' ? 16.4 : 17.2) * (race.condition === '重' || race.condition === '不良' ? 0.98 : 1);
+    const v =
+      (race.surface === 'ダート' ? 16.4 : 17.2) *
+      (race.condition === '重' || race.condition === '不良' ? 0.98 : 1);
     winTime = (L / v) * (1 + gauss(rng) * 0.008);
     gapMean = 0.2;
   } else if (race.kind === 'keirin') {
@@ -246,7 +259,9 @@ export function makeMotion(race: Race, order: number[], rng: Rng): Motion {
   } else if (race.kind === 'keirin') {
     // 周回中の並び：前を取ったライン → 次のライン…の順に一列（ライン内は番手どおり）
     const lines = [...new Set(race.runners.map((r) => r.line!))].sort(() => rng() - 0.5);
-    const formation = [...race.runners].sort((a, b) => lines.indexOf(a.line!) - lines.indexOf(b.line!) || a.linePos! - b.linePos!);
+    const formation = [...race.runners].sort(
+      (a, b) => lines.indexOf(a.line!) - lines.indexOf(b.line!) || a.linePos! - b.linePos!,
+    );
     formation.forEach((r, k) => (early[r.index] = 0.04 - k * 0.009));
   } else {
     race.runners.forEach((r) => {
@@ -313,7 +328,9 @@ export class Packer {
       let x = pref[i];
       for (let guard = 0; guard < 24; guard++) {
         const hit = placed.find(
-          (j) => Math.abs(dist[i] - dist[j]) < style.length * 1.15 && Math.abs(x - target[j]) < style.breadth * 1.25,
+          (j) =>
+            Math.abs(dist[i] - dist[j]) < style.length * 1.15 &&
+            Math.abs(x - target[j]) < style.breadth * 1.25,
         );
         if (hit === undefined) break;
         x = target[hit] + style.breadth * 1.25;

@@ -13,7 +13,11 @@ describe('likes', () => {
   it('factor is capped and ranking sorts', () => {
     expect(likeFactor(['x', 'y'])).toBeCloseTo(1.02);
     expect(likeFactor(Array.from({ length: 200 }, (_, i) => `p${i}`))).toBeCloseTo(1.5);
-    const r = likeRanking([{ id: 1, built: {}, likes: ['a'] }, { id: 2, built: {}, likes: ['a', 'b'] }, { id: 3, built: null, likes: ['a', 'b', 'c'] }]);
+    const r = likeRanking([
+      { id: 1, built: {}, likes: ['a'] },
+      { id: 2, built: {}, likes: ['a', 'b'] },
+      { id: 3, built: null, likes: ['a', 'b', 'c'] },
+    ]);
     expect(r.map((l) => l.id)).toEqual([2, 1]);
   });
 });

@@ -73,9 +73,20 @@ export function PlacementController() {
     /** 指でタップして置くもの（階段・家具）は、離したときに置く */
     let tap: { x: number; y: number } | null = null;
     /** 指でほかの区画に触れたとき、離すまで切り替えを待つ（滑らせたら画面を回しただけなので切り替えない） */
-    let switchTap: { x: number; y: number; id: number; target: ReturnType<typeof editTargetAt> } | null = null;
+    let switchTap: {
+      x: number;
+      y: number;
+      id: number;
+      target: ReturnType<typeof editTargetAt>;
+    } | null = null;
     const switchTo = (target: ReturnType<typeof editTargetAt>) => {
-      const err = switchEditTarget(target, () => useGame.getState().notify(`${targetLabel(target).replace(/に置く$/, '')}に切り替えました。もう一度タップして置いてください`));
+      const err = switchEditTarget(target, () =>
+        useGame
+          .getState()
+          .notify(
+            `${targetLabel(target).replace(/に置く$/, '')}に切り替えました。もう一度タップして置いてください`,
+          ),
+      );
       if (err) useGame.getState().notify(err);
     };
     const cancelTouch = () => {
@@ -98,14 +109,33 @@ export function PlacementController() {
     };
 
     const groundPoint = (e: PointerEvent, level: number) => {
-      const g=useGame.getState();
-      const grounded = g.tool === 'erase' || g.tool === 'select' && !useInteraction.getState().buildingDrag && !useInteraction.getState().furnitureDrag || (g.tool==='wall' && (g.defaults.wallHeight==='fence'||g.defaults.wallHeight==='privacyFence')) ||
-        (g.tool==='furniture' && getFurniture(g.defaults.furnitureType).grounded);
-      return placementPoint(camera, el.getBoundingClientRect(), e.clientX, e.clientY, level, grounded?0:undefined);
+      const g = useGame.getState();
+      const grounded =
+        g.tool === 'erase' ||
+        (g.tool === 'select' &&
+          !useInteraction.getState().buildingDrag &&
+          !useInteraction.getState().furnitureDrag) ||
+        (g.tool === 'wall' &&
+          (g.defaults.wallHeight === 'fence' || g.defaults.wallHeight === 'privacyFence')) ||
+        (g.tool === 'furniture' && getFurniture(g.defaults.furnitureType).grounded);
+      return placementPoint(
+        camera,
+        el.getBoundingClientRect(),
+        e.clientX,
+        e.clientY,
+        level,
+        grounded ? 0 : undefined,
+      );
     };
     /** マウスの下にある面の階。地面なら0、床の上ならその階、壁の上なら一つ上の階 */
     const pickSurface = (e: PointerEvent): number => {
-      return pointerSurfaceLevel(camera, el.getBoundingClientRect(), e.clientX, e.clientY, scene.getObjectByName('house'));
+      return pointerSurfaceLevel(
+        camera,
+        el.getBoundingClientRect(),
+        e.clientX,
+        e.clientY,
+        scene.getObjectByName('house'),
+      );
     };
     const cellAt = (p: THREE.Vector3) => ({
       x: clamp(Math.floor(p.x / GRID), 0, lotSize.w - 1),
@@ -122,7 +152,8 @@ export function PlacementController() {
     /** 1マス分の壁の線（土地の中に寄せる） */
     const blockWall = (p: THREE.Vector3) => {
       const s = blockWallSegment(p.x, p.z);
-      const dx = clamp(s.x0, 0, lotSize.w - (s.x1 - s.x0)) - s.x0, dz = clamp(s.z0, 0, lotSize.d - (s.z1 - s.z0)) - s.z0;
+      const dx = clamp(s.x0, 0, lotSize.w - (s.x1 - s.x0)) - s.x0,
+        dz = clamp(s.z0, 0, lotSize.d - (s.z1 - s.z0)) - s.z0;
       return { x0: s.x0 + dx, z0: s.z0 + dz, x1: s.x1 + dx, z1: s.z1 + dz };
     };
 
@@ -154,11 +185,22 @@ export function PlacementController() {
       if (dragStart) return dragSurface;
       const g = useGame.getState();
       if (g.tool === 'erase' || g.tool === 'select') return 0;
-      if (g.tool === 'wall' && (g.defaults.wallHeight === 'fence' || g.defaults.wallHeight === 'privacyFence')) return 0;
+      if (
+        g.tool === 'wall' &&
+        (g.defaults.wallHeight === 'fence' || g.defaults.wallHeight === 'privacyFence')
+      )
+        return 0;
       if (g.tool === 'furniture' && getFurniture(g.defaults.furnitureType).grounded) return 0;
       if (g.tool === 'roof') return roofSurface(e);
       return g.tool === 'floor'
-        ? floorPointerLevel(g.house, camera, el.getBoundingClientRect(), e.clientX, e.clientY, scene.getObjectByName('house'))
+        ? floorPointerLevel(
+            g.house,
+            camera,
+            el.getBoundingClientRect(),
+            e.clientX,
+            e.clientY,
+            scene.getObjectByName('house'),
+          )
         : pickSurface(e);
     };
 
@@ -176,7 +218,13 @@ export function PlacementController() {
       if (!p) return;
       switch (g.tool) {
         case 'erase': {
-          if (dragStart && eraseFrom) ui.setPreview({ kind: 'rect', rect: cellRect(dragStart, cellAt(p)), valid: true, tool: 'erase' });
+          if (dragStart && eraseFrom)
+            ui.setPreview({
+              kind: 'rect',
+              rect: cellRect(dragStart, cellAt(p)),
+              valid: true,
+              tool: 'erase',
+            });
           break;
         }
         case 'floor':
@@ -185,7 +233,10 @@ export function PlacementController() {
           const rect = dragStart ? cellRect(dragStart, c) : cellRect(c, c);
           const level = g.tool === 'floor' ? surface : surface - 1;
           g.setLevel(level);
-          const reason = g.tool === 'floor' ? floorPlacementPlan(g.house, level, rect).error : canPlaceRoof(g.house, level, rect);
+          const reason =
+            g.tool === 'floor'
+              ? floorPlacementPlan(g.house, level, rect).error
+              : canPlaceRoof(g.house, level, rect);
           ui.setPreview({ kind: 'rect', rect, valid: reason === null, tool: g.tool, reason });
           break;
         }
@@ -193,21 +244,46 @@ export function PlacementController() {
           g.setLevel(surface);
           const q = pointAt(p);
           const single = singleBlock();
-          const seg = single ? blockWall(p) : dragStart ? axisAlignedSegment(dragStart, q) : { x0: q.x, z0: q.z, x1: q.x, z1: q.z };
-          const reason = dragStart || single ? canPlaceWall(g.house, { level: surface, ...seg }) : null;
+          const seg = single
+            ? blockWall(p)
+            : dragStart
+              ? axisAlignedSegment(dragStart, q)
+              : { x0: q.x, z0: q.z, x1: q.x, z1: q.z };
+          const reason =
+            dragStart || single ? canPlaceWall(g.house, { level: surface, ...seg }) : null;
           ui.setPreview({ kind: 'wall', ...seg, valid: reason === null, reason });
           break;
         }
         case 'stair': {
           g.setLevel(surface);
           const c = cellAt(p);
-          const valid = canPlaceStair(g.house, { level: surface, x: c.x, z: c.z, rot: ui.stairRot, shape: g.defaults.stairShape }) === null;
+          const valid =
+            canPlaceStair(g.house, {
+              level: surface,
+              x: c.x,
+              z: c.z,
+              rot: ui.stairRot,
+              shape: g.defaults.stairShape,
+            }) === null;
           ui.setPreview({ kind: 'stair', x: c.x, z: c.z, valid });
           break;
         }
         case 'furniture': {
           g.setLevel(surface);
-          ui.setPreview({ kind: 'furniture', ...snapFurniturePlacement(g.house, { level: surface, type: g.defaults.furnitureType, rotation: g.defaults.furnitureRotation }, p.x, p.z, e.shiftKey) });
+          ui.setPreview({
+            kind: 'furniture',
+            ...snapFurniturePlacement(
+              g.house,
+              {
+                level: surface,
+                type: g.defaults.furnitureType,
+                rotation: g.defaults.furnitureRotation,
+              },
+              p.x,
+              p.z,
+              e.shiftKey,
+            ),
+          });
           break;
         }
       }
@@ -225,16 +301,36 @@ export function PlacementController() {
       const g = useGame.getState();
       let inside = false;
       // ドア・窓・壁に付ける家具は、壁に触れた指を予約する（壁の上でずらして位置を決める）
-      const onWallTool = g.tool === 'door' || g.tool === 'window' || (g.tool === 'furniture' && !!getFurniture(g.defaults.furnitureType).mount);
+      const onWallTool =
+        g.tool === 'door' ||
+        g.tool === 'window' ||
+        (g.tool === 'furniture' && !!getFurniture(g.defaults.furnitureType).mount);
       if (onWallTool) {
         const house = scene.getObjectByName('house');
         const r = el.getBoundingClientRect();
         const ray = new THREE.Raycaster();
-        ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), camera);
-        inside = !!house && ray.intersectObject(house, true).some((h) => (h.object.userData.partRef as { kind?: string } | undefined)?.kind === 'wall');
+        ray.setFromCamera(
+          new THREE.Vector2(
+            ((e.clientX - r.left) / r.width) * 2 - 1,
+            (-(e.clientY - r.top) / r.height) * 2 + 1,
+          ),
+          camera,
+        );
+        inside =
+          !!house &&
+          ray
+            .intersectObject(house, true)
+            .some(
+              (h) => (h.object.userData.partRef as { kind?: string } | undefined)?.kind === 'wall',
+            );
       } else if (!aimBuilding()) {
         const p = groundPoint(e, surfaceAt(e));
-        inside = !!p && p.x >= -GRID && p.x <= (lotSize.w + 1) * GRID && p.z >= -GRID && p.z <= (lotSize.d + 1) * GRID;
+        inside =
+          !!p &&
+          p.x >= -GRID &&
+          p.x <= (lotSize.w + 1) * GRID &&
+          p.z >= -GRID &&
+          p.z <= (lotSize.d + 1) * GRID;
       }
       const reserves = !aimBuilding() && reservesTouch(g.tool, g.mode, g.eraseMulti, inside);
       // 真上から見る床・壁では、土地の外から触れた1本指でも画面を回さない（線を引くつもりで回ってしまうため。回すのはボタンか2本指）
@@ -249,7 +345,11 @@ export function PlacementController() {
       if (aimBuilding()) return;
       if (e.button !== 0) return;
       if (Date.now() < useInteraction.getState().ignorePartClickUntil) return;
-      if (useGame.getState().tool === 'furniture' && getFurniture(useGame.getState().defaults.furnitureType).mount) return;
+      if (
+        useGame.getState().tool === 'furniture' &&
+        getFurniture(useGame.getState().defaults.furnitureType).mount
+      )
+        return;
       if (e.pointerType === 'touch') {
         touches.add(e.pointerId);
         if (touches.size > 1) return cancelTouch();
@@ -261,7 +361,10 @@ export function PlacementController() {
       const p = groundPoint(e, surface);
       if (!p) return;
       // ほかの区画（他人の土地・町の家・空き区画）を押したら、そこを編集先にする（次のタップから置ける）
-      if (placingTool(g.tool) && (p.x < -GRID || p.z < -GRID || p.x > (lotSize.w + 1) * GRID || p.z > (lotSize.d + 1) * GRID)) {
+      if (
+        placingTool(g.tool) &&
+        (p.x < -GRID || p.z < -GRID || p.x > (lotSize.w + 1) * GRID || p.z > (lotSize.d + 1) * GRID)
+      ) {
         const target = editTargetAt(p.x, p.z);
         if (target.kind === 'lot' || target.kind === 'plot') {
           if (e.pointerType === 'touch') {
@@ -275,8 +378,15 @@ export function PlacementController() {
       }
       // 回す指（土地の外から触れた指）では青いプレビューを出さない
       // 土地の外から触れた指では置かない（画面も回さない）
-      if(e.pointerType==='touch' && placingTool(g.tool) && !touchGesture.placeable){activeTouch=null;return;}
-      if (g.tool === 'furniture' || (e.pointerType === 'touch' && g.tool === 'stair') || singleBlock()) {
+      if (e.pointerType === 'touch' && placingTool(g.tool) && !touchGesture.placeable) {
+        activeTouch = null;
+        return;
+      }
+      if (
+        g.tool === 'furniture' ||
+        (e.pointerType === 'touch' && g.tool === 'stair') ||
+        singleBlock()
+      ) {
         tap = { x: e.clientX, y: e.clientY };
         updatePreview(e);
         return;
@@ -292,7 +402,13 @@ export function PlacementController() {
         const plan = floorPlacementPlan(g.house, level, rect);
         if (plan.error) return g.notify(plan.error);
         const terrace = g.defaults.floorKind === 'terrace';
-        const floors = plan.rects.map(r => ({ id: newId('floor'), level, ...r, finish: terrace ? g.defaults.terrace : g.defaults.floor, ...(terrace ? { kind: 'terrace' as const } : {}) }));
+        const floors = plan.rects.map((r) => ({
+          id: newId('floor'),
+          level,
+          ...r,
+          finish: terrace ? g.defaults.terrace : g.defaults.floor,
+          ...(terrace ? { kind: 'terrace' as const } : {}),
+        }));
         g.commit({ ...g.house, floors: [...g.house.floors, ...floors] });
         return;
       }
@@ -320,7 +436,10 @@ export function PlacementController() {
         ],
       });
     };
-    const commitWall = (surface: number, seg: { x0: number; z0: number; x1: number; z1: number }) => {
+    const commitWall = (
+      surface: number,
+      seg: { x0: number; z0: number; x1: number; z1: number },
+    ) => {
       const g = useGame.getState();
       if (seg.x0 === seg.x1 && seg.z0 === seg.z1) return;
       const err = canPlaceWall(g.house, { level: surface, ...seg });
@@ -329,7 +448,14 @@ export function PlacementController() {
         ...g.house,
         walls: [
           ...g.house.walls,
-          { id: newId('wall'), level: surface, ...seg, exterior: g.defaults.wallExterior, interior: g.defaults.wallInterior, height: g.defaults.wallHeight },
+          {
+            id: newId('wall'),
+            level: surface,
+            ...seg,
+            exterior: g.defaults.wallExterior,
+            interior: g.defaults.wallInterior,
+            height: g.defaults.wallHeight,
+          },
         ],
       });
     };
@@ -365,18 +491,55 @@ export function PlacementController() {
           break;
         case 'stair': {
           const c = cellAt(p);
-          const stair = { level: surface, x: c.x, z: c.z, rot: ui.stairRot, shape: g.defaults.stairShape };
+          const stair = {
+            level: surface,
+            x: c.x,
+            z: c.z,
+            rot: ui.stairRot,
+            shape: g.defaults.stairShape,
+          };
           const err = canPlaceStair(g.house, stair);
           if (err) return g.notify(err);
-          g.commit({ ...g.house, stairs: [...g.house.stairs, { id: newId('stair'), ...stair, finish: g.defaults.stairFinish, rail: g.defaults.stairRail }] });
+          g.commit({
+            ...g.house,
+            stairs: [
+              ...g.house.stairs,
+              {
+                id: newId('stair'),
+                ...stair,
+                finish: g.defaults.stairFinish,
+                rail: g.defaults.stairRail,
+              },
+            ],
+          });
           updatePreview(e);
           break;
         }
         case 'furniture': {
           // 自分の土地の外（となりの区画など）には置かない
-          if (p.x < -0.5 || p.z < -0.5 || p.x > lotSize.w * GRID + 0.5 || p.z > lotSize.d * GRID + 0.5) return g.notify('自分の土地の中に置いてください');
-          const pos = snapFurniturePlacement(g.house, { level: surface, type: g.defaults.furnitureType, rotation: g.defaults.furnitureRotation }, p.x, p.z, e.shiftKey);
-          if(getFurniture(g.defaults.furnitureType).ceiling&&!hasRoomCeiling(g.house,surface,pos.x,pos.z))return g.notify('天井のある部屋の床を選んでください');
+          if (
+            p.x < -0.5 ||
+            p.z < -0.5 ||
+            p.x > lotSize.w * GRID + 0.5 ||
+            p.z > lotSize.d * GRID + 0.5
+          )
+            return g.notify('自分の土地の中に置いてください');
+          const pos = snapFurniturePlacement(
+            g.house,
+            {
+              level: surface,
+              type: g.defaults.furnitureType,
+              rotation: g.defaults.furnitureRotation,
+            },
+            p.x,
+            p.z,
+            e.shiftKey,
+          );
+          if (
+            getFurniture(g.defaults.furnitureType).ceiling &&
+            !hasRoomCeiling(g.house, surface, pos.x, pos.z)
+          )
+            return g.notify('天井のある部屋の床を選んでください');
           const item = {
             id: newId('furniture'),
             level: surface,
@@ -384,7 +547,9 @@ export function PlacementController() {
             ...pos,
             rotation: g.defaults.furnitureRotation,
             color: getFurniture(g.defaults.furnitureType).colors[0],
-            ...(getFurniture(g.defaults.furnitureType).label ? { label: g.defaults.nameplateText } : {}),
+            ...(getFurniture(g.defaults.furnitureType).label
+              ? { label: g.defaults.nameplateText }
+              : {}),
             ...designOf(g.defaults.furnitureType),
           };
           g.commit({ ...g.house, furniture: [...g.house.furniture, item] });
@@ -406,14 +571,20 @@ export function PlacementController() {
         if (!game.dragBase) return;
         const p = groundPoint(e, building.level);
         if (!p) return;
-        const dx = Math.round((p.x - building.x) / GRID), dz = Math.round((p.z - building.z) / GRID);
+        const dx = Math.round((p.x - building.x) / GRID),
+          dz = Math.round((p.z - building.z) / GRID);
         if (dx === building.dx && dz === building.dz) return;
         const result = moveBuildingGroup(game.dragBase, building.refs, dx, dz);
         useInteraction.setState({ buildingDrag: { ...building, dx, dz, error: result.error } });
         if (!result.error) game.dragTo(result.house);
         return;
       }
-      if (e.pointerType === 'touch' && activeTouch !== e.pointerId && !useInteraction.getState().furnitureDrag) return;
+      if (
+        e.pointerType === 'touch' &&
+        activeTouch !== e.pointerId &&
+        !useInteraction.getState().furnitureDrag
+      )
+        return;
       const drag = useInteraction.getState().furnitureDrag;
       if (drag) {
         if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < 5) return;
@@ -424,7 +595,10 @@ export function PlacementController() {
         if (!p) return;
         const pos = snapFurniturePlacement(g.house, item, p.x - drag.dx, p.z - drag.dz, e.shiftKey);
         if (pos.x === item.x && pos.z === item.z) return;
-        g.dragTo({ ...g.house, furniture: g.house.furniture.map((f) => (f.id === item.id ? { ...f, ...pos } : f)) });
+        g.dragTo({
+          ...g.house,
+          furniture: g.house.furniture.map((f) => (f.id === item.id ? { ...f, ...pos } : f)),
+        });
         return;
       }
       if (e.target === el || dragStart) updatePreview(e);
@@ -478,7 +652,8 @@ export function PlacementController() {
         activeTouch = null;
         if (tap) {
           // 土地の中で触れた指は、ずらした先（離した場所）に置く。土地の外から触れた指は見回すつもりなので、滑らせたら置かない
-          const moved = !touchGesture.placeable && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 12;
+          const moved =
+            !touchGesture.placeable && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 12;
           tap = null;
           const surface = singleBlock() ? surfaceAt(e) : pickSurface(e);
           const p = groundPoint(e, surface);
@@ -532,26 +707,45 @@ export function PlacementController() {
         return;
       }
       if (!p) return;
-      if (g.tool === 'floor' || g.tool === 'roof') commitRect(g.tool, surface, cellRect(start, cellAt(p)));
+      if (g.tool === 'floor' || g.tool === 'roof')
+        commitRect(g.tool, surface, cellRect(start, cellAt(p)));
       else if (g.tool === 'wall') commitWall(surface, axisAlignedSegment(start, pointAt(p)));
       updatePreview(e);
     };
 
     const onLeave = () => {
       lastPointer = null;
-      if (!dragStart && !useInteraction.getState().furnitureDrag) useInteraction.getState().setPreview(null);
+      if (!dragStart && !useInteraction.getState().furnitureDrag)
+        useInteraction.getState().setPreview(null);
     };
 
     const onCancel = (e: PointerEvent) => {
       useInteraction.setState({ pendingErase: null });
       touches.delete(e.pointerId);
       if (switchTap?.id === e.pointerId) switchTap = null;
-      if (activeTouch === e.pointerId || dragStart || useInteraction.getState().buildingDrag || useInteraction.getState().furnitureDrag) cancelTouch();
+      if (
+        activeTouch === e.pointerId ||
+        dragStart ||
+        useInteraction.getState().buildingDrag ||
+        useInteraction.getState().furnitureDrag
+      )
+        cancelTouch();
     };
 
-    const cancel = () => { touches.clear(); cancelTouch(); useInteraction.setState({ pendingErase: null }); };
+    const cancel = () => {
+      touches.clear();
+      cancelTouch();
+      useInteraction.setState({ pendingErase: null });
+    };
     const unsubscribe = useGame.subscribe((s, prev) => {
-      if (s.tool !== prev.tool || s.mode !== prev.mode || s.overlay !== prev.overlay || s.eraseMulti !== prev.eraseMulti || s.boxSelect !== prev.boxSelect) cancel();
+      if (
+        s.tool !== prev.tool ||
+        s.mode !== prev.mode ||
+        s.overlay !== prev.overlay ||
+        s.eraseMulti !== prev.eraseMulti ||
+        s.boxSelect !== prev.boxSelect
+      )
+        cancel();
     });
 
     el.addEventListener('pointerdown', reserve, true);
@@ -576,7 +770,8 @@ export function PlacementController() {
 
   useFrame(() => {
     const g = useGame.getState();
-    if (!aimBuilding() && g.mode === 'walk' && g.tool !== 'select' && g.tool !== 'erase') refresh.current?.();
+    if (!aimBuilding() && g.mode === 'walk' && g.tool !== 'select' && g.tool !== 'erase')
+      refresh.current?.();
   });
 
   // ツールを持ち替えたらプレビューを消す
@@ -587,4 +782,3 @@ export function PlacementController() {
 
   return null;
 }
-

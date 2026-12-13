@@ -5,7 +5,12 @@ import { useEconomy } from '../../state/economy';
 import { CHIP_VALUES, Chip, ChipStack } from './Chips';
 import { sfxChip } from './sfx';
 
-export function BetInput({ value, onChange, disabled, label = '賭け金' }: {
+export function BetInput({
+  value,
+  onChange,
+  disabled,
+  label = '賭け金',
+}: {
   value: number;
   onChange: (v: number) => void;
   disabled?: boolean;
@@ -43,10 +48,22 @@ export function BetInput({ value, onChange, disabled, label = '賭け金' }: {
           />
         ))}
         <span className="tray-ops">
-          <button className="btn small" disabled={disabled} onClick={() => set(value * 2)}>{iconText("×2")}</button>
-          <button className="btn small" disabled={disabled} onClick={() => set(value / 2)}>½</button>
-          <button className="btn small" disabled={disabled} onClick={() => set(0)}>クリア</button>
-          <button className="btn small danger" disabled={disabled || money <= 0} onClick={() => set(money)}>オールイン</button>
+          <button className="btn small" disabled={disabled} onClick={() => set(value * 2)}>
+            {iconText('×2')}
+          </button>
+          <button className="btn small" disabled={disabled} onClick={() => set(value / 2)}>
+            ½
+          </button>
+          <button className="btn small" disabled={disabled} onClick={() => set(0)}>
+            クリア
+          </button>
+          <button
+            className="btn small danger"
+            disabled={disabled || money <= 0}
+            onClick={() => set(money)}
+          >
+            オールイン
+          </button>
         </span>
       </div>
       {value > money && <p className="warn">所持金（{yen(money)}）より多くは賭けられません。</p>}

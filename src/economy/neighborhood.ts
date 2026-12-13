@@ -9,13 +9,22 @@ export const NEIGHBOR_RADIUS = 80;
 
 /** 町の家のデザインごとの重さ（戸建て 1） */
 const TOWN_HOUSE_WEIGHT: Record<string, number> = {
-  'wood-apartment': 1.5, 'steel-apartment': 1.5, narrow: 1.2,
-  mansion: 2.5, residence: 2.5, designers: 2, tower: 3.5,
+  'wood-apartment': 1.5,
+  'steel-apartment': 1.5,
+  narrow: 1.2,
+  mansion: 2.5,
+  residence: 2.5,
+  designers: 2,
+  tower: 3.5,
 };
 /** お店・施設の重さ */
 const VENUE_WEIGHT = (v: Venue) => (v === 'casino' ? 6 : 4);
 
-export interface Building { x: number; z: number; weight: number }
+export interface Building {
+  x: number;
+  z: number;
+  weight: number;
+}
 
 export function plotCenter(plot: number) {
   return { x: plotX(plot) + (LOT_W * GRID) / 2, z: plotZ(plot) + (LOT_D * GRID) / 2 };
@@ -23,7 +32,10 @@ export function plotCenter(plot: number) {
 
 /** 町に最初からある建物（ほかの住人の家とお店）。 */
 export const FIXED_BUILDINGS: Building[] = [
-  ...Object.entries(TOWN_HOUSE_PLOTS).map(([p, id]) => ({ ...plotCenter(Number(p)), weight: TOWN_HOUSE_WEIGHT[id] ?? 1 })),
+  ...Object.entries(TOWN_HOUSE_PLOTS).map(([p, id]) => ({
+    ...plotCenter(Number(p)),
+    weight: TOWN_HOUSE_WEIGHT[id] ?? 1,
+  })),
   ...VENUE_KINDS.map((v) => {
     const b = VENUES[v];
     return { x: (b.x0 + b.x1) / 2, z: (b.z0 + b.z1) / 2, weight: VENUE_WEIGHT(v) };
@@ -55,7 +67,10 @@ export function densityFactor(score: number): number {
 }
 
 /** 区画のまわりのにぎわい（固定の建物＋建っている家）。ひとりモードとみんなのワールドのサーバーで共通 */
-export function lotsDensity(plot: number, lots: { built: { floors: { level: number }[] } | null; plot?: number }[]): number {
+export function lotsDensity(
+  plot: number,
+  lots: { built: { floors: { level: number }[] } | null; plot?: number }[],
+): number {
   const houses = lots.flatMap((l) => {
     if (!l.built || typeof l.plot !== 'number' || l.plot === plot) return [];
     const levels = new Set(l.built.floors.map((f) => f.level)).size;

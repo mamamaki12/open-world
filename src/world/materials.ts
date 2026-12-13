@@ -21,7 +21,10 @@ function applyHighlight(m: THREE.MeshStandardMaterial, h: Highlight) {
   m.emissiveIntensity = h === 'none' ? 0 : h === 'focus' ? 0.16 : 0.35;
 }
 
-export function finishMaterial(finish: Finish, highlight: Highlight = 'none'): THREE.MeshStandardMaterial {
+export function finishMaterial(
+  finish: Finish,
+  highlight: Highlight = 'none',
+): THREE.MeshStandardMaterial {
   const key = `${finish.material}|${finish.color}|${highlight}`;
   const hit = cache.get(key);
   if (hit) return hit;
@@ -55,7 +58,10 @@ export function plainMaterial(
     metalness: opts.metalness ?? 0,
   });
   applyHighlight(m, highlight);
-  if (opts.emissive && highlight === 'none') { m.emissive.set(opts.emissive); m.emissiveIntensity = 1.4; }
+  if (opts.emissive && highlight === 'none') {
+    m.emissive.set(opts.emissive);
+    m.emissiveIntensity = 1.4;
+  }
   cache.set(key, m);
   return m;
 }

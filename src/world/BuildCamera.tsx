@@ -32,7 +32,10 @@ export function BuildCamera() {
   const tool = useGame((s) => s.tool);
   const mode = useGame((s) => s.mode);
   const eraseMulti = useGame((s) => s.eraseMulti);
-  const preciseTouch = touch && mode === 'build' && (tool === 'floor' || tool === 'wall' || tool === 'erase' && eraseMulti);
+  const preciseTouch =
+    touch &&
+    mode === 'build' &&
+    (tool === 'floor' || tool === 'wall' || (tool === 'erase' && eraseMulti));
   // 真上からなら床・壁の高さで画面上の位置がずれず、指の真下に配置できる。
   useEffect(() => {
     if (!preciseTouch || !controls) return;
@@ -50,7 +53,11 @@ export function BuildCamera() {
       // 真上で回転ボタンで回した分も、斜めの視点に引き継ぐ（入ったときは +z 向き＝角度0）
       const now0 = camera.position.clone().sub(now);
       const spin = Math.atan2(now0.x, now0.z);
-      const offset = position.clone().sub(target).multiplyScalar(zoom).applyAxisAngle(new THREE.Vector3(0, 1, 0), spin);
+      const offset = position
+        .clone()
+        .sub(target)
+        .multiplyScalar(zoom)
+        .applyAxisAngle(new THREE.Vector3(0, 1, 0), spin);
       camera.position.copy(now).add(offset);
       camera.lookAt(now);
       controls.update();
@@ -60,7 +67,12 @@ export function BuildCamera() {
   useEffect(() => {
     const isTyping = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
-      return t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || useGame.getState().overlay !== null;
+      return (
+        t.tagName === 'INPUT' ||
+        t.tagName === 'SELECT' ||
+        t.tagName === 'TEXTAREA' ||
+        useGame.getState().overlay !== null
+      );
     };
     const onDown = (e: KeyboardEvent) => {
       if (isTyping(e) || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -83,17 +95,29 @@ export function BuildCamera() {
   const walking = useGame((s) => s.mode === 'walk');
 
   useFrame((_, rawDt) => {
-    if (useGame.getState().overlay) { keys.current.clear(); return; }
-    if (!controls || walking || useInteraction.getState().buildingDrag || useInteraction.getState().furnitureDrag) return;
+    if (useGame.getState().overlay) {
+      keys.current.clear();
+      return;
+    }
+    if (
+      !controls ||
+      walking ||
+      useInteraction.getState().buildingDrag ||
+      useInteraction.getState().furnitureDrag
+    )
+      return;
     const dt = Math.min(rawDt, 0.1);
     const k = keys.current;
     // 家具を選んでいるときの矢印キーは、家具を少しずつ動かすのに使う
     const furniture = useGame.getState().selection?.kind === 'furniture';
-    const pressed = (codes: string[]) => codes.some((c) => k.has(c) && !(furniture && ARROWS.includes(c)));
+    const pressed = (codes: string[]) =>
+      codes.some((c) => k.has(c) && !(furniture && ARROWS.includes(c)));
     const fwd = (pressed(CAMERA_KEYS.forward) ? 1 : 0) - (pressed(CAMERA_KEYS.back) ? 1 : 0);
     const side = (pressed(CAMERA_KEYS.right) ? 1 : 0) - (pressed(CAMERA_KEYS.left) ? 1 : 0);
     // Q を押すとカメラは上から見て時計回りに家のまわりを回る（E はその逆）。スマホは回転ボタン
-    const turn = (pressed(CAMERA_KEYS.turnRight) ? 1 : 0) - (pressed(CAMERA_KEYS.turnLeft) ? 1 : 0) || touchCamera.turn;
+    const turn =
+      (pressed(CAMERA_KEYS.turnRight) ? 1 : 0) - (pressed(CAMERA_KEYS.turnLeft) ? 1 : 0) ||
+      touchCamera.turn;
     const zoom = touchCamera.zoom;
     const kick = touchCamera.turnKick;
     if (!fwd && !side && !turn && !zoom && !kick) return;
@@ -122,11 +146,21 @@ export function BuildCamera() {
       if (forward.lengthSq() < 1e-6) camera.getWorldDirection(forward).setY(0);
       forward.normalize();
       const right = new THREE.Vector3(-forward.z, 0, forward.x);
-      const move = forward.multiplyScalar(fwd).add(right.multiplyScalar(side)).normalize().multiplyScalar(speed * dt);
+      const move = forward
+        .multiplyScalar(fwd)
+        .add(right.multiplyScalar(side))
+        .normalize()
+        .multiplyScalar(speed * dt);
       const next = target.clone().add(move);
       const plot = currentPlotOf(useEconomy.getState());
-      next.x = Math.min(Math.max(next.x, TOWN_BOUNDS.x0 - plotX(plot) - MARGIN), TOWN_BOUNDS.x1 - plotX(plot) + MARGIN);
-      next.z = Math.min(Math.max(next.z, TOWN_BOUNDS.z0 - plotZ(plot) - MARGIN), TOWN_BOUNDS.z1 - plotZ(plot) + MARGIN);
+      next.x = Math.min(
+        Math.max(next.x, TOWN_BOUNDS.x0 - plotX(plot) - MARGIN),
+        TOWN_BOUNDS.x1 - plotX(plot) + MARGIN,
+      );
+      next.z = Math.min(
+        Math.max(next.z, TOWN_BOUNDS.z0 - plotZ(plot) - MARGIN),
+        TOWN_BOUNDS.z1 - plotZ(plot) + MARGIN,
+      );
       const delta = next.sub(target);
       target.add(delta);
       camera.position.add(delta);
@@ -136,4 +170,3 @@ export function BuildCamera() {
 
   return null;
 }
-

@@ -41,7 +41,14 @@ function Bowl() {
   return (
     <group>
       <mesh geometry={geo} receiveShadow castShadow>
-        <meshPhysicalMaterial map={wood} color="#8a5329" roughness={0.25} clearcoat={1} clearcoatRoughness={0.06} side={THREE.DoubleSide} />
+        <meshPhysicalMaterial
+          map={wood}
+          color="#8a5329"
+          roughness={0.25}
+          clearcoat={1}
+          clearcoatRoughness={0.06}
+          side={THREE.DoubleSide}
+        />
       </mesh>
       {/* 溝の斜面にあるひし形の当たり（玉がはねる） */}
       {Array.from({ length: 8 }, (_, i) => {
@@ -80,14 +87,25 @@ function Rotor({ motion }: { motion: MutableRefObject<WheelMotion> }) {
     <group ref={group}>
       <mesh rotation-x={-Math.PI / 2} position={[0, 0.04, 0]} receiveShadow>
         <circleGeometry args={[150 * S, 128]} />
-        <meshPhysicalMaterial map={face} transparent alphaTest={0.5} roughness={0.35} clearcoat={0.6} />
+        <meshPhysicalMaterial
+          map={face}
+          transparent
+          alphaTest={0.5}
+          roughness={0.35}
+          clearcoat={0.6}
+        />
       </mesh>
       {/* ポケットの仕切り（金属）と、外側の輪 */}
       {WHEEL_ORDER.map((_, i) => {
         const a = i * POCKET - POCKET / 2;
         const r = ((96 + 108) / 2) * S;
         return (
-          <mesh key={i} position={[Math.sin(a) * r, 0.052, -Math.cos(a) * r]} rotation={[0, -a, 0]} castShadow>
+          <mesh
+            key={i}
+            position={[Math.sin(a) * r, 0.052, -Math.cos(a) * r]}
+            rotation={[0, -a, 0]}
+            castShadow
+          >
             <boxGeometry args={[0.006, 0.024, 12 * S]} />
             <meshStandardMaterial {...GOLD} />
           </mesh>
@@ -152,7 +170,12 @@ function ChipPile({ x, z, color, n }: { x: number; z: number; color: string; n: 
   return (
     <group position={[x, 0, z]}>
       {Array.from({ length: n }, (_, i) => (
-        <mesh key={i} position={[Math.sin(i * 2.1) * 0.004, 0.009 + i * 0.017, Math.cos(i * 1.7) * 0.004]} castShadow receiveShadow>
+        <mesh
+          key={i}
+          position={[Math.sin(i * 2.1) * 0.004, 0.009 + i * 0.017, Math.cos(i * 1.7) * 0.004]}
+          castShadow
+          receiveShadow
+        >
           <cylinderGeometry args={[0.07, 0.07, 0.016, 32]} />
           <meshStandardMaterial color={color} roughness={0.5} />
         </mesh>

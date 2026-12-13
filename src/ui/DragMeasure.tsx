@@ -12,7 +12,8 @@ export function measureText(p: Preview): string | null {
     return cells ? `長さ ${m(cells)}` : null;
   }
   if (p.kind === 'rect' && p.tool !== 'erase') {
-    const w = p.rect.x1 - p.rect.x0, d = p.rect.z1 - p.rect.z0;
+    const w = p.rect.x1 - p.rect.x0,
+      d = p.rect.z1 - p.rect.z0;
     // 910mm のマス2つで1畳
     const tatami = p.tool === 'floor' ? `（${Math.round(w * d) / 2}畳）` : '';
     return `${m(w)} × ${m(d)}${tatami}`;
@@ -24,7 +25,10 @@ export function DragMeasure() {
   const preview = useInteraction((s) => s.preview);
   const [down, setDown] = useState(false);
   useEffect(() => {
-    const start = (e: PointerEvent) => { if ((e.pointerType === 'touch' || e.button === 0) && e.target instanceof HTMLCanvasElement) setDown(true); };
+    const start = (e: PointerEvent) => {
+      if ((e.pointerType === 'touch' || e.button === 0) && e.target instanceof HTMLCanvasElement)
+        setDown(true);
+    };
     const end = () => setDown(false);
     document.addEventListener('pointerdown', start, true);
     document.addEventListener('pointerup', end, true);
@@ -40,7 +44,8 @@ export function DragMeasure() {
   const valid = 'valid' in preview ? preview.valid : true;
   return (
     <div className={`drag-measure${valid ? '' : ' invalid'}`} role="status">
-      {text}{!valid && <small>{('reason' in preview && preview.reason) || 'ここには置けません'}</small>}
+      {text}
+      {!valid && <small>{('reason' in preview && preview.reason) || 'ここには置けません'}</small>}
     </div>
   );
 }

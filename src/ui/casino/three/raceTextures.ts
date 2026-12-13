@@ -18,7 +18,15 @@ function repeat(t: THREE.Texture) {
 }
 
 /** ざらざらした細かい点を散らす */
-function speckle(g: CanvasRenderingContext2D, w: number, h: number, n: number, colors: string[], size: [number, number], seed: number) {
+function speckle(
+  g: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  n: number,
+  colors: string[],
+  size: [number, number],
+  seed: number,
+) {
   const r = rng(seed);
   for (let k = 0; k < n; k++) {
     g.fillStyle = colors[Math.floor(r() * colors.length)];
@@ -64,7 +72,15 @@ export function grassTexture() {
     canvasTexture('race:grass', 256, 256, (g) => {
       g.fillStyle = '#5b9a45';
       g.fillRect(0, 0, 256, 256);
-      speckle(g, 256, 256, 5000, ['#4d8a3a', '#68a852', '#558f40', '#73b05c', '#4a8236'], [1, 3], 3);
+      speckle(
+        g,
+        256,
+        256,
+        5000,
+        ['#4d8a3a', '#68a852', '#558f40', '#73b05c', '#4a8236'],
+        [1, 3],
+        3,
+      );
     }),
   );
 }
@@ -112,7 +128,18 @@ export function crowdTexture() {
       g.fillStyle = '#3a3f48';
       g.fillRect(0, 0, 512, 256);
       const r = rng(6);
-      const shirts = ['#e8e8e8', '#2b4f8f', '#b23a3a', '#222', '#d9b54a', '#4f7f4f', '#8a8a8a', '#f2f2f2', '#6b4b8f', '#c46a2a'];
+      const shirts = [
+        '#e8e8e8',
+        '#2b4f8f',
+        '#b23a3a',
+        '#222',
+        '#d9b54a',
+        '#4f7f4f',
+        '#8a8a8a',
+        '#f2f2f2',
+        '#6b4b8f',
+        '#c46a2a',
+      ];
       for (let row = 0; row < 16; row++) {
         const y = row * 16;
         g.fillStyle = '#4a505a';

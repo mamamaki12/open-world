@@ -29,8 +29,14 @@ export const FACES: { name: string; eye: number; brow: number; nose: number }[] 
   { name: 'おだやか', eye: 0.75, brow: 0.2, nose: 1 },
 ];
 
-export type HairShape = 'buzz' | 'short' | 'twoblock' | 'mash' | 'bob' | 'long' | 'pony' | 'bun' | 'wavy';
-export interface HairStyle { id: string; name: string; shape: HairShape; price: number }
+export type HairShape =
+  'buzz' | 'short' | 'twoblock' | 'mash' | 'bob' | 'long' | 'pony' | 'bun' | 'wavy';
+export interface HairStyle {
+  id: string;
+  name: string;
+  shape: HairShape;
+  price: number;
+}
 /** 美容室の料金（カット）。作成画面では無料 */
 export const HAIR_STYLES: HairStyle[] = [
   { id: 'buzz', name: 'ボウズ', shape: 'buzz', price: 2_000 },
@@ -57,12 +63,20 @@ export const HAIR_COLORS: { name: string; color: string }[] = [
 /** カラー（染める）の料金。黒・こげ茶へ戻すのは安い */
 export const colorPrice = (i: number) => (i <= 1 ? 4_000 : 9_000);
 
-export const DEFAULT_LOOKS: Looks = { sex: 'm', build: 'normal', skin: 1, face: 0, hair: 'short', hairColor: 0 };
+export const DEFAULT_LOOKS: Looks = {
+  sex: 'm',
+  build: 'normal',
+  skin: 1,
+  face: 0,
+  hair: 'short',
+  hairColor: 0,
+};
 
 export const getHair = (id: string) => HAIR_STYLES.find((h) => h.id === id) ?? HAIR_STYLES[1];
 export const buildWidth = (b: Build) => BUILDS.find((x) => x.id === b)?.width ?? 1;
 
-const idx = (v: unknown, n: number, d: number) => (Number.isInteger(v) && (v as number) >= 0 && (v as number) < n ? (v as number) : d);
+const idx = (v: unknown, n: number, d: number) =>
+  Number.isInteger(v) && (v as number) >= 0 && (v as number) < n ? (v as number) : d;
 
 /** 保存データや他のプレイヤーから来た値を、必ず描ける見た目に直す */
 export function sanitizeLooks(v: unknown): Looks {
@@ -79,5 +93,8 @@ export function sanitizeLooks(v: unknown): Looks {
 
 /** 美容室の会計：髪型を変えればカット代、色を変えればカラー代 */
 export function salonCost(now: Looks, next: Pick<Looks, 'hair' | 'hairColor'>): number {
-  return (next.hair !== now.hair ? getHair(next.hair).price : 0) + (next.hairColor !== now.hairColor ? colorPrice(next.hairColor) : 0);
+  return (
+    (next.hair !== now.hair ? getHair(next.hair).price : 0) +
+    (next.hairColor !== now.hairColor ? colorPrice(next.hairColor) : 0)
+  );
 }

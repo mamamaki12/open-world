@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { copyLevelOnTop, decodeBlueprint, encodeBlueprint, fitError, looksLikeCode } from './blueprints';
+import {
+  copyLevelOnTop,
+  decodeBlueprint,
+  encodeBlueprint,
+  fitError,
+  looksLikeCode,
+} from './blueprints';
 import { sampleHouse } from './sample';
 
 describe('blueprints', () => {
@@ -22,10 +28,16 @@ describe('blueprints', () => {
     const top = Math.max(...h.floors.map((f) => f.level));
     const next = copyLevelOnTop(h, 0);
     if (typeof next === 'string') throw new Error(next);
-    expect(next.floors.filter((f) => f.level === top + 1).length).toBe(h.floors.filter((f) => f.level === 0).length);
-    expect(next.walls.filter((w) => w.level === top + 1).length).toBe(h.walls.filter((w) => w.level === 0).length);
+    expect(next.floors.filter((f) => f.level === top + 1).length).toBe(
+      h.floors.filter((f) => f.level === 0).length,
+    );
+    expect(next.walls.filter((w) => w.level === top + 1).length).toBe(
+      h.walls.filter((w) => w.level === 0).length,
+    );
     const newWalls = new Set(next.walls.filter((w) => w.level === top + 1).map((w) => w.id));
     expect(next.openings.filter((o) => newWalls.has(o.wallId)).length).toBeGreaterThan(0);
-    expect(next.roofs.every((r) => r.level !== top || h.roofs.every((o) => o.level !== top))).toBe(true);
+    expect(next.roofs.every((r) => r.level !== top || h.roofs.every((o) => o.level !== top))).toBe(
+      true,
+    );
   });
 });

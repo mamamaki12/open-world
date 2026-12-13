@@ -50,15 +50,23 @@ describe('建築費', () => {
       ...built,
       floors: [...built.floors, { id: 'g', level: 0, x0: 4, z0: 0, x1: 6, z1: 4, finish }],
     };
-    expect(renovationCost(built, bigger).total).toBe(estimateCost({ ...emptyHouse(), floors: [bigger.floors[1]] }).total);
-    const repainted: House = { ...built, floors: [{ ...built.floors[0], finish: { material: 'tatami', color: '#c7c48a' } }] };
+    expect(renovationCost(built, bigger).total).toBe(
+      estimateCost({ ...emptyHouse(), floors: [bigger.floors[1]] }).total,
+    );
+    const repainted: House = {
+      ...built,
+      floors: [{ ...built.floors[0], finish: { material: 'tatami', color: '#c7c48a' } }],
+    };
     expect(renovationCost(built, repainted).total).toBe(estimateCost(repainted).total);
     // 取り壊しは無料
     expect(renovationCost(built, emptyHouse()).total).toBe(0);
   });
 
   it('家具を動かすだけならお金はかからない', () => {
-    const h: House = { ...oneRoom(), furniture: [{ id: 's', level: 0, type: 'sofa', x: 1, z: 1, rotation: 0, color: '#7d8a96' }] };
+    const h: House = {
+      ...oneRoom(),
+      furniture: [{ id: 's', level: 0, type: 'sofa', x: 1, z: 1, rotation: 0, color: '#7d8a96' }],
+    };
     const moved: House = { ...h, furniture: [{ ...h.furniture[0], x: 2, rotation: 90 }] };
     expect(renovationCost(h, moved).total).toBe(0);
   });
@@ -87,7 +95,10 @@ describe('建材カタログ', () => {
     const base = estimateCost(house).byCategory.opening;
     expect(window.sash).toBeUndefined();
     const resin = SASH_TYPES.find((t) => t.id === 'resin')!;
-    const upgraded: House = { ...house, openings: house.openings.map((o) => (o.id === window.id ? { ...o, sash: 'resin' } : o)) };
+    const upgraded: House = {
+      ...house,
+      openings: house.openings.map((o) => (o.id === window.id ? { ...o, sash: 'resin' } : o)),
+    };
     expect(estimateCost(upgraded).byCategory.opening).toBeGreaterThan(base);
     expect(renovationCost(house, upgraded).byCategory.opening).toBeGreaterThan(0);
     expect(resin.priceRate).toBeGreaterThan(1);
@@ -105,13 +116,23 @@ describe('査定', () => {
     const base = quality(oneRoom()).factor;
     const equipped: House = {
       ...oneRoom(),
-      furniture: ['kitchen', 'bath', 'toilet'].map((type, i) => ({ id: `f${i}`, level: 0, type, x: 1, z: 1, rotation: 0, color: '#fff' })),
+      furniture: ['kitchen', 'bath', 'toilet'].map((type, i) => ({
+        id: `f${i}`,
+        level: 0,
+        type,
+        x: 1,
+        z: 1,
+        rotation: 0,
+        color: '#fff',
+      })),
     };
     expect(quality(equipped).factor).toBeCloseTo(base + 0.28, 5);
   });
 
   it('売値は相場に比例する', () => {
-    expect(salePrice(10_000_000, 'town', 1, 1.2)).toBe(Math.round((10_600_000 * 1.2) / 10000) * 10000);
+    expect(salePrice(10_000_000, 'town', 1, 1.2)).toBe(
+      Math.round((10_600_000 * 1.2) / 10000) * 10000,
+    );
     expect(landPrice('city', 1, 0.5)).toBe(1_500_000);
   });
 
@@ -191,7 +212,11 @@ describe('公営競技', () => {
       for (const type of RACES[kind].bets) {
         const { k, ordered } = BET_SHAPE[type];
         const all =
-          k === 1 ? idx.map((i) => [i]) : type === 'bracket' ? expandCombos(race, type, 'normal', [frames]) : expandCombos(race, type, 'normal', ordered ? Array(k).fill(idx) : [idx]);
+          k === 1
+            ? idx.map((i) => [i])
+            : type === 'bracket'
+              ? expandCombos(race, type, 'normal', [frames])
+              : expandCombos(race, type, 'normal', ordered ? Array(k).fill(idx) : [idx]);
         const total = all.reduce((a, c) => a + comboProb(race, pr, type, c), 0);
         // 当たりの数：複勝は placeCount 個、ワイドは3個、それ以外は1個
         const hitsPerRace = type === 'place' ? pr.placeCount : type === 'wide' ? 3 : 1;
@@ -224,7 +249,13 @@ describe('公営競技', () => {
 
   it('ボックス・フォーメーション・ながしの点数', () => {
     const race = makeRace('horse', 1, 5);
-    expect(expandCombos(race, 'trifecta', 'normal', [[0, 1, 2], [0, 1, 2], [0, 1, 2]]).length).toBe(6);
+    expect(
+      expandCombos(race, 'trifecta', 'normal', [
+        [0, 1, 2],
+        [0, 1, 2],
+        [0, 1, 2],
+      ]).length,
+    ).toBe(6);
     expect(expandCombos(race, 'trio', 'normal', [[0, 1, 2, 3]]).length).toBe(4);
     expect(expandCombos(race, 'quinella', 'nagashi', [[0], [1, 2, 3]]).length).toBe(3);
     expect(expandCombos(race, 'trifecta', 'nagashi', [[0], [1, 2, 3]]).length).toBe(6);
@@ -254,7 +285,9 @@ describe('公営競技', () => {
       const race = makeRace(kind, 1, 11);
       const order = drawOrder(race, seeded(2));
       const m = makeMotion(race, order, seeded(4));
-      const finishOrder = race.runners.map((r) => r.index).sort((a, b) => m.finish[a] - m.finish[b]);
+      const finishOrder = race.runners
+        .map((r) => r.index)
+        .sort((a, b) => m.finish[a] - m.finish[b]);
       expect(finishOrder).toEqual(order);
       for (const i of order) {
         let prev = -Infinity;

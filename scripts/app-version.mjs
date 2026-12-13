@@ -4,7 +4,8 @@
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
-const git = (args, cwd) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+const git = (args, cwd) =>
+  execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
 
 export function parseVersion(text) {
   const m = /^(\d+)\.(\d+)\.(\d+)$/.exec(String(text).trim());
@@ -19,8 +20,24 @@ export function appVersion(root = process.cwd()) {
   try {
     const since = git(['log', '-1', '--format=%H', '-G', '"version":', '--', 'package.json'], root);
     if (!since) return formatVersion(base, 0);
-    const count = git(['rev-list', '--count', '--first-parent', '--fixed-strings', '--invert-grep', '--grep=[skip ci]', since + '..HEAD'], root);
+    const count = git(
+      [
+        'rev-list',
+        '--count',
+        '--first-parent',
+        '--fixed-strings',
+        '--invert-grep',
+        '--grep=[skip ci]',
+        since + '..HEAD',
+      ],
+      root,
+    );
     return formatVersion(base, Number(count) || 0);
-  } catch { return formatVersion(base, 0); /* Shallow clones and source archives show the package version. */ }
+  } catch {
+    return formatVersion(
+      base,
+      0,
+    ); /* Shallow clones and source archives show the package version. */
+  }
 }
 if (import.meta.url === 'file://' + process.argv[1]) console.log(appVersion());

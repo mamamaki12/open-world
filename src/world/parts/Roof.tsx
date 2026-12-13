@@ -18,12 +18,37 @@ export function Roof({ roof }: { roof: RoofPart }) {
       return g;
     };
     return { planes: merge(shape.planes), gables: merge(shape.gables) };
-  }, [roof.x0, roof.z0, roof.x1, roof.z1, roof.level, roof.type, roof.axis, roof.flip, roof.pitch, roof.overhang]);
+  }, [
+    roof.x0,
+    roof.z0,
+    roof.x1,
+    roof.z1,
+    roof.level,
+    roof.type,
+    roof.axis,
+    roof.flip,
+    roof.pitch,
+    roof.overhang,
+  ]);
 
   return (
     <group {...handlers}>
-      {planes && <mesh geometry={planes} material={finishMaterial(roof.finish, highlight)} castShadow receiveShadow />}
-      {gables && <mesh geometry={gables} material={finishMaterial(roof.gableFinish, highlight)} castShadow receiveShadow />}
+      {planes && (
+        <mesh
+          geometry={planes}
+          material={finishMaterial(roof.finish, highlight)}
+          castShadow
+          receiveShadow
+        />
+      )}
+      {gables && (
+        <mesh
+          geometry={gables}
+          material={finishMaterial(roof.gableFinish, highlight)}
+          castShadow
+          receiveShadow
+        />
+      )}
     </group>
   );
 }

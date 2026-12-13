@@ -15,7 +15,10 @@ export function patchPart(kind: PartKind, id: string, patch: Record<string, unkn
   const s = useGame.getState();
   const key = LIST_KEY[kind];
   const list = s.house[key] as { id: string }[];
-  const next = { ...s.house, [key]: list.map((p) => (p.id === id ? { ...p, ...patch } : p)) } as House;
+  const next = {
+    ...s.house,
+    [key]: list.map((p) => (p.id === id ? { ...p, ...patch } : p)),
+  } as House;
   // 同じ項目を続けて変えたとき（スライダー・色選び）は1回の取り消しにまとめる
   s.commit(next, `${kind}:${id}:${Object.keys(patch).sort().join(',')}`);
 }

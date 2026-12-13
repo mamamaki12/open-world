@@ -20,4 +20,3 @@ export const walkActions: {
   toggleView: () => undefined,
   resetCamera: () => undefined,
 };
-

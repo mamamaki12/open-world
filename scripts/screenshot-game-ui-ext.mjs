@@ -3,7 +3,14 @@ import { fileURLToPath } from 'node:url';
 import { mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
-const outDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'plans', 'assets', 'game-ui-redesign');
+const outDir = join(
+  dirname(fileURLToPath(import.meta.url)),
+  '..',
+  'docs',
+  'plans',
+  'assets',
+  'game-ui-redesign',
+);
 await mkdir(outDir, { recursive: true });
 
 const baseUrl = process.env.UI_SNAPSHOT_URL || 'http://127.0.0.1:5173/';
@@ -14,7 +21,7 @@ const browser = await chromium.launch();
 async function waitForAttached(page, selector, timeout = 10000) {
   const start = Date.now();
   while (Date.now() - start < timeout) {
-    if (await page.locator(selector).count() > 0) return;
+    if ((await page.locator(selector).count()) > 0) return;
     await page.waitForTimeout(100);
   }
   throw new Error(`timeout waiting for ${selector}`);
@@ -64,7 +71,8 @@ async function captureMobile() {
 
   await page.screenshot({ path: join(outDir, `${prefix}-build-mobile.png`), fullPage: false });
 
-  await page.getByRole('button', { name: 'メニュー', exact: true }).click(); await page.getByRole('button', { name: '歩いてみる' }).click();
+  await page.getByRole('button', { name: 'メニュー', exact: true }).click();
+  await page.getByRole('button', { name: '歩いてみる' }).click();
   await page.waitForTimeout(500);
   await page.screenshot({ path: join(outDir, `${prefix}-walk-mobile.png`), fullPage: false });
 

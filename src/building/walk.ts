@@ -6,7 +6,14 @@
 // - 家具：床に置いた箱として押し返す
 // - 階段の手すり：横から越えられない（下をくぐるのはよい）
 import { furnitureBounds, furnitureDef, getOpening } from '../catalog';
-import { GRID, SLAB_THICKNESS, STAIR_RAIL_HEIGHT, STORY_HEIGHT, WALL_THICKNESS, floorY } from './dimensions';
+import {
+  GRID,
+  SLAB_THICKNESS,
+  STAIR_RAIL_HEIGHT,
+  STORY_HEIGHT,
+  WALL_THICKNESS,
+  floorY,
+} from './dimensions';
 import { roofHeightAt } from './roof';
 import { furnitureBaseY, stairHoles, wallBaseY, wallHeight } from './rules';
 import { stairHeightFraction, stairLocalRails, stairWorldGrid } from './stairs';
@@ -37,11 +44,22 @@ function stairHeight(s: StairPart, x: number, z: number): number | null {
  * n は階段の中心から手すりへ向かう単位ベクトル。手すりがなければ空
  */
 export function stairRails(s: StairPart) {
-  return stairLocalRails(s).map(r => {
-    const a = stairWorldGrid(s, r.ax, r.az), b = stairWorldGrid(s, r.bx, r.bz);
-    const angle = s.rot * Math.PI / 2, cos = Math.cos(angle), sin = Math.sin(angle);
-    return { ax: a.x * GRID, az: a.z * GRID, bx: b.x * GRID, bz: b.z * GRID,
-      nx: r.nx * cos + r.nz * sin, nz: -r.nx * sin + r.nz * cos, bottom: r.bottom, top: r.top };
+  return stairLocalRails(s).map((r) => {
+    const a = stairWorldGrid(s, r.ax, r.az),
+      b = stairWorldGrid(s, r.bx, r.bz);
+    const angle = (s.rot * Math.PI) / 2,
+      cos = Math.cos(angle),
+      sin = Math.sin(angle);
+    return {
+      ax: a.x * GRID,
+      az: a.z * GRID,
+      bx: b.x * GRID,
+      bz: b.z * GRID,
+      nx: r.nx * cos + r.nz * sin,
+      nz: -r.nx * sin + r.nz * cos,
+      bottom: r.bottom,
+      top: r.top,
+    };
   });
 }
 
@@ -59,7 +77,9 @@ export function surfaceHeight(house: House, x: number, z: number, y: number): nu
   const gz = z / GRID;
   for (const f of house.floors) {
     if (gx < f.x0 || gx > f.x1 || gz < f.z0 || gz > f.z1) continue;
-    const inHole = stairHoles(house, f.level).some((h) => gx >= h.x0 && gx <= h.x1 && gz >= h.z0 && gz <= h.z1);
+    const inHole = stairHoles(house, f.level).some(
+      (h) => gx >= h.x0 && gx <= h.x1 && gz >= h.z0 && gz <= h.z1,
+    );
     if (!inHole) consider(floorY(f.level));
   }
   for (const s of house.stairs) {
@@ -90,7 +110,9 @@ export function ceilingHeight(house: House, x: number, z: number, feetY: number)
   }
   for (const f of house.floors) {
     if (f.level === 0 || gx < f.x0 || gx > f.x1 || gz < f.z0 || gz > f.z1) continue;
-    const inHole = stairHoles(house, f.level).some((h) => gx >= h.x0 && gx <= h.x1 && gz >= h.z0 && gz <= h.z1);
+    const inHole = stairHoles(house, f.level).some(
+      (h) => gx >= h.x0 && gx <= h.x1 && gz >= h.z0 && gz <= h.z1,
+    );
     if (!inHole) consider(floorY(f.level) - SLAB_THICKNESS);
   }
   return best;
@@ -100,7 +122,13 @@ export function ceilingHeight(house: House, x: number, z: number, feetY: number)
  * (x, z) に立つと体が屋根に埋まるか。屋根の上面が段差で上がれる高さより高く、
  * 下面が頭より低ければ、そこへは進めない（斜面を横からすり抜けない）
  */
-export function roofBlocks(house: House, x: number, z: number, feetY: number, height: number): boolean {
+export function roofBlocks(
+  house: House,
+  x: number,
+  z: number,
+  feetY: number,
+  height: number,
+): boolean {
   return house.roofs.some((r) => {
     const h = roofHeightAt(r, x, z);
     return h !== null && h.top > feetY + PLAYER.maxStep && h.bottom < feetY + height - 0.05;
@@ -131,12 +159,18 @@ function walkThrough(def: OpeningDef): boolean {
 }
 
 /** 壁を、通り抜けられる（開いている）ドアの部分を除いた区間に分ける（壁の始点からの距離 m） */
-function solidSpans(house: House, w: WallPart, length: number, isOpen: (id: string) => boolean): [number, number][] {
+function solidSpans(
+  house: House,
+  w: WallPart,
+  length: number,
+  isOpen: (id: string) => boolean,
+): [number, number][] {
   const gaps = house.openings
     .filter((o) => o.wallId === w.id && isOpen(o.id) && walkThrough(getOpening(o.type)))
     .map((o) => {
       const d = getOpening(o.type);
-      if (d.kind === 'door') return [o.offset - d.width / 2, o.offset + d.width / 2] as [number, number];
+      if (d.kind === 'door')
+        return [o.offset - d.width / 2, o.offset + d.width / 2] as [number, number];
       const [lo, hi] = openGap(d);
       return [o.offset + lo, o.offset + hi] as [number, number];
     })
@@ -196,79 +230,95 @@ export function resolveCollisions(
         }
       }
     }
-    for (const s of house.stairs) for (const r of stairRails(s)) {
-      // 手すりの線上でプレイヤーにいちばん近い点
-      const ex = r.bx - r.ax;
-      const ez = r.bz - r.az;
-      const t = Math.min(Math.max(((x - r.ax) * ex + (z - r.az) * ez) / (ex * ex + ez * ez), 0), 1);
-      // その点の段の高さから手すりの上までを壁とみなす（階段の下は通れる）
-      const tread = floorY(s.level) + (r.bottom + t * (r.top - r.bottom)) * STORY_HEIGHT;
-      if (feetY >= tread + STAIR_RAIL_HEIGHT + 0.05 || headY <= tread - 0.3) continue;
-      const cx = r.ax + ex * t;
-      const cz = r.az + ez * t;
-      const ox = x - cx;
-      const oz = z - cz;
-      const dist = Math.hypot(ox, oz);
-      const minD = radius + 0.03;
-      if (dist >= minD) continue;
-      if (dist < 1e-6) {
-        // 手すりの真上：階段の内側へ
-        x = cx - r.nx * minD;
-        z = cz - r.nz * minD;
-      } else {
-        x = cx + (ox / dist) * minD;
-        z = cz + (oz / dist) * minD;
+    for (const s of house.stairs)
+      for (const r of stairRails(s)) {
+        // 手すりの線上でプレイヤーにいちばん近い点
+        const ex = r.bx - r.ax;
+        const ez = r.bz - r.az;
+        const t = Math.min(
+          Math.max(((x - r.ax) * ex + (z - r.az) * ez) / (ex * ex + ez * ez), 0),
+          1,
+        );
+        // その点の段の高さから手すりの上までを壁とみなす（階段の下は通れる）
+        const tread = floorY(s.level) + (r.bottom + t * (r.top - r.bottom)) * STORY_HEIGHT;
+        if (feetY >= tread + STAIR_RAIL_HEIGHT + 0.05 || headY <= tread - 0.3) continue;
+        const cx = r.ax + ex * t;
+        const cz = r.az + ez * t;
+        const ox = x - cx;
+        const oz = z - cz;
+        const dist = Math.hypot(ox, oz);
+        const minD = radius + 0.03;
+        if (dist >= minD) continue;
+        if (dist < 1e-6) {
+          // 手すりの真上：階段の内側へ
+          x = cx - r.nx * minD;
+          z = cz - r.nz * minD;
+        } else {
+          x = cx + (ox / dist) * minD;
+          z = cz + (oz / dist) * minD;
+        }
       }
-    }
     for (const f of house.furniture) {
       // Wall fixtures fit inside the wall's pedestrian clearance; their raised mesh must not
       // become a solid column from the floor up to the lamp/nameplate.
       if (f.wallMount) continue;
       const y0 = furnitureBaseY(house, f);
       const def = furnitureDef(f);
-      const bounds = def.collisionParts ? def.parts.filter((p,i) => !(f.type === 'garage-shutter' && isOpen(f.id) && i >= 3) && y0 + p.pos[1] - p.size[1] / 2 < headY && y0 + p.pos[1] + p.size[1] / 2 > feetY).map(p => ({
-        minX: p.pos[0] - p.size[0] / 2, maxX: p.pos[0] + p.size[0] / 2,
-        minZ: p.pos[2] - p.size[2] / 2, maxZ: p.pos[2] + p.size[2] / 2, top: p.pos[1] + p.size[1] / 2,
-      })) : [furnitureBounds(def)];
+      const bounds = def.collisionParts
+        ? def.parts
+            .filter(
+              (p, i) =>
+                !(f.type === 'garage-shutter' && isOpen(f.id) && i >= 3) &&
+                y0 + p.pos[1] - p.size[1] / 2 < headY &&
+                y0 + p.pos[1] + p.size[1] / 2 > feetY,
+            )
+            .map((p) => ({
+              minX: p.pos[0] - p.size[0] / 2,
+              maxX: p.pos[0] + p.size[0] / 2,
+              minZ: p.pos[2] - p.size[2] / 2,
+              maxZ: p.pos[2] + p.size[2] / 2,
+              top: p.pos[1] + p.size[1] / 2,
+            }))
+        : [furnitureBounds(def)];
       for (const b of bounds) {
-      if (b.top < 0.1) continue; // ラグなどは踏める
-      if (feetY >= y0 + b.top - 0.05 || headY <= y0) continue;
-      const a = (f.rotation * Math.PI) / 180;
-      const cos = Math.cos(a);
-      const sin = Math.sin(a);
-      // ワールド → 家具ローカル（Y軸まわりに -a 回転）
-      const wx = x - f.x;
-      const wz = z - f.z;
-      const lx = wx * cos - wz * sin;
-      const lz = wx * sin + wz * cos;
-      const qx = Math.min(Math.max(lx, b.minX), b.maxX);
-      const qz = Math.min(Math.max(lz, b.minZ), b.maxZ);
-      let ox = lx - qx;
-      let oz = lz - qz;
-      let dist = Math.hypot(ox, oz);
-      if (dist >= radius) continue;
-      let nlx: number;
-      let nlz: number;
-      if (dist < 1e-6) {
-        // 箱の中に入り込んだ：一番近い辺から外へ
-        const pushes = [
-          [b.minX - radius - lx, 0],
-          [b.maxX + radius - lx, 0],
-          [0, b.minZ - radius - lz],
-          [0, b.maxZ + radius - lz],
-        ].sort((m, n) => Math.abs(m[0] + m[1]) - Math.abs(n[0] + n[1]));
-        nlx = lx + pushes[0][0];
-        nlz = lz + pushes[0][1];
-      } else {
-        ox /= dist;
-        oz /= dist;
-        dist = radius;
-        nlx = qx + ox * dist;
-        nlz = qz + oz * dist;
-      }
-      // ローカル → ワールド（+a 回転）
-      x = f.x + nlx * cos + nlz * sin;
-      z = f.z - nlx * sin + nlz * cos;
+        if (b.top < 0.1) continue; // ラグなどは踏める
+        if (feetY >= y0 + b.top - 0.05 || headY <= y0) continue;
+        const a = (f.rotation * Math.PI) / 180;
+        const cos = Math.cos(a);
+        const sin = Math.sin(a);
+        // ワールド → 家具ローカル（Y軸まわりに -a 回転）
+        const wx = x - f.x;
+        const wz = z - f.z;
+        const lx = wx * cos - wz * sin;
+        const lz = wx * sin + wz * cos;
+        const qx = Math.min(Math.max(lx, b.minX), b.maxX);
+        const qz = Math.min(Math.max(lz, b.minZ), b.maxZ);
+        let ox = lx - qx;
+        let oz = lz - qz;
+        let dist = Math.hypot(ox, oz);
+        if (dist >= radius) continue;
+        let nlx: number;
+        let nlz: number;
+        if (dist < 1e-6) {
+          // 箱の中に入り込んだ：一番近い辺から外へ
+          const pushes = [
+            [b.minX - radius - lx, 0],
+            [b.maxX + radius - lx, 0],
+            [0, b.minZ - radius - lz],
+            [0, b.maxZ + radius - lz],
+          ].sort((m, n) => Math.abs(m[0] + m[1]) - Math.abs(n[0] + n[1]));
+          nlx = lx + pushes[0][0];
+          nlz = lz + pushes[0][1];
+        } else {
+          ox /= dist;
+          oz /= dist;
+          dist = radius;
+          nlx = qx + ox * dist;
+          nlz = qz + oz * dist;
+        }
+        // ローカル → ワールド（+a 回転）
+        x = f.x + nlx * cos + nlz * sin;
+        z = f.z - nlx * sin + nlz * cos;
       }
     }
   }
@@ -286,7 +336,13 @@ export interface DoorSpot {
 }
 
 /** プレイヤーの近く（同じ階）で開け閉めできるドア・窓のうち一番近いもの */
-export function nearestOpening(house: House, x: number, z: number, feetY: number, reach = 1.5): DoorSpot | null {
+export function nearestOpening(
+  house: House,
+  x: number,
+  z: number,
+  feetY: number,
+  reach = 1.5,
+): DoorSpot | null {
   let best: DoorSpot | null = null;
   for (const o of house.openings) {
     if (!isOperable(getOpening(o.type))) continue;
@@ -308,7 +364,13 @@ export function nearestOpening(house: House, x: number, z: number, feetY: number
 }
 
 /** ドアだけを探す（以前の呼び名） */
-export function nearestDoor(house: House, x: number, z: number, feetY: number, reach = 1.5): DoorSpot | null {
+export function nearestDoor(
+  house: House,
+  x: number,
+  z: number,
+  feetY: number,
+  reach = 1.5,
+): DoorSpot | null {
   const doorsOnly = { ...house, openings: house.openings.filter((o) => o.kind === 'door') };
   return nearestOpening(doorsOnly, x, z, feetY, reach);
 }
@@ -338,7 +400,13 @@ export const WINDOW_MIN = { width: 0.4, height: 0.85, climb: 1.5 };
  * 窓（腰高窓）を乗り越えて反対側へ出るための情報。
  * 掃き出し窓は歩いて通れるので対象外（null）。
  */
-export function windowPassage(house: House, o: OpeningPart, x: number, z: number, feetY: number): WindowPassage | null {
+export function windowPassage(
+  house: House,
+  o: OpeningPart,
+  x: number,
+  z: number,
+  feetY: number,
+): WindowPassage | null {
   const def = getOpening(o.type);
   if (o.kind !== 'window' || !isOperable(def) || def.sill <= PLAYER.maxStep) return null;
   const w = house.walls.find((ww) => ww.id === o.wallId);
@@ -356,10 +424,25 @@ export function windowPassage(house: House, o: OpeningPart, x: number, z: number
   const width = hi - lo;
   const height = def.height - OPENING_FRAME * 2;
   const climb = sillY - feetY;
-  const reason = width < WINDOW_MIN.width || height < WINDOW_MIN.height ? 'narrow' : climb > WINDOW_MIN.climb || climb < -0.3 ? 'high' : null;
-  return { x: cx, z: cz, sillY, nx: dz * side, nz: -dx * side, width, height, climb, ok: reason === null, reason };
+  const reason =
+    width < WINDOW_MIN.width || height < WINDOW_MIN.height
+      ? 'narrow'
+      : climb > WINDOW_MIN.climb || climb < -0.3
+        ? 'high'
+        : null;
+  return {
+    x: cx,
+    z: cz,
+    sillY,
+    nx: dz * side,
+    nz: -dx * side,
+    width,
+    height,
+    climb,
+    ok: reason === null,
+    reason,
+  };
 }
-
 
 /** ジャンプで越えられる壁：塀と1/2の壁。足からの高さがこれまで */
 export const VAULT_MAX_RISE = 2.1;
@@ -368,22 +451,34 @@ export const VAULT_MAX_RISE = 2.1;
  * 向き (dx, dz) の前すぐにある、ジャンプで越えられる低い壁の上端の高さ。なければ null。
  * ふつうのジャンプで届く高さ（maxStep 以下）の壁や、目隠しフェンス・ふつうの壁は対象にしない
  */
-export function vaultWallAhead(house: House, x: number, z: number, feetY: number, dx: number, dz: number, reach = 0.6): number | null {
+export function vaultWallAhead(
+  house: House,
+  x: number,
+  z: number,
+  feetY: number,
+  dx: number,
+  dz: number,
+  reach = 0.6,
+): number | null {
   const dl = Math.hypot(dx, dz);
   if (dl < 1e-6) return null;
-  const fx = dx / dl, fz = dz / dl;
+  const fx = dx / dl,
+    fz = dz / dl;
   let best: number | null = null;
   for (const w of house.walls) {
     if (w.height !== 'fence' && w.height !== 'half') continue;
     const top = wallBaseY(w) + wallHeight(w);
     const rise = top - feetY;
     if (rise <= PLAYER.maxStep || rise > VAULT_MAX_RISE) continue;
-    const ax = w.x0 * GRID, az = w.z0 * GRID;
-    const bx = w.x1 * GRID, bz = w.z1 * GRID;
+    const ax = w.x0 * GRID,
+      az = w.z0 * GRID;
+    const bx = w.x1 * GRID,
+      bz = w.z1 * GRID;
     const len2 = (bx - ax) ** 2 + (bz - az) ** 2;
     if (len2 < 1e-9) continue;
     const t = Math.min(1, Math.max(0, ((x - ax) * (bx - ax) + (z - az) * (bz - az)) / len2));
-    const ox = ax + (bx - ax) * t - x, oz = az + (bz - az) * t - z;
+    const ox = ax + (bx - ax) * t - x,
+      oz = az + (bz - az) * t - z;
     const dist = Math.hypot(ox, oz);
     if (dist > PLAYER.radius + WALL_THICKNESS / 2 + reach) continue;
     // 壁が前（左右45°以内）にあるときだけ

@@ -11,26 +11,57 @@ import { touchGesture } from '../state/gestures';
 import { DoubleTap } from '../state/doubleTap';
 import { useInteraction } from '../state/interaction';
 import { useVehicles } from '../state/vehicles';
-import { driveFrame, parkVehicle, refreshVehicleTarget, vehicleInteract, resolveParkedCars } from './vehicleLogic';
+import {
+  driveFrame,
+  parkVehicle,
+  refreshVehicleTarget,
+  vehicleInteract,
+  resolveParkedCars,
+} from './vehicleLogic';
 import { useVenue } from '../state/venue';
-import { resolveVenue, throughDoorway, VENUE_KINDS, VENUES, venueDoorId, venueEntrance, venueTurn } from '../building/venues';
+import {
+  resolveVenue,
+  throughDoorway,
+  VENUE_KINDS,
+  VENUES,
+  venueDoorId,
+  venueEntrance,
+  venueTurn,
+} from '../building/venues';
 import type { Venue } from '../building/venues';
 import { SHOP_BOXES as TUNER_SHOPS } from '../building/tuner';
 import { EXCHANGE } from '../building/exchange';
-const SHOP_BOXES=[...TUNER_SHOPS,EXCHANGE];
+const SHOP_BOXES = [...TUNER_SHOPS, EXCHANGE];
 import { useSeating } from '../state/seating';
 import { getOpening } from '../catalog';
 import { LEAP_VELOCITY, climbDuration, climbFrame, planClimb } from '../building/climb';
 import type { ClimbPlan } from '../building/climb';
 import { resolveLandmarks } from '../building/landmarks';
-import { PLAYER, ceilingHeight, nearestOpening, resolveCollisions, roofBlocks, surfaceHeight, vaultWallAhead, windowPassage } from '../building/walk';
+import {
+  PLAYER,
+  ceilingHeight,
+  nearestOpening,
+  resolveCollisions,
+  roofBlocks,
+  surfaceHeight,
+  vaultWallAhead,
+  windowPassage,
+} from '../building/walk';
 import type { WindowPassage } from '../building/walk';
 import { isDoorOpen, useDoors } from '../state/doors';
 import { playClimbSound, playDoorSound, playLandSound, playWindowSound } from './sound';
 import { useGame } from '../state/store';
 import { TOWN_HOUSE_PLOTS, townHouseAt } from '../building/townHouses';
 import { useVisit, visitAt } from './visit';
-import { lotCells, lotHouse, plotOffset, plotOffsetZ, civicOffset, currentPlotOf, useEconomy } from '../state/economy';
+import {
+  lotCells,
+  lotHouse,
+  plotOffset,
+  plotOffsetZ,
+  civicOffset,
+  currentPlotOf,
+  useEconomy,
+} from '../state/economy';
 import { TOWN_BOUNDS, plotX, plotZ } from '../economy/town';
 import { buildMenuOpen, useControls, cycleTool } from '../state/controls';
 import { aimBuilding } from './aimMode';
@@ -60,7 +91,7 @@ export const playerMemory = {
 };
 
 /** 開発用の操作確認にも使う、実際のフレームの移動状態。 */
-export const playerMotion = { running:false, jumps:0 };
+export const playerMotion = { running: false, jumps: 0 };
 
 /** プレイヤーが入力として使うキー（e.code）。HUD の説明と合わせる */
 export const WALK_KEYS = {
@@ -104,14 +135,32 @@ export function interact() {
   if (useDoors.getState().climbing) return;
   const seat = seating.target;
   if (seat) {
-    const current = nearestSeat(walkHouse(), playerMemory.x, playerMemory.y, playerMemory.z, isDoorOpen);
+    const current = nearestSeat(
+      walkHouse(),
+      playerMemory.x,
+      playerMemory.y,
+      playerMemory.z,
+      isDoorOpen,
+    );
     if (!current || current.id !== seat.id) return;
-    useSeating.setState({ seated: current, returnTo: { x: playerMemory.x, y: playerMemory.y, z: playerMemory.z } });
-    Object.assign(playerMemory, { x: current.x, y: current.y, z: current.z, yaw: current.yaw, bodyYaw: current.yaw });
+    useSeating.setState({
+      seated: current,
+      returnTo: { x: playerMemory.x, y: playerMemory.y, z: playerMemory.z },
+    });
+    Object.assign(playerMemory, {
+      x: current.x,
+      y: current.y,
+      z: current.z,
+      yaw: current.yaw,
+      bodyYaw: current.yaw,
+    });
     return;
   }
   // クローゼット収納の前では着替えの画面を開く（ドアが近いときはドアが先）
-  if (seating.wardrobe && !useDoors.getState().target) { useGame.getState().setOverlay('closet'); return; }
+  if (seating.wardrobe && !useDoors.getState().target) {
+    useGame.getState().setOverlay('closet');
+    return;
+  }
   toggleTargetDoor();
 }
 
@@ -122,7 +171,7 @@ export function warpToLot(id: string) {
   const lot = eco.lots.find((l) => l.id === id);
   if (!lot) return;
   parkVehicle();
-  useVenue.setState({inside:null});
+  useVenue.setState({ inside: null });
   useSeating.setState({ seated: null, target: null, returnTo: null });
   game.setOverlay(null);
   eco.switchLot(id);
@@ -139,11 +188,12 @@ export function warpToLot(id: string) {
 export function warpToVenue(kind: Venue) {
   const game = useGame.getState();
   parkVehicle();
-  useVenue.setState({inside:null});
+  useVenue.setState({ inside: null });
   useSeating.setState({ seated: null, target: null, returnTo: null });
   game.setOverlay(null);
   if (game.mode !== 'walk') game.setMode('walk');
-  const site = civicOffset(), door = venueEntrance(kind, 3);
+  const site = civicOffset(),
+    door = venueEntrance(kind, 3);
   playerMemory.x = site.x + door.x;
   playerMemory.y = 0;
   playerMemory.z = site.z + door.z;
@@ -159,7 +209,7 @@ export function warpToPlot(plot: number, name: string) {
   const game = useGame.getState();
   const here = currentPlotOf(useEconomy.getState());
   parkVehicle();
-  useVenue.setState({inside:null});
+  useVenue.setState({ inside: null });
   useSeating.setState({ seated: null, target: null, returnTo: null });
   game.setOverlay(null);
   if (game.mode !== 'walk') game.setMode('walk');
@@ -177,42 +227,70 @@ function resolveTown(p: { x: number; z: number }, feetY: number, height: number)
   const s = useEconomy.getState();
   const site = civicOffset(s);
   // 開いた店の入口は、そのまま歩いて通り抜けられる
-  for(const kind of VENUE_KINDS){
-    if(!isDoorOpen(venueDoorId(kind)))continue;
-    const d=throughDoorway(kind,{x:p.x-site.x,z:p.z-site.z});
-    if(d)return {x:d.x+site.x,z:d.z+site.z};
+  for (const kind of VENUE_KINDS) {
+    if (!isDoorOpen(venueDoorId(kind))) continue;
+    const d = throughDoorway(kind, { x: p.x - site.x, z: p.z - site.z });
+    if (d) return { x: d.x + site.x, z: d.z + site.z };
   }
-  const inside=useVenue.getState().inside;
-  if(inside){const q=resolveVenue(inside,{x:p.x-site.x,z:p.z-site.z});return {x:q.x+site.x,z:q.z+site.z};}
+  const inside = useVenue.getState().inside;
+  if (inside) {
+    const q = resolveVenue(inside, { x: p.x - site.x, z: p.z - site.z });
+    return { x: q.x + site.x, z: q.z + site.z };
+  }
   const c = resolveLandmarks({ x: p.x - site.x, z: p.z - site.z });
   let q = { x: c.x + site.x, z: c.z + site.z };
-  for (const shop of SHOP_BOXES) if (q.x > site.x+shop.x0-.25 && q.x < site.x+shop.x1+.25 && q.z > site.z+shop.z0-.25 && q.z < site.z+shop.z1+.25) {
-    const b={x0:site.x+shop.x0-.25,x1:site.x+shop.x1+.25,z0:site.z+shop.z0-.25,z1:site.z+shop.z1+.25};
-    q=[{x:b.x0,z:q.z,d:q.x-b.x0},{x:b.x1,z:q.z,d:b.x1-q.x},{x:q.x,z:b.z0,d:q.z-b.z0},{x:q.x,z:b.z1,d:b.z1-q.z}].sort((a,b)=>a.d-b.d)[0];
-  }
+  for (const shop of SHOP_BOXES)
+    if (
+      q.x > site.x + shop.x0 - 0.25 &&
+      q.x < site.x + shop.x1 + 0.25 &&
+      q.z > site.z + shop.z0 - 0.25 &&
+      q.z < site.z + shop.z1 + 0.25
+    ) {
+      const b = {
+        x0: site.x + shop.x0 - 0.25,
+        x1: site.x + shop.x1 + 0.25,
+        z0: site.z + shop.z0 - 0.25,
+        z1: site.z + shop.z1 + 0.25,
+      };
+      q = [
+        { x: b.x0, z: q.z, d: q.x - b.x0 },
+        { x: b.x1, z: q.z, d: b.x1 - q.x },
+        { x: q.x, z: b.z0, d: q.z - b.z0 },
+        { x: q.x, z: b.z1, d: b.z1 - q.z },
+      ].sort((a, b) => a.d - b.d)[0];
+    }
   // ほかの土地の家（ドアが開いていれば中に入れる）
   for (const l of s.lots) {
     const other = lotHouse(l);
     if (l.id === s.currentLotId || !other || typeof l.plot !== 'number') continue;
-    const ox = plotOffset(l.plot, s), oz = plotOffsetZ(l.plot, s);
+    const ox = plotOffset(l.plot, s),
+      oz = plotOffsetZ(l.plot, s);
     const half = (lotCells(l).w * GRID) / 2;
-    if (Math.abs(q.x - ox - half) > half + LOT_W * GRID / 2) continue;
+    if (Math.abs(q.x - ox - half) > half + (LOT_W * GRID) / 2) continue;
     const r = resolveCollisions(other, { x: q.x - ox, z: q.z - oz }, feetY, height, isDoorOpen);
     q = { x: r.x + ox, z: r.z + oz };
   }
   // 町に最初から建っている家
-  const taken = new Set([...s.lots.flatMap((l) => [l.plot, l.joined]), ...s.offers.map((o) => o.plot)]);
+  const taken = new Set([
+    ...s.lots.flatMap((l) => [l.plot, l.joined]),
+    ...s.offers.map((o) => o.plot),
+  ]);
   for (const key of Object.keys(TOWN_HOUSE_PLOTS)) {
     const plot = Number(key);
     if (taken.has(plot)) continue;
-    const ox = plotOffset(plot, s), oz = plotOffsetZ(plot, s);
-    if (Math.abs(q.x - ox - (LOT_W * GRID) / 2) > LOT_W * GRID || Math.abs(q.z - oz - (LOT_D * GRID) / 2) > LOT_D * GRID) continue;
+    const ox = plotOffset(plot, s),
+      oz = plotOffsetZ(plot, s);
+    if (
+      Math.abs(q.x - ox - (LOT_W * GRID) / 2) > LOT_W * GRID ||
+      Math.abs(q.z - oz - (LOT_D * GRID) / 2) > LOT_D * GRID
+    )
+      continue;
     const house = townHouseAt(plot);
     if (!house) continue;
     const r = resolveCollisions(house, { x: q.x - ox, z: q.z - oz }, feetY, height, isDoorOpen);
     q = { x: r.x + ox, z: r.z + oz };
   }
-  return resolveParkedCars(q,feetY);
+  return resolveParkedCars(q, feetY);
 }
 
 /** いま歩いている家：ほかの住人の家の区画にいればその家（いまの土地の座標にずらしたもの）、ほかは自分の家 */
@@ -251,7 +329,9 @@ function makeDust() {
     origin: new THREE.Vector3(),
     dirs: Array.from({ length: DUST_COUNT }, (_, i) => {
       const a = (i / DUST_COUNT) * Math.PI * 2 + Math.random() * 0.4;
-      return new THREE.Vector3(Math.cos(a), 0.35 + Math.random() * 0.5, Math.sin(a)).multiplyScalar(0.7 + Math.random() * 0.6);
+      return new THREE.Vector3(Math.cos(a), 0.35 + Math.random() * 0.5, Math.sin(a)).multiplyScalar(
+        0.7 + Math.random() * 0.6,
+      );
     }),
   };
 }
@@ -276,7 +356,7 @@ export function Player() {
     const cam = camera as THREE.PerspectiveCamera;
     const fov = cam.fov;
     return () => {
-      useVenue.setState({inside:null});
+      useVenue.setState({ inside: null });
       const pose = buildCameraPose(playerMemory);
       const orbit = controls as unknown as OrbitControlsImpl | undefined;
       cam.position.set(...pose.position);
@@ -307,7 +387,13 @@ export function Player() {
     const el = gl.domElement;
     const isTyping = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement;
-      return t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || useGame.getState().overlay !== null || buildMenuOpen.current;
+      return (
+        t.tagName === 'INPUT' ||
+        t.tagName === 'SELECT' ||
+        t.tagName === 'TEXTAREA' ||
+        useGame.getState().overlay !== null ||
+        buildMenuOpen.current
+      );
     };
     // 動作はキーと画面のボタン（スマホ）の両方から呼ぶ
     const jump = (allowClimb = true) => {
@@ -318,7 +404,10 @@ export function Player() {
       const pass = allowClimb ? climbablePassage() : null;
       if (pass) {
         const house = walkHouse();
-        action.current = { plan: planClimb(house, pass, { x: playerMemory.x, y: playerMemory.y, z: playerMemory.z }), t: 0 };
+        action.current = {
+          plan: planClimb(house, pass, { x: playerMemory.x, y: playerMemory.y, z: playerMemory.z }),
+          t: 0,
+        };
         st.vx = 0;
         st.vz = 0;
         playClimbSound();
@@ -330,7 +419,14 @@ export function Player() {
         const moving = Math.hypot(st.vx, st.vz) > 0.3;
         const dx = moving ? st.vx : -Math.sin(playerMemory.bodyYaw);
         const dz = moving ? st.vz : -Math.cos(playerMemory.bodyYaw);
-        const top = vaultWallAhead(walkHouse(), playerMemory.x, playerMemory.z, playerMemory.y, dx, dz);
+        const top = vaultWallAhead(
+          walkHouse(),
+          playerMemory.x,
+          playerMemory.z,
+          playerMemory.y,
+          dx,
+          dz,
+        );
         if (top !== null) {
           st.velY = Math.max(JUMP_SPEED, Math.sqrt(2 * GRAVITY * (top - playerMemory.y + 0.2)));
           if (!moving) {
@@ -353,28 +449,53 @@ export function Player() {
 
     let lastForward = -Infinity;
     const onDown = (e: KeyboardEvent) => {
-      if (isTyping(e) || e.metaKey || e.altKey || (e.ctrlKey && !Object.values(WALK_KEYS).some(codes=>codes.includes(e.code)))) return;
+      if (
+        isTyping(e) ||
+        e.metaKey ||
+        e.altKey ||
+        (e.ctrlKey && !Object.values(WALK_KEYS).some((codes) => codes.includes(e.code)))
+      )
+        return;
       if (Object.values(WALK_KEYS).some((codes) => codes.includes(e.code))) e.preventDefault();
       if (e.repeat) return;
       keys.current.add(e.code);
-      if (WALK_KEYS.forward.includes(e.code)) { const now=e.timeStamp; if(now-lastForward<350)keys.current.add('DoubleSprint');lastForward=now; }
+      if (WALK_KEYS.forward.includes(e.code)) {
+        const now = e.timeStamp;
+        if (now - lastForward < 350) keys.current.add('DoubleSprint');
+        lastForward = now;
+      }
       if (WALK_KEYS.jump.includes(e.code)) jump();
       if (WALK_KEYS.view.includes(e.code)) toggleView();
       if (WALK_KEYS.interact.includes(e.code)) interact();
       // 階段・家具を持っているときの R は向きを変える（App 側で処理）
       const tool = useGame.getState().tool;
-      if (WALK_KEYS.resetCamera.includes(e.code) && tool !== 'stair' && tool !== 'furniture') resetCamera();
+      if (WALK_KEYS.resetCamera.includes(e.code) && tool !== 'stair' && tool !== 'furniture')
+        resetCamera();
     };
-    const onUp = (e: KeyboardEvent) => {keys.current.delete(e.code);if(WALK_KEYS.forward.includes(e.code))keys.current.delete('DoubleSprint');};
-    const onBlur = () => { keys.current.clear(); doubleTap.reset(); };
+    const onUp = (e: KeyboardEvent) => {
+      keys.current.delete(e.code);
+      if (WALK_KEYS.forward.includes(e.code)) keys.current.delete('DoubleSprint');
+    };
+    const onBlur = () => {
+      keys.current.clear();
+      doubleTap.reset();
+    };
 
     let dragging = false;
-    let locking = false, skipLockedMove = false;
-    const lockChanged = () => { locking=false;dragging=false;skipLockedMove=document.pointerLockElement===el; };
-    const lockFailed = () => { locking=false; };
+    let locking = false,
+      skipLockedMove = false;
+    const lockChanged = () => {
+      locking = false;
+      dragging = false;
+      skipLockedMove = document.pointerLockElement === el;
+    };
+    const lockFailed = () => {
+      locking = false;
+    };
     const look = (dx: number, dy: number) => {
-      const {sensitivity,invertY}=useControls.getState();
-      dx*=sensitivity;dy*=sensitivity*(invertY?-1:1);
+      const { sensitivity, invertY } = useControls.getState();
+      dx *= sensitivity;
+      dy *= sensitivity * (invertY ? -1 : 1);
       playerMemory.yaw -= dx * 0.0028;
       playerMemory.pitch = Math.min(Math.max(playerMemory.pitch - dy * 0.0028, -1.25), 1.25);
     };
@@ -387,41 +508,67 @@ export function Player() {
       }
       if (e.button !== 0 && !(aimBuilding() && e.button === 2)) return;
       dragging = true;
-      if(document.pointerLockElement===el)return;
-      locking=true;
+      if (document.pointerLockElement === el) return;
+      locking = true;
       // クリックでマウスを固定して視点操作（使えない環境ではドラッグで視点を回す）
       try {
         const r = el.requestPointerLock() as unknown as Promise<void> | undefined;
-        r?.catch?.(() => {locking=false;});
+        r?.catch?.(() => {
+          locking = false;
+        });
       } catch {
-        locking=false; /* ドラッグで代用 */
+        locking = false; /* ドラッグで代用 */
       }
     };
     const onMouseUp = () => (dragging = false);
     const onMouseMove = (e: MouseEvent) => {
-      if(locking)return;
-      if(skipLockedMove){skipLockedMove=false;return;}
+      if (locking) return;
+      if (skipLockedMove) {
+        skipLockedMove = false;
+        return;
+      }
       if (document.pointerLockElement === el || dragging) look(e.movementX, e.movementY);
     };
     const onContextMenu = (e: MouseEvent) => e.preventDefault();
     // ツールを持ったらマウスの固定を外す（カーソルで置く場所を指すため）
     const unsubTool = useGame.subscribe((s, prev) => {
-      if (((s.tool !== prev.tool && s.tool !== 'select' && !aimBuilding()) || s.overlay) && document.pointerLockElement === el) document.exitPointerLock();
-      if(s.overlay)keys.current.clear();
+      if (
+        ((s.tool !== prev.tool && s.tool !== 'select' && !aimBuilding()) || s.overlay) &&
+        document.pointerLockElement === el
+      )
+        document.exitPointerLock();
+      if (s.overlay) keys.current.clear();
     });
     // 指：画面をなぞって見回す。2本指でつまむとカメラの距離。
     // 建てるツールを持っているときは1本指が「置く」になるので、見回すのは2本指で
     const fingers = new Map<number, { x: number; y: number }>();
     const doubleTap = new DoubleTap();
     const canTapJump = () => {
-      const g = useGame.getState(), st = state.current, interaction = useInteraction.getState();
-      return g.mode === 'walk' && g.tool === 'select' && !g.overlay && !buildMenuOpen.current &&
-        !touchGesture.reserved && !interaction.furnitureDrag && !interaction.buildingDrag &&
-        !useVehicles.getState().driving && !useVehicles.getState().riding && !useSeating.getState().seated && !action.current && st.grounded &&
-        (Math.hypot(touchMove.x, touchMove.y) > 0.1 || Math.hypot(st.vx, st.vz) > 0.1);
+      const g = useGame.getState(),
+        st = state.current,
+        interaction = useInteraction.getState();
+      return (
+        g.mode === 'walk' &&
+        g.tool === 'select' &&
+        !g.overlay &&
+        !buildMenuOpen.current &&
+        !touchGesture.reserved &&
+        !interaction.furnitureDrag &&
+        !interaction.buildingDrag &&
+        !useVehicles.getState().driving &&
+        !useVehicles.getState().riding &&
+        !useSeating.getState().seated &&
+        !action.current &&
+        st.grounded &&
+        (Math.hypot(touchMove.x, touchMove.y) > 0.1 || Math.hypot(st.vx, st.vz) > 0.1)
+      );
     };
-    const resetTapOnUI = (e: PointerEvent) => { if (e.target !== el) doubleTap.reset(); };
-    const resetTapWhenHidden = () => { if (document.hidden) doubleTap.reset(); };
+    const resetTapOnUI = (e: PointerEvent) => {
+      if (e.target !== el) doubleTap.reset();
+    };
+    const resetTapWhenHidden = () => {
+      if (document.hidden) doubleTap.reset();
+    };
     let touchActive = false;
     let touchTimer: ReturnType<typeof setTimeout> | undefined;
     let pinch = 0;
@@ -434,7 +581,8 @@ export function Player() {
       touchActive = true;
       clearTimeout(touchTimer);
       fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (fingers.size === 1 && canTapJump()) doubleTap.down(e.pointerId, e.clientX, e.clientY, e.timeStamp);
+      if (fingers.size === 1 && canTapJump())
+        doubleTap.down(e.pointerId, e.clientX, e.clientY, e.timeStamp);
       else doubleTap.reset();
       pinch = spread();
     };
@@ -447,12 +595,22 @@ export function Player() {
       f.x = e.clientX;
       f.y = e.clientY;
       const count = fingers.size;
-      if (count === 1 && !touchGesture.reserved && !useInteraction.getState().furnitureDrag && !useInteraction.getState().buildingDrag) look(dx * 1.6, dy * 1.6);
+      if (
+        count === 1 &&
+        !touchGesture.reserved &&
+        !useInteraction.getState().furnitureDrag &&
+        !useInteraction.getState().buildingDrag
+      )
+        look(dx * 1.6, dy * 1.6);
       if (count === 2) {
         // 2本指は、指の動きの平均で見回す（2本ぶん来るので半分ずつ）
         look(dx * 0.8, dy * 0.8);
         const d = spread();
-        if (pinch > 0 && d > 0) playerMemory.distance = Math.min(Math.max(playerMemory.distance - (d - pinch) * 0.02, 1.6), 9);
+        if (pinch > 0 && d > 0)
+          playerMemory.distance = Math.min(
+            Math.max(playerMemory.distance - (d - pinch) * 0.02, 1.6),
+            9,
+          );
         pinch = d;
       }
     };
@@ -466,12 +624,24 @@ export function Player() {
     };
     let wheelAt = 0;
     const onWheel = (e: WheelEvent) => {
-      if(!useVehicles.getState().driving && !useGame.getState().overlay && !e.shiftKey && !e.ctrlKey){e.preventDefault();if(performance.now()-wheelAt>120&&e.deltaY!==0){useGame.getState().setTool(cycleTool(useGame.getState().tool,e.deltaY));wheelAt=performance.now();}return;}
+      if (
+        !useVehicles.getState().driving &&
+        !useGame.getState().overlay &&
+        !e.shiftKey &&
+        !e.ctrlKey
+      ) {
+        e.preventDefault();
+        if (performance.now() - wheelAt > 120 && e.deltaY !== 0) {
+          useGame.getState().setTool(cycleTool(useGame.getState().tool, e.deltaY));
+          wheelAt = performance.now();
+        }
+        return;
+      }
       playerMemory.distance = Math.min(Math.max(playerMemory.distance + e.deltaY * 0.004, 1.6), 9);
     };
 
-    document.addEventListener('pointerlockchange',lockChanged);
-    document.addEventListener('pointerlockerror',lockFailed);
+    document.addEventListener('pointerlockchange', lockChanged);
+    document.addEventListener('pointerlockerror', lockFailed);
     window.addEventListener('keydown', onDown);
     window.addEventListener('keyup', onUp);
     window.addEventListener('blur', onBlur);
@@ -492,7 +662,11 @@ export function Player() {
       window.removeEventListener('pointerdown', resetTapOnUI, true);
       document.removeEventListener('visibilitychange', resetTapWhenHidden);
       clearTimeout(touchTimer);
-      Object.assign(walkActions, { jump: () => undefined, toggleView: () => undefined, resetCamera: () => undefined });
+      Object.assign(walkActions, {
+        jump: () => undefined,
+        toggleView: () => undefined,
+        resetCamera: () => undefined,
+      });
       touchMove.x = 0;
       touchMove.y = 0;
       el.removeEventListener('pointerdown', onTouchDown);
@@ -501,8 +675,8 @@ export function Player() {
       window.removeEventListener('pointercancel', onTouchUp);
       unsubTool();
       el.removeEventListener('contextmenu', onContextMenu);
-      document.removeEventListener('pointerlockchange',lockChanged);
-      document.removeEventListener('pointerlockerror',lockFailed);
+      document.removeEventListener('pointerlockchange', lockChanged);
+      document.removeEventListener('pointerlockerror', lockFailed);
       window.removeEventListener('keydown', onDown);
       window.removeEventListener('keyup', onUp);
       window.removeEventListener('blur', onBlur);
@@ -514,12 +688,18 @@ export function Player() {
   }, [gl]);
 
   useFrame(({ clock }, rawDt) => {
-    if(buildMenuOpen.current){keys.current.clear();return;}
+    if (buildMenuOpen.current) {
+      keys.current.clear();
+      return;
+    }
     refreshVehicleTarget(playerMemory);
-    if(useVenue.getState().inside && useGame.getState().tool!=='select')useGame.getState().setTool('select');
+    if (useVenue.getState().inside && useGame.getState().tool !== 'select')
+      useGame.getState().setTool('select');
     if (driveFrame(camera, keys.current, rawDt, playerMemory, scene)) {
-      if (rig.current.root) rig.current.root.visible=false;
-      state.current.vx=0; state.current.vz=0; state.current.velY=0;
+      if (rig.current.root) rig.current.root.visible = false;
+      state.current.vx = 0;
+      state.current.vz = 0;
+      state.current.velY = 0;
       return;
     }
     // 描画が遅い環境でも同じ速さで動くよう、細かい時間に分けて計算する
@@ -532,7 +712,12 @@ export function Player() {
     const pressed = (codes: string[]) => codes.some((c) => k.has(c));
     const yawBefore = playerMemory.bodyYaw;
     const seated = useSeating.getState().seated;
-    if (seated) { st.vx = 0; st.vz = 0; st.velY = 0; st.grounded = true; }
+    if (seated) {
+      st.vx = 0;
+      st.vz = 0;
+      st.velY = 0;
+      st.grounded = true;
+    }
 
     // 移動の入力（カメラの向き基準）
     let fwd = (pressed(WALK_KEYS.forward) ? 1 : 0) - (pressed(WALK_KEYS.back) ? 1 : 0);
@@ -552,8 +737,8 @@ export function Player() {
       mx /= mlen;
       mz /= mlen;
     }
-    const running = (pressed(WALK_KEYS.run) || k.has('DoubleSprint') || stick >= RUN_THRESHOLD);
-    if(pressed(WALK_KEYS.jump)&&st.grounded&&!seated&&!action.current)walkActions.jump();
+    const running = pressed(WALK_KEYS.run) || k.has('DoubleSprint') || stick >= RUN_THRESHOLD;
+    if (pressed(WALK_KEYS.jump) && st.grounded && !seated && !action.current) walkActions.jump();
     playerMotion.running = running && mlen > 0 && !seated;
     const analog = stick > 0 ? Math.min(1, stick / 0.7) : 1;
     const speedGoal = mlen === 0 ? 0 : (running ? RUN_SPEED : WALK_SPEED) * (running ? 1 : analog);
@@ -610,9 +795,14 @@ export function Player() {
           const nx = playerMemory.x + st.vx * dt;
           const nz = playerMemory.z + st.vz * dt;
           // 窓から飛び出した直後は、通ってきた窓の壁に押し戻されないようにする
-          let next = skipWalls.current && st.airTime < 0.3
-            ? { x: nx, z: nz }
-            : resolveTown(resolveCollisions(house, { x: nx, z: nz }, playerMemory.y, height, isDoorOpen), playerMemory.y, height);
+          let next =
+            skipWalls.current && st.airTime < 0.3
+              ? { x: nx, z: nz }
+              : resolveTown(
+                  resolveCollisions(house, { x: nx, z: nz }, playerMemory.y, height, isDoorOpen),
+                  playerMemory.y,
+                  height,
+                );
           // 屋根の斜面に横からぶつかったら止まる（片方の向きだけなら沿って動く）。もう埋まっているときは抜け出せるようにする
           const blocked = (q: { x: number; z: number }) => {
             const vis = visitAt(q.x, q.z);
@@ -621,11 +811,21 @@ export function Player() {
           if (blocked(next) && !blocked(playerMemory)) {
             const alongX = { x: next.x, z: playerMemory.z };
             const alongZ = { x: playerMemory.x, z: next.z };
-            next = !blocked(alongX) ? alongX : !blocked(alongZ) ? alongZ : { x: playerMemory.x, z: playerMemory.z };
+            next = !blocked(alongX)
+              ? alongX
+              : !blocked(alongZ)
+                ? alongZ
+                : { x: playerMemory.x, z: playerMemory.z };
           }
           const plot = currentPlotOf(useEconomy.getState());
-          playerMemory.x = Math.min(Math.max(next.x, TOWN_BOUNDS.x0 - plotX(plot) - 25), TOWN_BOUNDS.x1 - plotX(plot) + 40);
-          playerMemory.z = Math.min(Math.max(next.z, TOWN_BOUNDS.z0 - plotZ(plot) - 25), TOWN_BOUNDS.z1 - plotZ(plot) + 35);
+          playerMemory.x = Math.min(
+            Math.max(next.x, TOWN_BOUNDS.x0 - plotX(plot) - 25),
+            TOWN_BOUNDS.x1 - plotX(plot) + 40,
+          );
+          playerMemory.z = Math.min(
+            Math.max(next.z, TOWN_BOUNDS.z0 - plotZ(plot) - 25),
+            TOWN_BOUNDS.z1 - plotZ(plot) + 35,
+          );
           // 三人称では進む向きへ体を回す
           if (mlen > 0 || !st.grounded) {
             const target = Math.atan2(-st.vx, -st.vz);
@@ -639,7 +839,9 @@ export function Player() {
         // 高さ：重力・ジャンプ・段差と階段
         // ほかの住人の家の区画にいるときは、その家の床・階段の上を歩く
         const vis = visitAt(playerMemory.x, playerMemory.z);
-        const ph = vis?.world ?? house, lx = playerMemory.x, lz = playerMemory.z;
+        const ph = vis?.world ?? house,
+          lx = playerMemory.x,
+          lz = playerMemory.z;
         const ground = surfaceHeight(ph, lx, lz, playerMemory.y);
         if (st.grounded && st.velY <= 0 && playerMemory.y - ground < 0.35) {
           playerMemory.y = ground; // 段差を上る・階段を下りるときは地面に沿わせる
@@ -672,23 +874,42 @@ export function Player() {
     // 近くのドア・窓を操作対象にする。開いた窓なら出られるかも調べる
     const doors = useDoors.getState();
     const visit = visitAt(playerMemory.x, playerMemory.z);
-    if (useVisit.getState().plot !== (visit?.plot ?? null)) useVisit.setState({ plot: visit?.plot ?? null });
+    if (useVisit.getState().plot !== (visit?.plot ?? null))
+      useVisit.setState({ plot: visit?.plot ?? null });
     // 訪ねた家でも、ドア・窓の開け閉め・椅子に座る・窓を乗り越えるはできる（変える・消すのはできない）
     const wh = visit?.world ?? house;
     if (!action.current) {
-      const seat = !seated && st.grounded ? nearestSeat(wh, playerMemory.x, playerMemory.y, playerMemory.z, isDoorOpen) : null;
-      const spot = !seated ? nearestOpening(wh, playerMemory.x, playerMemory.z, playerMemory.y) : null;
-      const seatCloser = seat && (!spot || seat.distance < Math.hypot(playerMemory.x - spot.x, playerMemory.z - spot.z));
+      const seat =
+        !seated && st.grounded
+          ? nearestSeat(wh, playerMemory.x, playerMemory.y, playerMemory.z, isDoorOpen)
+          : null;
+      const spot = !seated
+        ? nearestOpening(wh, playerMemory.x, playerMemory.z, playerMemory.y)
+        : null;
+      const seatCloser =
+        seat &&
+        (!spot || seat.distance < Math.hypot(playerMemory.x - spot.x, playerMemory.z - spot.z));
       const targetSeat = seatCloser ? seat : null;
-      if (useSeating.getState().target?.id !== targetSeat?.id) useSeating.setState({ target: targetSeat });
-      doors.setTarget(seatCloser ? null : spot?.id ?? null);
-      const wardrobe = !seated && !seat && !spot && st.grounded ? nearestWardrobe(wh, playerMemory.x, playerMemory.y, playerMemory.z) : null;
+      if (useSeating.getState().target?.id !== targetSeat?.id)
+        useSeating.setState({ target: targetSeat });
+      doors.setTarget(seatCloser ? null : (spot?.id ?? null));
+      const wardrobe =
+        !seated && !seat && !spot && st.grounded
+          ? nearestWardrobe(wh, playerMemory.x, playerMemory.y, playerMemory.z)
+          : null;
       if (useSeating.getState().wardrobe !== wardrobe) useSeating.setState({ wardrobe });
       let climb: 'ok' | 'narrow' | 'high' | null = null;
       if (spot?.kind === 'window' && isDoorOpen(spot.id)) {
         const o = wh.openings.find((p) => p.id === spot.id);
-        const pass = o ? windowPassage(wh, o, playerMemory.x, playerMemory.z, playerMemory.y) : null;
-        if (pass) climb = pass.ok ? (Math.hypot(playerMemory.x - pass.x, playerMemory.z - pass.z) <= CLIMB_REACH ? 'ok' : null) : pass.reason;
+        const pass = o
+          ? windowPassage(wh, o, playerMemory.x, playerMemory.z, playerMemory.y)
+          : null;
+        if (pass)
+          climb = pass.ok
+            ? Math.hypot(playerMemory.x - pass.x, playerMemory.z - pass.z) <= CLIMB_REACH
+              ? 'ok'
+              : null
+            : pass.reason;
       }
       doors.setClimb(climb, false);
     } else {
@@ -712,8 +933,16 @@ export function Player() {
       if (climbPose.hands === 'sill') {
         const s = Math.min(0.22, pass.width / 2 - 0.05);
         hands = [
-          new THREE.Vector3(pass.x - ax * s - pass.nx * 0.04, pass.sillY + 0.02, pass.z - az * s - pass.nz * 0.04),
-          new THREE.Vector3(pass.x + ax * s - pass.nx * 0.04, pass.sillY + 0.02, pass.z + az * s - pass.nz * 0.04),
+          new THREE.Vector3(
+            pass.x - ax * s - pass.nx * 0.04,
+            pass.sillY + 0.02,
+            pass.z - az * s - pass.nz * 0.04,
+          ),
+          new THREE.Vector3(
+            pass.x + ax * s - pass.nx * 0.04,
+            pass.sillY + 0.02,
+            pass.z + az * s - pass.nz * 0.04,
+          ),
         ];
       } else {
         const s = pass.width / 2 - 0.02;
@@ -724,7 +953,11 @@ export function Player() {
         ];
       }
       // 体から見た左右に合わせる（体の左 = 正面 -Z から見て -X）
-      const right = new THREE.Vector3(Math.cos(playerMemory.bodyYaw), 0, -Math.sin(playerMemory.bodyYaw));
+      const right = new THREE.Vector3(
+        Math.cos(playerMemory.bodyYaw),
+        0,
+        -Math.sin(playerMemory.bodyYaw),
+      );
       if (hands[0].clone().sub(hands[1]).dot(right) > 0) hands.reverse();
     }
     if (r.root) {
@@ -775,7 +1008,20 @@ export function Player() {
       const focus = new THREE.Vector3(playerMemory.x, eye - 0.1, playerMemory.z);
       let dist = playerMemory.distance;
       // 壁や屋根でカメラが埋もれないよう、手前に寄せる
-      const blockers = ['house', 'casino', 'estate', 'dealer', 'tuner', 'exchange', 'salon', 'boutiques', 'venue-interior', 'neighbors'].map((n) => scene.getObjectByName(n)).filter((o): o is THREE.Object3D => !!o);
+      const blockers = [
+        'house',
+        'casino',
+        'estate',
+        'dealer',
+        'tuner',
+        'exchange',
+        'salon',
+        'boutiques',
+        'venue-interior',
+        'neighbors',
+      ]
+        .map((n) => scene.getObjectByName(n))
+        .filter((o): o is THREE.Object3D => !!o);
       if (blockers.length) {
         raycaster.current.set(focus, dir.clone().negate());
         raycaster.current.far = dist;
@@ -813,7 +1059,11 @@ export function Player() {
     const o = tmpMatrix.current;
     d.dirs.forEach((dir, i) => {
       const travel = (1 - Math.exp(-age * 3)) * s;
-      o.position.set(d.origin.x + dir.x * travel, d.origin.y + 0.05 + dir.y * travel * 0.6 - age * age * 0.2, d.origin.z + dir.z * travel);
+      o.position.set(
+        d.origin.x + dir.x * travel,
+        d.origin.y + 0.05 + dir.y * travel * 0.6 - age * age * 0.2,
+        d.origin.z + dir.z * travel,
+      );
       o.scale.setScalar((0.06 + age * 0.14) * s);
       o.updateMatrix();
       puffs.setMatrixAt(i, o.matrix);
@@ -836,4 +1086,3 @@ export function Player() {
     </>
   );
 }
-

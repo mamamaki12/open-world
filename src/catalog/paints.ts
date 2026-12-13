@@ -1,7 +1,10 @@
 // 家具の部品の塗り（main 以外）。3D（world/parts/Furniture.tsx）と、建築メニューの家具の絵（ui/thumbnails.ts）で共通に使う
 import type { Paint } from './index';
 
-export const PAINT: Record<Exclude<Paint, 'main'>, { color: string; roughness?: number; metalness?: number }> = {
+export const PAINT: Record<
+  Exclude<Paint, 'main'>,
+  { color: string; roughness?: number; metalness?: number }
+> = {
   wood: { color: '#7a5535', roughness: 0.6 },
   white: { color: '#f2f0eb', roughness: 0.8 },
   black: { color: '#18191b', roughness: 0.3 },

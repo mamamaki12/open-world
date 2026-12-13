@@ -1,7 +1,14 @@
 import { ICON_PATHS, type IconName } from './iconPaths';
 
 /** The same original paths used by the UI, drawn without font-dependent symbols. */
-export function drawCanvasIcon(g: CanvasRenderingContext2D, name: IconName, x: number, y: number, size: number, fill = true) {
+export function drawCanvasIcon(
+  g: CanvasRenderingContext2D,
+  name: IconName,
+  x: number,
+  y: number,
+  size: number,
+  fill = true,
+) {
   g.save();
   g.translate(x - size / 2, y - size / 2);
   g.scale(size / 24, size / 24);
@@ -14,4 +21,3 @@ export function drawCanvasIcon(g: CanvasRenderingContext2D, name: IconName, x: n
   g.stroke(path);
   g.restore();
 }
-

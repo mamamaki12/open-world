@@ -16,19 +16,36 @@ export const SLOT_FACES: Record<SlotSymbol, string> = {
 };
 
 /** 1本のリールに並ぶ絵柄の数（3本とも同じ） */
-export const SLOT_REEL: Record<SlotSymbol, number> = { seven: 1, bar: 2, bell: 3, melon: 4, cherry: 3, lemon: 7 };
+export const SLOT_REEL: Record<SlotSymbol, number> = {
+  seven: 1,
+  bar: 2,
+  bell: 3,
+  melon: 4,
+  cherry: 3,
+  lemon: 7,
+};
 
 /** 3つそろったときの倍率 */
-export const SLOT_PAYS: Record<Exclude<SlotSymbol, 'cherry'>, number> = { seven: 1000, bar: 200, bell: 50, melon: 15, lemon: 4 };
+export const SLOT_PAYS: Record<Exclude<SlotSymbol, 'cherry'>, number> = {
+  seven: 1000,
+  bar: 200,
+  bell: 50,
+  melon: 15,
+  lemon: 4,
+};
 /** 左のリールにチェリーが出たら賭け金が戻る */
 export const CHERRY_PAY = 1;
 
-const REEL_STRIP: SlotSymbol[] = (Object.entries(SLOT_REEL) as [SlotSymbol, number][]).flatMap(([s, n]) =>
-  Array<SlotSymbol>(n).fill(s),
+const REEL_STRIP: SlotSymbol[] = (Object.entries(SLOT_REEL) as [SlotSymbol, number][]).flatMap(
+  ([s, n]) => Array<SlotSymbol>(n).fill(s),
 );
 
 export function spinSlots(rng: Rng): [SlotSymbol, SlotSymbol, SlotSymbol] {
-  return [0, 1, 2].map(() => REEL_STRIP[randInt(rng, REEL_STRIP.length)]) as [SlotSymbol, SlotSymbol, SlotSymbol];
+  return [0, 1, 2].map(() => REEL_STRIP[randInt(rng, REEL_STRIP.length)]) as [
+    SlotSymbol,
+    SlotSymbol,
+    SlotSymbol,
+  ];
 }
 
 /** 出目の倍率（0 ははずれ） */
@@ -42,7 +59,8 @@ export function slotMultiplier(r: readonly SlotSymbol[]): number {
 export function slotReturnRate(): number {
   const n = REEL_STRIP.length;
   let total = 0;
-  for (const a of REEL_STRIP) for (const b of REEL_STRIP) for (const c of REEL_STRIP) total += slotMultiplier([a, b, c]);
+  for (const a of REEL_STRIP)
+    for (const b of REEL_STRIP) for (const c of REEL_STRIP) total += slotMultiplier([a, b, c]);
   return total / n ** 3;
 }
 
@@ -66,7 +84,8 @@ export type RouletteBet =
 
 /** ホイールに並ぶ順（ヨーロピアン） */
 export const WHEEL_ORDER = [
-  0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26,
+  0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14,
+  31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26,
 ];
 
 export function rouletteColor(n: number): 'red' | 'black' | 'green' {

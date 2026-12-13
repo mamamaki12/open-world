@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import {
-  JOBS, fewestPieces, makeCheckout, makeOrder, makeParcel, makeTraffic, regionOf, sameStack, scoreCount, shiftPay, sumPieces, tally,
+  JOBS,
+  fewestPieces,
+  makeCheckout,
+  makeOrder,
+  makeParcel,
+  makeTraffic,
+  regionOf,
+  sameStack,
+  scoreCount,
+  shiftPay,
+  sumPieces,
+  tally,
 } from './jobs';
 import { seeded } from './rng';
 

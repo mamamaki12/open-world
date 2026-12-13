@@ -70,7 +70,7 @@ export function App() {
   useKeyboard();
   useAutosave();
   useEconomyClock();
-  const driving = useVehicles(s => s.driving !== null || s.riding !== null);
+  const driving = useVehicles((s) => s.driving !== null || s.riding !== null);
   const overlay = useGame((s) => s.overlay);
   const touch = useTouchDevice();
   const walking = useGame((s) => s.mode === 'walk');
@@ -81,16 +81,27 @@ export function App() {
   useTopBarHeight(app, touch, walking, driving);
   useNoPageZoom(touch);
   // 見た目をまだ作っていなければ、最初に作成画面を出す（前からのセーブも一度だけ）。自動テストのブラウザでは出さない
-  useEffect(() => { if (!useLooks.getState().created && !navigator.webdriver) useGame.getState().setOverlay('looks'); }, []);
+  useEffect(() => {
+    if (!useLooks.getState().created && !navigator.webdriver)
+      useGame.getState().setOverlay('looks');
+  }, []);
   return (
-    <div ref={app} className={`app ${walking ? 'walk' : 'build'}${touch ? ' touch' : ''}${driving ? ' driving' : ''}${overlay ? ' has-overlay' : ''}${photo ? ' photo-mode' : ''}`}>
+    <div
+      ref={app}
+      className={`app ${walking ? 'walk' : 'build'}${touch ? ' touch' : ''}${driving ? ' driving' : ''}${overlay ? ' has-overlay' : ''}${photo ? ' photo-mode' : ''}`}
+    >
       <Scene />
       <TutorialDriver />
       {!touch && <TopBar walking={walking} />}
-      {touch ? <TouchLayout walking={walking} /> : walking ? (
+      {touch ? (
+        <TouchLayout walking={walking} />
+      ) : walking ? (
         <>
           <WalkHud />
-          <div className="side right"><BuildStatus /><GuideCard /></div>
+          <div className="side right">
+            <BuildStatus />
+            <GuideCard />
+          </div>
           <ControlsHelp />
         </>
       ) : (
@@ -108,7 +119,13 @@ export function App() {
         </>
       )}
       {walking && <WorldActionHud />}
-      {!touch && walking && bulkErase && !overlay && <div className="side left"><div className="panel"><EraseSelectionActions /></div></div>}
+      {!touch && walking && bulkErase && !overlay && (
+        <div className="side left">
+          <div className="panel">
+            <EraseSelectionActions />
+          </div>
+        </div>
+      )}
       {walking && <QuickBar />}
       {overlay === 'controls' && <ControlsPanel />}
       {overlay === 'inventory' && <InventoryPanel />}
@@ -141,7 +158,7 @@ export function App() {
 
 /** スマホ・タブレットの画面：上のバーの代わりに小さなボタンを四隅に置き、建築は「建てる」ボタンから大きなメニューで選ぶ */
 function TouchLayout({ walking }: { walking: boolean }) {
-  const overlay = useGame(s => s.overlay);
+  const overlay = useGame((s) => s.overlay);
   const tool = useGame((s) => s.tool);
   const setTool = useGame((s) => s.setTool);
   const selected = useGame((s) => s.selection?.kind === 'furniture');
@@ -158,7 +175,14 @@ function TouchLayout({ walking }: { walking: boolean }) {
       {!walking && (
         <div className="touch-right">
           <EraseButton />
-          <BuildButton label={label} onOpen={() => setMenu(true)} onPutAway={() => { useGame.getState().select(null); setTool('select'); }} />
+          <BuildButton
+            label={label}
+            onOpen={() => setMenu(true)}
+            onPutAway={() => {
+              useGame.getState().select(null);
+              setTool('select');
+            }}
+          />
           <TouchCameraPad />
         </div>
       )}
@@ -166,7 +190,19 @@ function TouchLayout({ walking }: { walking: boolean }) {
         <>
           <WalkHud />
           <MapButton />
-          {!overlay && !menu && <TouchWalkControls build={<><EraseButton /><BuildButton label={label} onOpen={() => (tool === 'select' ? setMenu(true) : setTool('select'))} /></>} />}
+          {!overlay && !menu && (
+            <TouchWalkControls
+              build={
+                <>
+                  <EraseButton />
+                  <BuildButton
+                    label={label}
+                    onOpen={() => (tool === 'select' ? setMenu(true) : setTool('select'))}
+                  />
+                </>
+              }
+            />
+          )}
         </>
       ) : (
         <div className="touch-dock">
@@ -179,8 +215,20 @@ function TouchLayout({ walking }: { walking: boolean }) {
       )}
       {!bare && <ControlsHelp />}
       {!walking && <DragMeasure />}
-      {bulkErase && !overlay && !menu && <div className={`touch-dock bulk-erase-dock${walking ? ' walking' : ''}`}><div className="panel"><EraseSelectionActions /></div></div>}
-      {menu && <BuildMenu tools={TOOLS.filter((t) => t.id !== 'erase')} walking={walking} onClose={closeMenu} />}
+      {bulkErase && !overlay && !menu && (
+        <div className={`touch-dock bulk-erase-dock${walking ? ' walking' : ''}`}>
+          <div className="panel">
+            <EraseSelectionActions />
+          </div>
+        </div>
+      )}
+      {menu && (
+        <BuildMenu
+          tools={TOOLS.filter((t) => t.id !== 'erase')}
+          walking={walking}
+          onClose={closeMenu}
+        />
+      )}
     </>
   );
 }
@@ -188,17 +236,43 @@ function TouchLayout({ walking }: { walking: boolean }) {
 /** 歩いているときの右上の丸い地図ボタン */
 function MapButton() {
   const setOverlay = useGame((s) => s.setOverlay);
-  const undo = useGame((s) => s.undo), redo = useGame((s) => s.redo);
-  const canUndo = useGame((s) => s.past.length > 0), canRedo = useGame((s) => s.future.length > 0);
+  const undo = useGame((s) => s.undo),
+    redo = useGame((s) => s.redo);
+  const canUndo = useGame((s) => s.past.length > 0),
+    canRedo = useGame((s) => s.future.length > 0);
   const holding = useGame((s) => s.tool !== 'select');
-  return (<>
-    {/* 道具を持っている間だけ、地図ボタンの左に小さなアイコンで取り消し・やり直し（画面の中央には出さない） */}
-    {holding && <div className="touch-history" role="group" aria-label="建築の取り消し・やり直し">
-      <button disabled={!canUndo} onClick={() => { aimActions.cancel(); undo(); }} aria-label="取り消し">{iconText("↶")}</button>
-      <button disabled={!canRedo} onClick={() => { aimActions.cancel(); redo(); }} aria-label="やり直し">{iconText("↷")}</button>
-    </div>}
-    <button className="touch-map" onClick={() => setOverlay('map')} aria-label="町の地図">{iconText("🗺️")}</button>
-  </>);
+  return (
+    <>
+      {/* 道具を持っている間だけ、地図ボタンの左に小さなアイコンで取り消し・やり直し（画面の中央には出さない） */}
+      {holding && (
+        <div className="touch-history" role="group" aria-label="建築の取り消し・やり直し">
+          <button
+            disabled={!canUndo}
+            onClick={() => {
+              aimActions.cancel();
+              undo();
+            }}
+            aria-label="取り消し"
+          >
+            {iconText('↶')}
+          </button>
+          <button
+            disabled={!canRedo}
+            onClick={() => {
+              aimActions.cancel();
+              redo();
+            }}
+            aria-label="やり直し"
+          >
+            {iconText('↷')}
+          </button>
+        </div>
+      )}
+      <button className="touch-map" onClick={() => setOverlay('map')} aria-label="町の地図">
+        {iconText('🗺️')}
+      </button>
+    </>
+  );
 }
 
 function WalkMenu() {
@@ -210,7 +284,14 @@ function WalkMenu() {
   return (
     <div className={`touch-hud walk-menu${open ? ' menu-open' : ''}`} ref={ref}>
       <div className="touch-hud-row">
-        <button className={`tool icon${open ? ' on' : ''}`} onClick={() => setOpen(!open)} aria-label="メニュー" aria-expanded={open}>{iconText("☰")}</button>
+        <button
+          className={`tool icon${open ? ' on' : ''}`}
+          onClick={() => setOpen(!open)}
+          aria-label="メニュー"
+          aria-expanded={open}
+        >
+          {iconText('☰')}
+        </button>
         <span className={`touch-cash plain${money < 0 ? ' minus' : ''}`}>{yen(money)}</span>
       </div>
       {!open && <GuideCard />}
@@ -223,7 +304,7 @@ function WalkMenu() {
 function TouchHud() {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
-  const holding=useGame(s=>s.tool!=='select');
+  const holding = useGame((s) => s.tool !== 'select');
   const undo = useGame((s) => s.undo);
   const redo = useGame((s) => s.redo);
   const canUndo = useGame((s) => s.past.length > 0);
@@ -234,11 +315,32 @@ function TouchHud() {
   return (
     <div className={`touch-hud walk-menu build-hud${open ? ' menu-open' : ''}`} ref={ref}>
       <div className="touch-hud-row">
-        <button className={`tool icon${open ? ' on' : ''}`} onClick={() => setOpen(!open)} aria-label="メニュー" aria-expanded={open}>{iconText("☰")}</button>
-        <span className={`touch-cash plain${money < 0 ? ' minus' : ''}`}>{yen(money)}</span>
-        <button className={`tool icon${holding?' history-label':''}`} disabled={!canUndo} onClick={undo} aria-label="取り消し">{iconText("↶")}{holding&&<span className="history-text"> 取り消す</span>}
+        <button
+          className={`tool icon${open ? ' on' : ''}`}
+          onClick={() => setOpen(!open)}
+          aria-label="メニュー"
+          aria-expanded={open}
+        >
+          {iconText('☰')}
         </button>
-        <button className={`tool icon${holding?' history-label':''}`} disabled={!canRedo} onClick={redo} aria-label="やり直し">{iconText("↷")}{holding&&<span className="history-text"> やり直す</span>}
+        <span className={`touch-cash plain${money < 0 ? ' minus' : ''}`}>{yen(money)}</span>
+        <button
+          className={`tool icon${holding ? ' history-label' : ''}`}
+          disabled={!canUndo}
+          onClick={undo}
+          aria-label="取り消し"
+        >
+          {iconText('↶')}
+          {holding && <span className="history-text"> 取り消す</span>}
+        </button>
+        <button
+          className={`tool icon${holding ? ' history-label' : ''}`}
+          disabled={!canRedo}
+          onClick={redo}
+          aria-label="やり直し"
+        >
+          {iconText('↷')}
+          {holding && <span className="history-text"> やり直す</span>}
         </button>
       </div>
       {!open && <GuideCard />}
@@ -251,8 +353,12 @@ function TouchHud() {
 function useCloseOutside(open: boolean, close: () => void, ref: React.RefObject<HTMLElement>) {
   useEffect(() => {
     if (!open) return;
-    const down = (e: PointerEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) close(); };
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
+    const down = (e: PointerEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) close();
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close();
+    };
     document.addEventListener('pointerdown', down);
     window.addEventListener('keydown', key);
     return () => {
@@ -273,7 +379,15 @@ function GameMenu({ walking, close }: { walking: boolean; close: () => void }) {
   const undo = useGame((s) => s.undo);
   const canUndo = useGame((s) => s.past.length > 0);
   const item = (icon: IconName, text: string, short: string, run: () => void, disabled = false) => (
-    <button key={text} className="walk-menu-item" disabled={disabled} onClick={() => { close(); run(); }}>
+    <button
+      key={text}
+      className="walk-menu-item"
+      disabled={disabled}
+      onClick={() => {
+        close();
+        run();
+      }}
+    >
       <IconLabel icon={icon} text={text} short={short} />
     </button>
   );
@@ -282,36 +396,63 @@ function GameMenu({ walking, close }: { walking: boolean; close: () => void }) {
   const [saving, setSaving] = useState(false);
   const section = (title: string, children: React.ReactNode, status?: React.ReactNode) => (
     <section className="menu-sec" aria-label={title}>
-      <div className="menu-head" aria-hidden="true">{title}</div>
+      <div className="menu-head" aria-hidden="true">
+        {title}
+      </div>
       {status}
       <div className="menu-items">{children}</div>
     </section>
   );
   return (
     <div className={`walk-menu-list game-menu${touch && saving ? ' saving' : ''}`}>
-      {section('町へ行く', <>
-        {touch && (walking ? item('hammer', '建築に戻る', '建築', () => setMode('build')) : item('walk', '歩いてみる', '歩く', () => setMode('walk')))}
-        {!(touch && walking) && item('map', '地図', '地図', show('map'))}
-        {touch && walking && item('eye', '視点を切り替え', '視点', () => walkActions.toggleView())}
-      </>)}
-      {section('かせぐ', <>
-        {item('briefcase', 'バイト', 'バイト', show('jobs'))}
-        {item('book', '建築の依頼', '依頼', show('quests'))}
-      </>)}
-      {section('家づくり', <>
-        {item('house', '設計図・階のコピー', '設計図', show('blueprints'))}
-        {item('crown', '家のランキング', '順位', show('ranking'))}
-        {walking && item('undo', '取り消し', '戻す', undo, !canUndo)}
-      </>, touch && <div className="walk-menu-status"><BuildChip /></div>)}
-      {section('わたし', <>
-        {item('camera', '写真を撮る', '写真', () => usePhoto.getState().set({ on: true }))}
-        {item('shirt', 'クローゼット', '服', show('closet'))}
-        {item('face', '見た目を変える', '見た目', show('looks-edit'))}
-      </>)}
-      {section('設定・セーブ', <>
-        {item('settings', '操作設定', '設定', show('controls'))}
-        <SaveMenu onOpenChange={setSaving} />
-      </>)}
+      {section(
+        '町へ行く',
+        <>
+          {touch &&
+            (walking
+              ? item('hammer', '建築に戻る', '建築', () => setMode('build'))
+              : item('walk', '歩いてみる', '歩く', () => setMode('walk')))}
+          {!(touch && walking) && item('map', '地図', '地図', show('map'))}
+          {touch &&
+            walking &&
+            item('eye', '視点を切り替え', '視点', () => walkActions.toggleView())}
+        </>,
+      )}
+      {section(
+        'かせぐ',
+        <>
+          {item('briefcase', 'バイト', 'バイト', show('jobs'))}
+          {item('book', '建築の依頼', '依頼', show('quests'))}
+        </>,
+      )}
+      {section(
+        '家づくり',
+        <>
+          {item('house', '設計図・階のコピー', '設計図', show('blueprints'))}
+          {item('crown', '家のランキング', '順位', show('ranking'))}
+          {walking && item('undo', '取り消し', '戻す', undo, !canUndo)}
+        </>,
+        touch && (
+          <div className="walk-menu-status">
+            <BuildChip />
+          </div>
+        ),
+      )}
+      {section(
+        'わたし',
+        <>
+          {item('camera', '写真を撮る', '写真', () => usePhoto.getState().set({ on: true }))}
+          {item('shirt', 'クローゼット', '服', show('closet'))}
+          {item('face', '見た目を変える', '見た目', show('looks-edit'))}
+        </>,
+      )}
+      {section(
+        '設定・セーブ',
+        <>
+          {item('settings', '操作設定', '設定', show('controls'))}
+          <SaveMenu onOpenChange={setSaving} />
+        </>,
+      )}
     </div>
   );
 }
@@ -331,16 +472,25 @@ function useNoPageZoom(touch: boolean) {
 }
 
 /** 上のバー（折り返すと高さが変わる）の下端を CSS 変数にして、その下に他の表示を並べる */
-function useTopBarHeight(app: React.RefObject<HTMLDivElement>, touch: boolean, walking: boolean, driving: boolean) {
+function useTopBarHeight(
+  app: React.RefObject<HTMLDivElement>,
+  touch: boolean,
+  walking: boolean,
+  driving: boolean,
+) {
   useEffect(() => {
     const root = app.current;
     const bars = root ? [...root.querySelectorAll('.topbar, .touch-hud-row')] : [];
     if (!root || bars.length === 0) return;
     const update = () => {
       const top = root.getBoundingClientRect().top;
-      const bottom = (sel: string) => Math.ceil((root.querySelector(sel)?.getBoundingClientRect().bottom ?? top) - top);
+      const bottom = (sel: string) =>
+        Math.ceil((root.querySelector(sel)?.getBoundingClientRect().bottom ?? top) - top);
       root.style.setProperty('--top-h', `${bottom('.topbar')}px`);
-      root.style.setProperty('--hud-top', `${Math.max(bottom('.topbar'), ...Array.from(root.querySelectorAll('.touch-hud-row'), b => Math.ceil(b.getBoundingClientRect().bottom - top)))}px`);
+      root.style.setProperty(
+        '--hud-top',
+        `${Math.max(bottom('.topbar'), ...Array.from(root.querySelectorAll('.touch-hud-row'), (b) => Math.ceil(b.getBoundingClientRect().bottom - top)))}px`,
+      );
     };
     update();
     const ro = new ResizeObserver(update);
@@ -362,7 +512,9 @@ function ModeButton() {
       onClick={(e) => {
         e.currentTarget.blur(); // Space（ジャンプ）でボタンが押し直されないように
         setMode(mode === 'walk' ? 'build' : 'walk');
-      }} title="Tab キーでも切り替えられます">
+      }}
+      title="Tab キーでも切り替えられます"
+    >
       {mode === 'walk' ? '建築に戻る' : '歩いてみる'}
       <span className="kbd-hint">（Tab）</span>
     </button>
@@ -371,7 +523,11 @@ function ModeButton() {
 
 /** PC の工事中・設計変更ありの表示。上のバーには入れず、右の列（ガイドの上）に出す */
 function BuildStatus() {
-  return <div className="build-status"><BuildChip /></div>;
+  return (
+    <div className="build-status">
+      <BuildChip />
+    </div>
+  );
 }
 
 /** PC の上のバー（1本）：左に所持金、中央にモードの切り替えと道具、右に「メニュー ▾」 */
@@ -391,41 +547,76 @@ function TopBar({ walking }: { walking: boolean }) {
       <MoneyStatus />
       <div className="topbar-center">
         <ModeButton />
-        {!walking && <>
-          <div className="tools tool-list">
-            <button className={`tool${tool === 'select' ? ' on' : ''}`} onClick={() => { useGame.getState().select(null); setTool('select'); }} title="1 / Esc">視点操作</button>
-            {TOOLS.map((t) => (
+        {!walking && (
+          <>
+            <div className="tools tool-list">
               <button
-                key={t.id}
-                className={`tool${tool === t.id ? ' on' : ''}`}
-                onClick={(e) => {
-                  e.currentTarget.blur(); // Space（ジャンプ）でボタンが押し直されないように
-                  setTool(tool === t.id ? 'select' : t.id); // もう一度押すと手ぶらに戻る
+                className={`tool${tool === 'select' ? ' on' : ''}`}
+                onClick={() => {
+                  useGame.getState().select(null);
+                  setTool('select');
                 }}
-                title={`ショートカット：${t.key}`}
+                title="1 / Esc"
               >
-                <kbd className="key">{t.key}</kbd>
-                {t.label}
+                視点操作
               </button>
-            ))}
-          </div>
-          <div className="tools history">
-            <button className="tool" disabled={!canUndo} aria-label="取り消し" onClick={(e) => {
-                e.currentTarget.blur();
-                undo();
-              }} title="Ctrl+Z">{iconText("↶")}
-            </button>
-            <button className="tool" disabled={!canRedo} aria-label="やり直し" onClick={(e) => {
-                e.currentTarget.blur();
-                redo();
-              }} title="Ctrl+Y">{iconText("↷")}
-            </button>
-          </div>
-        </>}
+              {TOOLS.map((t) => (
+                <button
+                  key={t.id}
+                  className={`tool${tool === t.id ? ' on' : ''}`}
+                  onClick={(e) => {
+                    e.currentTarget.blur(); // Space（ジャンプ）でボタンが押し直されないように
+                    setTool(tool === t.id ? 'select' : t.id); // もう一度押すと手ぶらに戻る
+                  }}
+                  title={`ショートカット：${t.key}`}
+                >
+                  <kbd className="key">{t.key}</kbd>
+                  {t.label}
+                </button>
+              ))}
+            </div>
+            <div className="tools history">
+              <button
+                className="tool"
+                disabled={!canUndo}
+                aria-label="取り消し"
+                onClick={(e) => {
+                  e.currentTarget.blur();
+                  undo();
+                }}
+                title="Ctrl+Z"
+              >
+                {iconText('↶')}
+              </button>
+              <button
+                className="tool"
+                disabled={!canRedo}
+                aria-label="やり直し"
+                onClick={(e) => {
+                  e.currentTarget.blur();
+                  redo();
+                }}
+                title="Ctrl+Y"
+              >
+                {iconText('↷')}
+              </button>
+            </div>
+          </>
+        )}
       </div>
       <div className="topbar-right" ref={menuRef}>
-        <button className={`tool menu-button${open ? ' on' : ''}`} aria-label="メニュー" aria-expanded={open} onClick={(e) => { e.currentTarget.blur(); setOpen(!open); }}>
-          {iconText("☰")}<span aria-hidden="true"> メニュー</span>{iconText(" ▾")}
+        <button
+          className={`tool menu-button${open ? ' on' : ''}`}
+          aria-label="メニュー"
+          aria-expanded={open}
+          onClick={(e) => {
+            e.currentTarget.blur();
+            setOpen(!open);
+          }}
+        >
+          {iconText('☰')}
+          <span aria-hidden="true"> メニュー</span>
+          {iconText(' ▾')}
         </button>
         {open && <GameMenu walking={walking} close={close} />}
       </div>
@@ -435,7 +626,10 @@ function TopBar({ walking }: { walking: boolean }) {
 
 function SaveMenu({ onOpenChange }: { onOpenChange?: (open: boolean) => void }) {
   const [open, setOpenState] = useState(false);
-  const setOpen = (v: boolean) => { setOpenState(v); onOpenChange?.(v); };
+  const setOpen = (v: boolean) => {
+    setOpenState(v);
+    onOpenChange?.(v);
+  };
   const [confirmClear, setConfirmClear] = useState(false);
   const [, refresh] = useState(0);
   const house = useGame((s) => s.house);
@@ -454,10 +648,13 @@ function SaveMenu({ onOpenChange }: { onOpenChange?: (open: boolean) => void }) 
           setConfirmClear(false);
         }}
       >
-        <IconLabel icon="save" text="セーブ / ロード" short="セーブ" /></button>
+        <IconLabel icon="save" text="セーブ / ロード" short="セーブ" />
+      </button>
       {open && (
         <div className="save-menu">
-          <p className="info">自動セーブされています。別の家を残したいときはスロットに保存します。</p>
+          <p className="info">
+            自動セーブされています。別の家を残したいときはスロットに保存します。
+          </p>
           {slotInfos().map(({ slot, savedAt }) => (
             <div key={slot} className="slot">
               <span>
@@ -467,7 +664,11 @@ function SaveMenu({ onOpenChange }: { onOpenChange?: (open: boolean) => void }) 
               <button
                 className="btn small"
                 onClick={() => {
-                  notify(saveSlot(slot, house) ? `スロット${slot}に保存しました` : '保存できませんでした');
+                  notify(
+                    saveSlot(slot, house)
+                      ? `スロット${slot}に保存しました`
+                      : '保存できませんでした',
+                  );
                   refresh((n) => n + 1);
                 }}
               >
@@ -514,10 +715,27 @@ function SaveMenu({ onOpenChange }: { onOpenChange?: (open: boolean) => void }) 
             </button>
           </div>
           <div className="row">
-            <button className="btn" onClick={downloadBackup} title="バックアップ（ファイルに書き出す）"><IconLabel icon="save" text="バックアップ" short="書き出し" /></button>
-            <button className="btn" disabled={busy} onClick={() => void leaveWorld()} title="保存して開始画面へ"><IconLabel icon="left" text="保存して開始画面へ" short="開始画面" /></button>
+            <button
+              className="btn"
+              onClick={downloadBackup}
+              title="バックアップ（ファイルに書き出す）"
+            >
+              <IconLabel icon="save" text="バックアップ" short="書き出し" />
+            </button>
+            <button
+              className="btn"
+              disabled={busy}
+              onClick={() => void leaveWorld()}
+              title="保存して開始画面へ"
+            >
+              <IconLabel icon="left" text="保存して開始画面へ" short="開始画面" />
+            </button>
           </div>
-          {sessionMessage && <p className="info" role="status">{sessionMessage}</p>}
+          {sessionMessage && (
+            <p className="info" role="status">
+              {sessionMessage}
+            </p>
+          )}
           <VersionStatus />
         </div>
       )}
@@ -533,11 +751,26 @@ function ControlsHelp() {
   let text: string;
   if (tool === 'erase' && !walking) {
     // 削除は1つずつ（範囲では消さない）
-    text = touch ? 'タップ：1つ消す　なぞる：回す　2本指：移動・ズーム' : 'クリック：1つ消す　右ドラッグ：回転';
+    text = touch
+      ? 'タップ：1つ消す　なぞる：回す　2本指：移動・ズーム'
+      : 'クリック：1つ消す　右ドラッグ：回転';
   } else if (touch) {
-    const place = tool === 'erase' ? 'タップ：消す' : tool === 'floor' || tool === 'roof' || tool === 'wall' ? 'なぞる：置く' : 'タップ：置く';
-    if (walking) text = tool === 'select' ? 'スティック：歩く（端まで倒すと走る）　なぞる：見回す' : `${place}　${['floor', 'roof', 'wall'].includes(tool) ? '2本指：見回す' : 'なぞる：見回す'}`;
-    else text = building || tool === 'erase' ? `${place}　2本指：移動・ズーム` : 'タップ：選ぶ　なぞる：回す　2本指：移動・ズーム';
+    const place =
+      tool === 'erase'
+        ? 'タップ：消す'
+        : tool === 'floor' || tool === 'roof' || tool === 'wall'
+          ? 'なぞる：置く'
+          : 'タップ：置く';
+    if (walking)
+      text =
+        tool === 'select'
+          ? 'スティック：歩く（端まで倒すと走る）　なぞる：見回す'
+          : `${place}　${['floor', 'roof', 'wall'].includes(tool) ? '2本指：見回す' : 'なぞる：見回す'}`;
+    else
+      text =
+        building || tool === 'erase'
+          ? `${place}　2本指：移動・ズーム`
+          : 'タップ：選ぶ　なぞる：回す　2本指：移動・ズーム';
   } else if (walking) {
     text =
       tool === 'select'
@@ -545,7 +778,9 @@ function ControlsHelp() {
         : `左クリック：${tool === 'erase' ? '消す' : '置く'}　右ドラッグ：見回す　WASD：歩く　1 / Esc：手ぶらに戻る`;
   } else {
     text = `WASD / 矢印：移動　Q / E：回る　${
-      building ? '右ドラッグ：回転　中ドラッグ / Shift+右ドラッグ：移動' : '左ドラッグ：回転　右ドラッグ：移動'
+      building
+        ? '右ドラッグ：回転　中ドラッグ / Shift+右ドラッグ：移動'
+        : '左ドラッグ：回転　右ドラッグ：移動'
     }　ホイール：ズーム`;
   }
   // スマホでは画面が狭いので、道具やモードを変えたときだけ少しの間出して消す
@@ -598,7 +833,12 @@ function useKeyboard() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement;
-      if (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA') return;
+      if (
+        target.tagName === 'INPUT' ||
+        target.tagName === 'SELECT' ||
+        target.tagName === 'TEXTAREA'
+      )
+        return;
       const s = useGame.getState();
       // 不動産屋・カジノを開いている間はゲームのキー操作を止める（Esc で閉じるのはメニュー側）
       if (s.overlay) return;
@@ -622,14 +862,22 @@ function useKeyboard() {
         return;
       }
       if (ctrl) return;
-      if (e.code === 'KeyB' && walking) { e.preventDefault();s.setOverlay('inventory');return; }
+      if (e.code === 'KeyB' && walking) {
+        e.preventDefault();
+        s.setOverlay('inventory');
+        return;
+      }
       if (e.code === 'KeyM') {
         s.setOverlay('map');
         return;
       }
       const digit = /^(?:Digit|Numpad)([1-9])$/.exec(e.code);
       if (digit) {
-        if (digit[1] === '1') { s.select(null); s.setTool('select'); return; }
+        if (digit[1] === '1') {
+          s.select(null);
+          s.setTool('select');
+          return;
+        }
         const t = TOOLS.find((x) => x.key === digit[1]);
         // 持っているツールの数字をもう一度押すと手ぶら（選択）に戻る
         if (t) s.setTool(walking ? t.id : t.id === s.tool ? 'select' : t.id);
@@ -666,7 +914,8 @@ function useKeyboard() {
           s.setDefaults({ furnitureRotation: (s.defaults.furnitureRotation + 90) % 360 });
         } else if (sel?.kind === 'furniture') {
           const f = s.house.furniture.find((p) => p.id === sel.id);
-          if (f && !f.wallMount) patchPart('furniture', f.id, { rotation: (f.rotation + 90) % 360 });
+          if (f && !f.wallMount)
+            patchPart('furniture', f.id, { rotation: (f.rotation + 90) % 360 });
         } else if (sel?.kind === 'stair') {
           const st = s.house.stairs.find((p) => p.id === sel.id);
           if (st) {
@@ -698,4 +947,3 @@ function useKeyboard() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 }
-

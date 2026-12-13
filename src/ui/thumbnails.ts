@@ -132,22 +132,46 @@ export function furnitureThumb(def: FurnitureDef, px = 96): string {
   const { c, g } = makeCanvas(px);
   const K = 0.42; // 奥行きを右上へずらす量
   const proj = (x: number, y: number, z: number) => [x - z * K, y - z * K] as const; // +Z が手前
-  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  let minX = Infinity,
+    maxX = -Infinity,
+    minY = Infinity,
+    maxY = -Infinity;
   for (const p of def.parts) {
-    for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
-      const [X, Y] = proj(p.pos[0] + (sx * p.size[0]) / 2, p.pos[1] + (sy * p.size[1]) / 2, p.pos[2] + (sz * p.size[2]) / 2);
-      minX = Math.min(minX, X); maxX = Math.max(maxX, X); minY = Math.min(minY, Y); maxY = Math.max(maxY, Y);
-    }
+    for (const sx of [-1, 1])
+      for (const sy of [-1, 1])
+        for (const sz of [-1, 1]) {
+          const [X, Y] = proj(
+            p.pos[0] + (sx * p.size[0]) / 2,
+            p.pos[1] + (sy * p.size[1]) / 2,
+            p.pos[2] + (sz * p.size[2]) / 2,
+          );
+          minX = Math.min(minX, X);
+          maxX = Math.max(maxX, X);
+          minY = Math.min(minY, Y);
+          maxY = Math.max(maxY, Y);
+        }
   }
   const scale = (px * 0.86) / Math.max(maxX - minX, maxY - minY, 0.01);
-  const ox = px / 2 - ((minX + maxX) / 2) * scale, oy = px / 2 + ((minY + maxY) / 2) * scale;
-  const pt = (x: number, y: number, z: number) => { const [X, Y] = proj(x, y, z); return [ox + X * scale, oy - Y * scale] as const; };
+  const ox = px / 2 - ((minX + maxX) / 2) * scale,
+    oy = px / 2 + ((minY + maxY) / 2) * scale;
+  const pt = (x: number, y: number, z: number) => {
+    const [X, Y] = proj(x, y, z);
+    return [ox + X * scale, oy - Y * scale] as const;
+  };
   const poly = (pts: (readonly [number, number])[], fill: string) => {
-    g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath();
-    g.fillStyle = fill; g.fill(); g.strokeStyle = 'rgba(41,57,47,0.55)'; g.lineWidth = Math.max(0.6, px / 120); g.stroke();
+    g.beginPath();
+    pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+    g.closePath();
+    g.fillStyle = fill;
+    g.fill();
+    g.strokeStyle = 'rgba(41,57,47,0.55)';
+    g.lineWidth = Math.max(0.6, px / 120);
+    g.stroke();
   };
   // 奥（z が小さい）・下の部品から描く
-  const parts = [...def.parts].sort((a, b) => (a.pos[2] + a.size[2] / 2) - (b.pos[2] + b.size[2] / 2) || a.pos[1] - b.pos[1]);
+  const parts = [...def.parts].sort(
+    (a, b) => a.pos[2] + a.size[2] / 2 - (b.pos[2] + b.size[2] / 2) || a.pos[1] - b.pos[1],
+  );
   for (const p of parts) {
     const base = p.glow ? '#ffe7b0' : p.paint === 'main' ? color : PAINT[p.paint].color;
     const [x0, x1] = [p.pos[0] - p.size[0] / 2, p.pos[0] + p.size[0] / 2];
@@ -157,9 +181,15 @@ export function furnitureThumb(def: FurnitureDef, px = 96): string {
       const [cx, cy] = pt(p.pos[0], p.pos[1], p.pos[2]);
       const r = (Math.max(p.size[0], p.size[1]) / 2) * scale;
       const grad = g.createRadialGradient(cx - r * 0.35, cy - r * 0.35, r * 0.1, cx, cy, r);
-      grad.addColorStop(0, shadeHex(base, 0.35)); grad.addColorStop(1, shadeHex(base, -0.2));
-      g.beginPath(); g.arc(cx, cy, Math.max(r, 0.5), 0, Math.PI * 2); g.fillStyle = grad; g.fill();
-      g.strokeStyle = 'rgba(41,57,47,0.55)'; g.lineWidth = Math.max(0.6, px / 120); g.stroke();
+      grad.addColorStop(0, shadeHex(base, 0.35));
+      grad.addColorStop(1, shadeHex(base, -0.2));
+      g.beginPath();
+      g.arc(cx, cy, Math.max(r, 0.5), 0, Math.PI * 2);
+      g.fillStyle = grad;
+      g.fill();
+      g.strokeStyle = 'rgba(41,57,47,0.55)';
+      g.lineWidth = Math.max(0.6, px / 120);
+      g.stroke();
       continue;
     }
     poly([pt(x0, y1, z1), pt(x1, y1, z1), pt(x1, y1, z0), pt(x0, y1, z0)], shadeHex(base, 0.25)); // 上

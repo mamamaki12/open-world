@@ -24,7 +24,13 @@ export function useClimate(): Climate {
     if (hour === null && weather === null) return real;
     const h = hour ?? real.hour;
     const sun = Math.sin(((h - 6) / 24) * Math.PI * 2);
-    return { ...real, hour: h, sun, night: Math.min(1, Math.max(0, (0.15 - sun) / 0.3)), weather: weather ?? real.weather };
+    return {
+      ...real,
+      hour: h,
+      sun,
+      night: Math.min(1, Math.max(0, (0.15 - sun) / 0.3)),
+      weather: weather ?? real.weather,
+    };
   }, [real, hour, weather]);
 }
 
@@ -34,7 +40,13 @@ function useRealClimate(): Climate {
     // 再描画はゲーム内10分（実10秒）ごと、または天気・季節が変わったときだけ
     const id = setInterval(() => {
       const n = climateAt(now());
-      setC((o) => (Math.floor(o.hour * 6) === Math.floor(n.hour * 6) && o.weather === n.weather && o.season === n.season ? o : n));
+      setC((o) =>
+        Math.floor(o.hour * 6) === Math.floor(n.hour * 6) &&
+        o.weather === n.weather &&
+        o.season === n.season
+          ? o
+          : n,
+      );
     }, 1000);
     return () => clearInterval(id);
   }, []);
@@ -47,7 +59,15 @@ const GREY = new THREE.Color('#9aa3ad');
 const WHITE = new THREE.Color('#ffffff');
 const WINDOW_GLOW = new THREE.Color('#ffc978');
 
-export function ClimateLights({ center, shadowSize, precipitation = 1 }: { center: [number, number, number]; shadowSize: number; precipitation?: number }) {
+export function ClimateLights({
+  center,
+  shadowSize,
+  precipitation = 1,
+}: {
+  center: [number, number, number];
+  shadowSize: number;
+  precipitation?: number;
+}) {
   const c = useClimate();
   const scene = useThree((s) => s.scene);
   const fog = useMemo(() => new THREE.Fog('#dfeaff', 900, 2000), []);
@@ -63,7 +83,11 @@ export function ClimateLights({ center, shadowSize, precipitation = 1 }: { cente
   // 太陽は東から昇って西へ沈む。夜は月（弱い青い光）として反対側に
   const angle = ((c.hour - 6) / 24) * Math.PI * 2;
   const up = Math.abs(Math.sin(angle));
-  const sunPos: [number, number, number] = [center[0] + Math.cos(angle) * 30 * (c.sun >= 0 ? 1 : -1), 6 + up * 24, center[2] + 12];
+  const sunPos: [number, number, number] = [
+    center[0] + Math.cos(angle) * 30 * (c.sun >= 0 ? 1 : -1),
+    6 + up * 24,
+    center[2] + 12,
+  ];
   const skySun: [number, number, number] = [Math.cos(angle) * 100, Math.sin(angle) * 100, 40];
 
   useEffect(() => {
@@ -80,7 +104,9 @@ export function ClimateLights({ center, shadowSize, precipitation = 1 }: { cente
     else if (c.season === 'summer') grass.color.set('#f2ffe8');
     else grass.color.copy(WHITE);
     scene.environmentIntensity = 0.12 + 0.88 * lit;
-    const fogColor = DAY_SKY.clone().lerp(GREY, wet ? 0.6 : c.weather === 'cloudy' ? 0.3 : 0).lerp(NIGHT_SKY, k);
+    const fogColor = DAY_SKY.clone()
+      .lerp(GREY, wet ? 0.6 : c.weather === 'cloudy' ? 0.3 : 0)
+      .lerp(NIGHT_SKY, k);
     // 霧は付けたり外したりしない（外すと全部の材質のシェーダーを作り直して重くなる）。晴れの日は遠くへ追いやる
     fog.color.copy(fogColor);
     fog.near = wet ? 25 : c.weather === 'cloudy' ? 60 : 900;
@@ -98,7 +124,10 @@ export function ClimateLights({ center, shadowSize, precipitation = 1 }: { cente
         mieDirectionalG={0.85}
       />
       {c.night > 0.5 && <NightDome />}
-      <hemisphereLight ref={hemiRef} args={[c.night > 0.5 ? '#5a6a99' : '#dfeaff', '#bdb6a6', 0.15 + 0.4 * lit]} />
+      <hemisphereLight
+        ref={hemiRef}
+        args={[c.night > 0.5 ? '#5a6a99' : '#dfeaff', '#bdb6a6', 0.15 + 0.4 * lit]}
+      />
       <directionalLight
         ref={sunRef}
         position={sunPos}
@@ -117,7 +146,9 @@ export function ClimateLights({ center, shadowSize, precipitation = 1 }: { cente
       >
         <object3D attach="target" position={center} />
       </directionalLight>
-      {(c.weather === 'rain' || c.weather === 'snow') && <Precipitation snow={c.weather === 'snow'} amount={precipitation} />}
+      {(c.weather === 'rain' || c.weather === 'snow') && (
+        <Precipitation snow={c.weather === 'snow'} amount={precipitation} />
+      )}
     </>
   );
 }
@@ -129,7 +160,10 @@ function NightDome() {
     for (let i = 0; i < 600; i++) {
       const u = Math.random() * Math.PI * 2;
       const v = Math.random() * 0.45 * Math.PI;
-      p.set([Math.cos(u) * Math.cos(v) * 600, Math.sin(v) * 600 + 20, Math.sin(u) * Math.cos(v) * 600], i * 3);
+      p.set(
+        [Math.cos(u) * Math.cos(v) * 600, Math.sin(v) * 600 + 20, Math.sin(u) * Math.cos(v) * 600],
+        i * 3,
+      );
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(p, 3));
@@ -158,13 +192,19 @@ const COVER_UP = 30;
 const COVER_FAR = 80;
 
 /** 屋根や車の下では雨・雪の粒を描かない（上から見た深度で判定する）。 */
-function shelterShader(mat: THREE.Material, cover: { tex: THREE.Texture; cam: THREE.OrthographicCamera }) {
+function shelterShader(
+  mat: THREE.Material,
+  cover: { tex: THREE.Texture; cam: THREE.OrthographicCamera },
+) {
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.coverTex = { value: cover.tex };
     sh.uniforms.coverCam = { value: cover.cam.position };
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vCoverWorld;')
-      .replace('#include <project_vertex>', '#include <project_vertex>\nvCoverWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      .replace(
+        '#include <project_vertex>',
+        '#include <project_vertex>\nvCoverWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+      );
     sh.fragmentShader = sh.fragmentShader
       .replace(
         '#include <common>',
@@ -198,7 +238,9 @@ function Precipitation({ snow, amount }: { snow: boolean; amount: number }) {
   const geo = useMemo(() => {
     const p = new Float32Array(DROPS * per * 3);
     for (let i = 0; i < DROPS; i++) {
-      const x = (Math.random() - 0.5) * BOX, y = (Math.random() - 0.5) * BOX, z = (Math.random() - 0.5) * BOX;
+      const x = (Math.random() - 0.5) * BOX,
+        y = (Math.random() - 0.5) * BOX,
+        z = (Math.random() - 0.5) * BOX;
       for (let k = 0; k < per; k++) p.set([x + k * 0.05, y + k * STREAK, z], (i * per + k) * 3);
     }
     const g = new THREE.BufferGeometry();
@@ -212,13 +254,37 @@ function Precipitation({ snow, amount }: { snow: boolean; amount: number }) {
     const h = BOX / 2;
     const cam = new THREE.OrthographicCamera(-h, h, h, -h, 0, COVER_FAR);
     cam.rotation.x = -Math.PI / 2;
-    return { target, cam, tex: target.depthTexture as THREE.Texture, blank: new THREE.MeshBasicMaterial({ colorWrite: false }) };
+    return {
+      target,
+      cam,
+      tex: target.depthTexture as THREE.Texture,
+      blank: new THREE.MeshBasicMaterial({ colorWrite: false }),
+    };
   }, []);
-  useEffect(() => () => { cover.target.dispose(); cover.blank.dispose(); }, [cover]);
+  useEffect(
+    () => () => {
+      cover.target.dispose();
+      cover.blank.dispose();
+    },
+    [cover],
+  );
   const mat = useMemo(() => {
     const m = snow
-      ? new THREE.PointsMaterial({ color: '#ffffff', map: flake(), alphaTest: 0.3, size: 0.14, transparent: true, opacity: 0.95, depthWrite: false })
-      : new THREE.LineBasicMaterial({ color: '#c4d2e0', transparent: true, opacity: 0.35, depthWrite: false });
+      ? new THREE.PointsMaterial({
+          color: '#ffffff',
+          map: flake(),
+          alphaTest: 0.3,
+          size: 0.14,
+          transparent: true,
+          opacity: 0.95,
+          depthWrite: false,
+        })
+      : new THREE.LineBasicMaterial({
+          color: '#c4d2e0',
+          transparent: true,
+          opacity: 0.35,
+          depthWrite: false,
+        });
     shelterShader(m, cover);
     return m;
   }, [snow, cover]);
@@ -233,7 +299,10 @@ function Precipitation({ snow, amount }: { snow: boolean; amount: number }) {
     if (frame.current++ % coverEvery === 0) {
       cover.cam.position.set(camera.position.x, camera.position.y + COVER_UP, camera.position.z);
       cover.cam.updateMatrixWorld();
-      const prevTarget = gl.getRenderTarget(), prevOverride = scene.overrideMaterial, prevShadow = gl.shadowMap.autoUpdate, prevFog = scene.fog;
+      const prevTarget = gl.getRenderTarget(),
+        prevOverride = scene.overrideMaterial,
+        prevShadow = gl.shadowMap.autoUpdate,
+        prevFog = scene.fog;
       obj.visible = false;
       scene.overrideMaterial = cover.blank;
       gl.shadowMap.autoUpdate = false;

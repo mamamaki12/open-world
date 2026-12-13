@@ -16,7 +16,9 @@ describe('土地代のにぎわい係数', () => {
     expect(shop).toBeGreaterThan(house * 3);
   });
   it('町の区画ごとに係数が 0.8〜1.6 に収まり、ばらつく', () => {
-    const fs = [...plotsOf('rural'), ...plotsOf('city')].map((p) => densityFactor(neighborScore(p, FIXED_BUILDINGS)));
+    const fs = [...plotsOf('rural'), ...plotsOf('city')].map((p) =>
+      densityFactor(neighborScore(p, FIXED_BUILDINGS)),
+    );
     expect(Math.min(...fs)).toBeGreaterThanOrEqual(0.8);
     expect(Math.max(...fs)).toBeLessThanOrEqual(1.6);
     expect(new Set(fs).size).toBeGreaterThan(1);

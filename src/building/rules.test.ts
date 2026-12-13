@@ -22,13 +22,30 @@ import { GRID, MAX_LEVEL, wallTopY } from './dimensions';
 
 const finish = { material: 'siding', color: '#ffffff' };
 const wall = (id: string, x0: number, z0: number, x1: number, z1: number, level = 0): WallPart => ({
-  id, level, x0, z0, x1, z1, exterior: finish, interior: finish,
+  id,
+  level,
+  x0,
+  z0,
+  x1,
+  z1,
+  exterior: finish,
+  interior: finish,
 });
 
 describe('壁', () => {
   it('ドラッグを縦か横の線にそろえる', () => {
-    expect(axisAlignedSegment({ x: 1, z: 1 }, { x: 5, z: 2 })).toEqual({ x0: 1, z0: 1, x1: 5, z1: 1 });
-    expect(axisAlignedSegment({ x: 1, z: 1 }, { x: 2, z: 6 })).toEqual({ x0: 1, z0: 1, x1: 1, z1: 6 });
+    expect(axisAlignedSegment({ x: 1, z: 1 }, { x: 5, z: 2 })).toEqual({
+      x0: 1,
+      z0: 1,
+      x1: 5,
+      z1: 1,
+    });
+    expect(axisAlignedSegment({ x: 1, z: 1 }, { x: 2, z: 6 })).toEqual({
+      x0: 1,
+      z0: 1,
+      x1: 1,
+      z1: 6,
+    });
   });
 
   it('同じ線上で重なる壁は置けないが、別の階なら置ける', () => {
@@ -51,8 +68,18 @@ describe('壁', () => {
   });
 
   it('壁で囲まれた部屋は、床が壁の外まではみ出していても外壁を外に向ける', () => {
-    const walls = [wall('n', 2, 2, 6, 2), wall('e', 6, 2, 6, 6), wall('s', 6, 6, 2, 6), wall('w', 2, 6, 2, 2), wall('p', 4, 2, 4, 6)];
-    const h: House = { ...emptyHouse(), walls, floors: [{ id: 'f', level: 0, x0: 0, z0: 0, x1: 10, z1: 10, finish }] };
+    const walls = [
+      wall('n', 2, 2, 6, 2),
+      wall('e', 6, 2, 6, 6),
+      wall('s', 6, 6, 2, 6),
+      wall('w', 2, 6, 2, 2),
+      wall('p', 4, 2, 4, 6),
+    ];
+    const h: House = {
+      ...emptyHouse(),
+      walls,
+      floors: [{ id: 'f', level: 0, x0: 0, z0: 0, x1: 10, z1: 10, finish }],
+    };
     // (2,2)→(6,2) の左側（+z）が部屋
     expect(wallOutsideSide(h, walls[0])).toBe(-1);
     expect(wallOutsideSide(h, walls[1])).not.toBe(0);
@@ -63,7 +90,12 @@ describe('壁', () => {
   });
 
   it('床がなくても、壁で囲まれていれば内側を室内とする', () => {
-    const walls = [wall('n', 0, 0, 4, 0), wall('e', 4, 0, 4, 4), wall('s', 4, 4, 0, 4), wall('w', 0, 4, 0, 0)];
+    const walls = [
+      wall('n', 0, 0, 4, 0),
+      wall('e', 4, 0, 4, 4),
+      wall('s', 4, 4, 0, 4),
+      wall('w', 0, 4, 0, 0),
+    ];
     const h: House = { ...emptyHouse(), walls };
     expect(wallOutsideSide(h, walls[0])).toBe(-1);
     expect(wallOutsideSide({ ...emptyHouse(), walls: walls.slice(0, 3) }, walls[0])).toBe(2);
@@ -78,7 +110,17 @@ describe('窓・ドア', () => {
     expect(canPlaceOpening(h, 'a', 'sliding', 0.5)).not.toBeNull();
     const withOne: House = {
       ...h,
-      openings: [{ id: 'o', wallId: 'a', kind: 'window', type: 'sliding', offset: 1.0, sashColor: '', panelColor: '' }],
+      openings: [
+        {
+          id: 'o',
+          wallId: 'a',
+          kind: 'window',
+          type: 'sliding',
+          offset: 1.0,
+          sashColor: '',
+          panelColor: '',
+        },
+      ],
     };
     expect(canPlaceOpening(withOne, 'a', 'casement', 1.3)).not.toBeNull();
     expect(canPlaceOpening(withOne, 'a', 'casement', 3.0)).toBeNull();
@@ -92,7 +134,17 @@ describe('窓・ドア', () => {
   it('壁を消すと、その壁の窓・ドアも消える', () => {
     const withOne: House = {
       ...h,
-      openings: [{ id: 'o', wallId: 'a', kind: 'window', type: 'sliding', offset: 1.82, sashColor: '', panelColor: '' }],
+      openings: [
+        {
+          id: 'o',
+          wallId: 'a',
+          kind: 'window',
+          type: 'sliding',
+          offset: 1.82,
+          sashColor: '',
+          panelColor: '',
+        },
+      ],
     };
     const next = removePart(withOne, { kind: 'wall', id: 'a' });
     expect(next.walls).toHaveLength(0);
@@ -102,7 +154,10 @@ describe('窓・ドア', () => {
 
 describe('床・階段', () => {
   it('同じ階で重なる床は置けない', () => {
-    const h: House = { ...emptyHouse(), floors: [{ id: 'f', level: 0, x0: 0, z0: 0, x1: 4, z1: 4, finish }] };
+    const h: House = {
+      ...emptyHouse(),
+      floors: [{ id: 'f', level: 0, x0: 0, z0: 0, x1: 4, z1: 4, finish }],
+    };
     expect(canPlaceFloor(h, 0, { x0: 3, z0: 3, x1: 6, z1: 6 })).not.toBeNull();
     expect(canPlaceFloor(h, 0, { x0: 4, z0: 0, x1: 6, z1: 4 })).toBeNull();
     // 別の階なら重なってもよい（2階は下に壁があれば張れる）
@@ -130,7 +185,12 @@ describe('床・階段', () => {
 
   it('3階以上も、下の階の壁の上なら床を張れる', () => {
     expect(MAX_LEVEL).toBeGreaterThanOrEqual(2);
-    const ring = (l: number) => [wall(`n${l}`, 0, 0, 4, 0, l), wall(`e${l}`, 4, 0, 4, 4, l), wall(`s${l}`, 4, 4, 0, 4, l), wall(`w${l}`, 0, 4, 0, 0, l)];
+    const ring = (l: number) => [
+      wall(`n${l}`, 0, 0, 4, 0, l),
+      wall(`e${l}`, 4, 0, 4, 4, l),
+      wall(`s${l}`, 4, 4, 0, 4, l),
+      wall(`w${l}`, 0, 4, 0, 0, l),
+    ];
     const h: House = { ...emptyHouse(), walls: [...ring(0), ...ring(1), ...ring(2)] };
     const r = { x0: 0, z0: 0, x1: 4, z1: 4 };
     expect(canPlaceFloor(h, 2, r)).toBeNull();
@@ -141,8 +201,19 @@ describe('床・階段', () => {
 
 describe('屋根', () => {
   const base: RoofPart = {
-    id: 'r', level: 1, x0: 0, z0: 0, x1: 10, z1: 8, type: 'gable', axis: 'x', flip: false,
-    pitch: 4, overhang: 0.6, finish, gableFinish: finish,
+    id: 'r',
+    level: 1,
+    x0: 0,
+    z0: 0,
+    x1: 10,
+    z1: 8,
+    type: 'gable',
+    axis: 'x',
+    flip: false,
+    pitch: 4,
+    overhang: 0.6,
+    finish,
+    gableFinish: finish,
   };
 
   it('切妻：2面と妻壁2枚。棟の高さは勾配どおり', () => {
@@ -178,7 +249,8 @@ describe('屋根', () => {
 describe('サンプルの家', () => {
   it('すべての窓・ドアがルールどおりに置かれている', () => {
     const h = sampleHouse();
-    for (const o of h.openings) expect(canPlaceOpening(h, o.wallId, o.type, o.offset, o.id)).toBeNull();
+    for (const o of h.openings)
+      expect(canPlaceOpening(h, o.wallId, o.type, o.offset, o.id)).toBeNull();
     for (const s of h.stairs) expect(canPlaceStair(h, s, s.id)).toBeNull();
   });
 });
@@ -203,7 +275,10 @@ describe('床を張れる場所', () => {
 });
 
 describe('半分の高さの壁', () => {
-  const half = (id: string, x0: number, z0: number, x1: number, z1: number): WallPart => ({ ...wall(id, x0, z0, x1, z1), height: 'half' });
+  const half = (id: string, x0: number, z0: number, x1: number, z1: number): WallPart => ({
+    ...wall(id, x0, z0, x1, z1),
+    height: 'half',
+  });
 
   it('半分の壁の上には2階の床を張れない', () => {
     const h: House = { ...emptyHouse(), walls: [half('a', 0, 0, 4, 0), half('b', 4, 0, 4, 4)] };
@@ -221,7 +296,17 @@ describe('半分の高さの壁', () => {
     const h: House = {
       ...emptyHouse(),
       walls: [wall('a', 0, 0, 4, 0)],
-      openings: [{ id: 'o', wallId: 'a', kind: 'window', type: 'sliding', offset: 1.82, sashColor: '', panelColor: '' }],
+      openings: [
+        {
+          id: 'o',
+          wallId: 'a',
+          kind: 'window',
+          type: 'sliding',
+          offset: 1.82,
+          sashColor: '',
+          panelColor: '',
+        },
+      ],
     };
     expect(canChangeWallHeight(h, 'a', 'half')).not.toBeNull();
     expect(canChangeWallHeight({ ...h, openings: [] }, 'a', 'half')).toBeNull();
@@ -231,14 +316,33 @@ describe('半分の高さの壁', () => {
 describe('テラスと庭', () => {
   it('テラスに面した側は外壁として扱う', () => {
     const room = { id: 'r', level: 0, x0: 0, z0: 0, x1: 4, z1: 4, finish };
-    const terrace = { id: 't', level: 0, x0: 0, z0: -2, x1: 4, z1: 0, finish, kind: 'terrace' as const };
+    const terrace = {
+      id: 't',
+      level: 0,
+      x0: 0,
+      z0: -2,
+      x1: 4,
+      z1: 0,
+      finish,
+      kind: 'terrace' as const,
+    };
     const w = wall('a', 0, 0, 4, 0);
-    expect(wallOutsideSide({ ...emptyHouse(), floors: [room, { ...terrace, kind: undefined }], walls: [w] }, w)).toBe(0);
-    expect(wallOutsideSide({ ...emptyHouse(), floors: [room, terrace], walls: [w] }, w)).not.toBe(0);
+    expect(
+      wallOutsideSide(
+        { ...emptyHouse(), floors: [room, { ...terrace, kind: undefined }], walls: [w] },
+        w,
+      ),
+    ).toBe(0);
+    expect(wallOutsideSide({ ...emptyHouse(), floors: [room, terrace], walls: [w] }, w)).not.toBe(
+      0,
+    );
   });
 
   it('家具は床の上なら床の高さ、庭なら地面に置く', () => {
-    const h: House = { ...emptyHouse(), floors: [{ id: 'f', level: 0, x0: 0, z0: 0, x1: 4, z1: 4, finish }] };
+    const h: House = {
+      ...emptyHouse(),
+      floors: [{ id: 'f', level: 0, x0: 0, z0: 0, x1: 4, z1: 4, finish }],
+    };
     expect(furnitureBaseY(h, { level: 0, x: 2 * GRID, z: 2 * GRID })).toBeCloseTo(0.5);
     expect(furnitureBaseY(h, { level: 0, x: 8 * GRID, z: 8 * GRID })).toBe(0);
   });
@@ -248,9 +352,23 @@ describe('まとめて消す', () => {
   it('範囲にかかるパーツを集め、まとめて消せる', () => {
     const h = sampleHouse();
     const all = partsInRect(h, { x0: 0, z0: 0, x1: 24, z1: 20 });
-    expect(all.length).toBe(h.floors.length + h.walls.length + h.openings.length + h.stairs.length + h.roofs.length + h.furniture.length);
+    expect(all.length).toBe(
+      h.floors.length +
+        h.walls.length +
+        h.openings.length +
+        h.stairs.length +
+        h.roofs.length +
+        h.furniture.length,
+    );
     const empty = removeParts(h, all);
-    expect(empty.floors.length + empty.walls.length + empty.openings.length + empty.stairs.length + empty.roofs.length + empty.furniture.length).toBe(0);
+    expect(
+      empty.floors.length +
+        empty.walls.length +
+        empty.openings.length +
+        empty.stairs.length +
+        empty.roofs.length +
+        empty.furniture.length,
+    ).toBe(0);
   });
 
   it('範囲の外のパーツは選ばない', () => {

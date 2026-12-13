@@ -18,10 +18,13 @@ let current: SpeechSynthesisUtterance | null = null;
 let watchdog = 0;
 
 function synth(): SpeechSynthesis | null {
-  return typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
+  return typeof window !== 'undefined' && 'speechSynthesis' in window
+    ? window.speechSynthesis
+    : null;
 }
 
-const isJapanese = (v: SpeechSynthesisVoice) => v.lang.replace('_', '-').toLowerCase().startsWith('ja');
+const isJapanese = (v: SpeechSynthesisVoice) =>
+  v.lang.replace('_', '-').toLowerCase().startsWith('ja');
 
 /** 日本語の声を選ぶ（なるべく自然に聞こえるものを優先） */
 function pickVoice(): SpeechSynthesisVoice | null {
@@ -30,7 +33,8 @@ function pickVoice(): SpeechSynthesisVoice | null {
   const ja = s.getVoices().filter(isJapanese);
   if (ja.length === 0) return null;
   const rank = (v: SpeechSynthesisVoice) =>
-    (/google|natural|online|kyoko|o-ren|nanami|haruka|otoya/i.test(v.name) ? 0 : 2) + (v.localService ? 0 : 1);
+    (/google|natural|online|kyoko|o-ren|nanami|haruka|otoya/i.test(v.name) ? 0 : 2) +
+    (v.localService ? 0 : 1);
   return [...ja].sort((a, b) => rank(a) - rank(b))[0];
 }
 

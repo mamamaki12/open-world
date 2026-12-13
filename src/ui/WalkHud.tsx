@@ -65,7 +65,7 @@ export function WalkHud() {
     document.addEventListener('pointerlockchange', onChange);
     return () => document.removeEventListener('pointerlockchange', onChange);
   }, []);
-  const vehicleAction = useVehicles(s => s.driving !== null || s.target !== null);
+  const vehicleAction = useVehicles((s) => s.driving !== null || s.target !== null);
   if (vehicleAction) return null;
   return (
     <>
@@ -80,7 +80,15 @@ export function WalkHud() {
             }}
           >
             <kbd>F</kbd>
-            {seated ? '立つ' : seat ? '座る' : !target && wardrobe ? 'クローゼットを開ける' : targetOpen ? `${noun}を閉める` : `${noun}を開ける`}
+            {seated
+              ? '立つ'
+              : seat
+                ? '座る'
+                : !target && wardrobe
+                  ? 'クローゼットを開ける'
+                  : targetOpen
+                    ? `${noun}を閉める`
+                    : `${noun}を開ける`}
           </button>
           {climb === 'ok' && !touch && (
             <div className="door-prompt passive">
@@ -89,60 +97,74 @@ export function WalkHud() {
             </div>
           )}
           {(climb === 'narrow' || climb === 'high') && !patio && (
-            <div className="door-prompt passive muted">{climb === 'narrow' ? 'この窓は狭くて通れません' : '窓が高くて届きません'}</div>
+            <div className="door-prompt passive muted">
+              {climb === 'narrow' ? 'この窓は狭くて通れません' : '窓が高くて届きません'}
+            </div>
           )}
         </div>
       )}
       {!touch && (
-      <div className="panel walk-hud">
-        <div className="panel-title">
-          <span>歩きモード</span>
-          <button
-            className="btn small"
-            onClick={(e) => {
-              e.currentTarget.blur();
-              toggleView();
-            }}
-          >
-            {view === 'first' ? '一人称' : '三人称'}（Q で切替）
-          </button>
+        <div className="panel walk-hud">
+          <div className="panel-title">
+            <span>歩きモード</span>
+            <button
+              className="btn small"
+              onClick={(e) => {
+                e.currentTarget.blur();
+                toggleView();
+              }}
+            >
+              {view === 'first' ? '一人称' : '三人称'}（Q で切替）
+            </button>
+          </div>
+          {holding ? (
+            <p className="info">
+              建てるツールを持っています。マウスで指した場所（地面・床・壁の上）に置けます。1 か Esc
+              で手ぶらに戻ります。
+            </p>
+          ) : !showKeys ? (
+            <p className="keys-short">
+              <span>
+                <b>WASD</b> 歩く
+              </span>
+              <span>
+                <b>Shift</b> 走る
+              </span>
+              <span>
+                <b>Space</b> ジャンプ
+              </span>
+              <span>
+                <b>F</b> 開ける・座る
+              </span>
+            </p>
+          ) : (
+            <table className="keys">
+              <tbody>
+                {KEYS.map(([k, d]) => (
+                  <tr key={k}>
+                    <th>{k}</th>
+                    <td>{d}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+          {!locked && !holding && (
+            <p className="info">画面をクリックするとマウスで見回せます。ドラッグでも回せます。</p>
+          )}
+          {!holding && (
+            <button
+              className="link-btn"
+              onClick={(e) => {
+                e.currentTarget.blur();
+                toggleKeys();
+              }}
+            >
+              {iconText(showKeys ? 'キー一覧を閉じる ▴' : 'キー操作をすべて見る ▾')}
+            </button>
+          )}
         </div>
-        {holding ? (
-          <p className="info">建てるツールを持っています。マウスで指した場所（地面・床・壁の上）に置けます。1 か Esc で手ぶらに戻ります。</p>
-        ) : !showKeys ? (
-          <p className="keys-short">
-            <span><b>WASD</b> 歩く</span>
-            <span><b>Shift</b> 走る</span>
-            <span><b>Space</b> ジャンプ</span>
-            <span><b>F</b> 開ける・座る</span>
-          </p>
-        ) : (
-        <table className="keys">
-          <tbody>
-            {KEYS.map(([k, d]) => (
-              <tr key={k}>
-                <th>{k}</th>
-                <td>{d}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        )}
-        {!locked && !holding && <p className="info">画面をクリックするとマウスで見回せます。ドラッグでも回せます。</p>}
-        {!holding && (
-          <button
-            className="link-btn"
-            onClick={(e) => {
-              e.currentTarget.blur();
-              toggleKeys();
-            }}
-          >
-            {iconText(showKeys ? 'キー一覧を閉じる ▴' : 'キー操作をすべて見る ▾')}
-          </button>
-        )}
-      </div>
       )}
     </>
   );
 }
-

@@ -3,18 +3,53 @@ import { create } from 'zustand';
 import { sessionGate } from '../session/gate';
 import { removePart, removeParts } from '../building/rules';
 import { emptyHouse } from '../building/types';
-import { ceilingEditError,detachUnsupportedCeilingLights } from '../building/roomLighting';
+import { ceilingEditError, detachUnsupportedCeilingLights } from '../building/roomLighting';
 import { selectionGroup, moveBuildingGroup } from '../building/groups';
-import type { Finish, House, FloorKind, PartRef, RoofType, StairRail, StairShape, WallHeight } from '../building/types';
+import type {
+  Finish,
+  House,
+  FloorKind,
+  PartRef,
+  RoofType,
+  StairRail,
+  StairShape,
+  WallHeight,
+} from '../building/types';
 
 /** build：建築モード（俯瞰で建てる） / walk：歩きモード（プレイヤーを動かす） */
 export type Mode = 'build' | 'walk';
 export type View = 'third' | 'first';
 
 /** 画面いっぱいに開くメニュー（開いている間はゲームのキー操作を止める） */
-export type Overlay = 'estate' | 'casino' | 'map' | 'dealer' | 'tuner' | 'exchange' | 'land' | 'controls' | 'inventory' | 'boutique' | 'closet' | 'jobs' | 'shop' | 'requests' | 'arcade' | 'ride' | 'looks' | 'looks-edit' | 'salon' | 'designer' | 'quests' | 'photo' | 'blueprints' | 'ranking' | null;
+export type Overlay =
+  | 'estate'
+  | 'casino'
+  | 'map'
+  | 'dealer'
+  | 'tuner'
+  | 'exchange'
+  | 'land'
+  | 'controls'
+  | 'inventory'
+  | 'boutique'
+  | 'closet'
+  | 'jobs'
+  | 'shop'
+  | 'requests'
+  | 'arcade'
+  | 'ride'
+  | 'looks'
+  | 'looks-edit'
+  | 'salon'
+  | 'designer'
+  | 'quests'
+  | 'photo'
+  | 'blueprints'
+  | 'ranking'
+  | null;
 
-export type Tool = 'select' | 'floor' | 'wall' | 'door' | 'window' | 'stair' | 'roof' | 'furniture' | 'erase';
+export type Tool =
+  'select' | 'floor' | 'wall' | 'door' | 'window' | 'stair' | 'roof' | 'furniture' | 'erase';
 
 export interface Defaults {
   floor: Finish;
@@ -144,7 +179,12 @@ export const useGame = create<GameState>((set, get) => ({
   moveSelection: (dx, dz) => {
     const s = get();
     if (!s.selection) return;
-    const result = moveBuildingGroup(s.house, selectionGroup(s.house, s.selection, s.groupSelection, s.marked), dx, dz);
+    const result = moveBuildingGroup(
+      s.house,
+      selectionGroup(s.house, s.selection, s.groupSelection, s.marked),
+      dx,
+      dz,
+    );
     if (result.error) return s.notify(result.error);
     s.commit(result.house);
   },
@@ -159,11 +199,22 @@ export const useGame = create<GameState>((set, get) => ({
   commit: (next, coalesce) => {
     const { house, past, lastCommit } = get();
     if (next === house) return;
-    const ceilingError=ceilingEditError(house,next);if(ceilingError){get().notify(ceilingError);return;}
-    next=detachUnsupportedCeilingLights(house,next);
-    if (sessionGate.edit && !sessionGate.applying) { sessionGate.edit(house, next); return; }
+    const ceilingError = ceilingEditError(house, next);
+    if (ceilingError) {
+      get().notify(ceilingError);
+      return;
+    }
+    next = detachUnsupportedCeilingLights(house, next);
+    if (sessionGate.edit && !sessionGate.applying) {
+      sessionGate.edit(house, next);
+      return;
+    }
     const now = Date.now();
-    const merge = coalesce !== undefined && lastCommit?.key === coalesce && now - lastCommit.at < 1500 && past.length > 0;
+    const merge =
+      coalesce !== undefined &&
+      lastCommit?.key === coalesce &&
+      now - lastCommit.at < 1500 &&
+      past.length > 0;
     set({
       house: next,
       past: merge ? past : [...past, house].slice(-HISTORY_LIMIT),
@@ -175,25 +226,50 @@ export const useGame = create<GameState>((set, get) => ({
     if (sessionGate.edit) return sessionGate.undo?.();
     const { past, house, future } = get();
     if (!past.length) return;
-    set({ house: past[past.length - 1], past: past.slice(0, -1), future: [house, ...future], selection: null, marked: [], lastCommit: null });
+    set({
+      house: past[past.length - 1],
+      past: past.slice(0, -1),
+      future: [house, ...future],
+      selection: null,
+      marked: [],
+      lastCommit: null,
+    });
   },
   redo: () => {
     if (sessionGate.edit) return;
     const { past, house, future } = get();
     if (!future.length) return;
-    set({ house: future[0], past: [...past, house], future: future.slice(1), selection: null, marked: [], lastCommit: null });
+    set({
+      house: future[0],
+      past: [...past, house],
+      future: future.slice(1),
+      selection: null,
+      marked: [],
+      lastCommit: null,
+    });
   },
   beginDrag: () => set({ dragBase: get().house }),
-  dragTo: (next) => {if(!ceilingEditError(get().house,next))set({house:next});},
+  dragTo: (next) => {
+    if (!ceilingEditError(get().house, next)) set({ house: next });
+  },
   endDrag: () => {
     const { dragBase, house, past } = get();
     if (!dragBase) return;
-    if (sessionGate.edit) { set({ dragBase: null, house: dragBase }); if (dragBase !== house) sessionGate.edit(dragBase, house); return; }
+    if (sessionGate.edit) {
+      set({ dragBase: null, house: dragBase });
+      if (dragBase !== house) sessionGate.edit(dragBase, house);
+      return;
+    }
     if (dragBase === house) {
       set({ dragBase: null });
       return;
     }
-    set({ dragBase: null, past: [...past, dragBase].slice(-HISTORY_LIMIT), future: [], lastCommit: null });
+    set({
+      dragBase: null,
+      past: [...past, dragBase].slice(-HISTORY_LIMIT),
+      future: [],
+      lastCommit: null,
+    });
   },
   replaceHouse: (next) => {
     get().commit(next);
@@ -201,17 +277,41 @@ export const useGame = create<GameState>((set, get) => ({
   },
 
   // 歩きモードに入るときは手ぶら（選択ツール）から始める
-  setMode: (mode) => set({ mode, selection: null, marked: [], boxSelect: false, tool: mode === 'walk' ? 'select' : get().tool }),
+  setMode: (mode) =>
+    set({
+      mode,
+      selection: null,
+      marked: [],
+      boxSelect: false,
+      tool: mode === 'walk' ? 'select' : get().tool,
+    }),
   toggleView: () => set({ view: get().view === 'third' ? 'first' : 'third' }),
   setTool: (tool) => {
     const prev = get().tool;
     if (tool === prev) return;
-    set({ tool, selection: tool === 'select' ? get().selection : null, marked: [], boxSelect: false, ...(tool === 'erase' ? { eraseReturnTool: prev } : {}) });
+    set({
+      tool,
+      selection: tool === 'select' ? get().selection : null,
+      marked: [],
+      boxSelect: false,
+      ...(tool === 'erase' ? { eraseReturnTool: prev } : {}),
+    });
   },
   setLevel: (level) => {
     if (get().activeLevel !== level) set({ activeLevel: level });
   },
-  select: (ref) => set({ selection: ref, ...(get().tool === 'select' ? { marked: ref && get().marked.some(r => r.kind === ref.kind && r.id === ref.id) ? get().marked : [] } : {}) }),
+  select: (ref) =>
+    set({
+      selection: ref,
+      ...(get().tool === 'select'
+        ? {
+            marked:
+              ref && get().marked.some((r) => r.kind === ref.kind && r.id === ref.id)
+                ? get().marked
+                : [],
+          }
+        : {}),
+    }),
   deleteSelected: () => {
     const { selection, house, commit } = get();
     if (!selection) return;
@@ -223,11 +323,15 @@ export const useGame = create<GameState>((set, get) => ({
     commit(removePart(house, ref));
     if (selection?.kind === ref.kind && selection.id === ref.id) set({ selection: null });
   },
-  setEraseMulti: (on) => { if (on !== get().eraseMulti) set({ eraseMulti: on, marked: [] }); },
+  setEraseMulti: (on) => {
+    if (on !== get().eraseMulti) set({ eraseMulti: on, marked: [] });
+  },
   toggleMark: (ref) => {
     const { marked } = get();
     const has = marked.some((m) => m.kind === ref.kind && m.id === ref.id);
-    const next = has ? marked.filter((m) => !(m.kind === ref.kind && m.id === ref.id)) : [...marked, ref];
+    const next = has
+      ? marked.filter((m) => !(m.kind === ref.kind && m.id === ref.id))
+      : [...marked, ref];
     set({ marked: next, ...(get().tool === 'select' ? { selection: next[0] ?? null } : {}) });
   },
   addMarks: (refs) => {
@@ -246,8 +350,8 @@ export const useGame = create<GameState>((set, get) => ({
   notify: (text) => set({ message: { text, at: Date.now() } }),
   setOverlay: (overlay) => {
     // 歩きモードでマウスを固定していたら外す（メニューのボタンを押せるように）
-    if (overlay && typeof document !== 'undefined' && document.pointerLockElement) document.exitPointerLock();
+    if (overlay && typeof document !== 'undefined' && document.pointerLockElement)
+      document.exitPointerLock();
     set({ overlay });
   },
 }));
-
