@@ -23,3 +23,20 @@ export function canBakeStatic(mesh: THREE.Mesh, part: PartRef | undefined, house
   for (let n: THREE.Object3D | null = mesh; n; n = n.parent) if (n.userData.live) return false;
   return true;
 }
+
+/** 動く建具の中身（扉の板・取っ手・障子の枠）。建具と一緒に動く形でまとめてよいか。透明（ガラス）と光の輪は除く */
+export function canBakeInMover(mesh: THREE.Mesh): boolean {
+  if (mesh.userData.live) return false;
+  const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+  return !mats.some((m) => m.transparent || m.opacity < 1);
+}
+
+/** 閉じている（まだ一度も動いていない）動く建具 */
+export function restingMovers(root: THREE.Object3D): THREE.Object3D[] {
+  const out: THREE.Object3D[] = [];
+  root.traverse((o) => {
+    if (!(o as THREE.Mesh).isMesh && o.userData.live && (o.userData.openProgress ?? 0) === 0)
+      out.push(o);
+  });
+  return out;
+}

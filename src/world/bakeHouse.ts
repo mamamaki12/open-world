@@ -19,6 +19,8 @@ export interface BakeOptions {
   onBaked?: (mesh: THREE.Mesh) => void;
   /** 影を落とす・落とさないで分けて結合する（省略は全部影を落とす） */
   splitCast?: boolean;
+  /** この物から見た座標で結合する（動く建具の中身用） */
+  localTo?: THREE.Object3D;
 }
 export function bakeHouse(
   root: THREE.Object3D,
@@ -27,6 +29,8 @@ export function bakeHouse(
   options: BakeOptions = {},
 ): BakedHouse {
   root.updateMatrixWorld(true);
+  // 指定があれば、その物の座標系（逆行列をかけた形）で結合する。動く建具の中を、建具について動く形でまとめるのに使う
+  const local = options.localTo ? options.localTo.matrixWorld.clone().invert() : null;
   type Bucket = Map<
     string,
     { material: THREE.Material; cast: boolean; list: THREE.BufferGeometry[] }
@@ -60,7 +64,7 @@ export function bakeHouse(
     }
     const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
     const g = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
-    g.applyMatrix4(mesh.matrixWorld);
+    g.applyMatrix4(local ? local.clone().multiply(mesh.matrixWorld) : mesh.matrixWorld);
     if (!g.attributes.normal) g.computeVertexNormals();
     const count = g.attributes.position.count;
     if (!g.attributes.uv)

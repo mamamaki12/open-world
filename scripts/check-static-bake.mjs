@@ -47,7 +47,41 @@ await set('build', 'select');
 const build = await state();
 await set('walk', 'select');
 const again = await state();
-console.log(JSON.stringify({ walk, wallTool, build, again, errors }));
+// 動く建具の中身をまとめても、開けると一緒に動くこと（結合した子メッシュの世界位置が変わる）
+await set('walk', 'select');
+const door = await page.evaluate(async () => {
+  const { useDoors } = await import('/src/state/doors.ts');
+  const house = window.__ow.scene.getObjectByName('house');
+  const merged = [];
+  house.traverse((o) => {
+    if (
+      !o.isMesh &&
+      o.userData.live &&
+      o.children.some(
+        (c) => c.isMesh && !c.userData.live && c.geometry.getAttribute('indoorCoverage'),
+      )
+    )
+      merged.push(o);
+  });
+  const ids = window.__ow.game.getState().house.openings.map((o) => o.id);
+  const worldCenter = (m) => {
+    m.updateWorldMatrix(true, true);
+    const c = m.children.find((c) => c.isMesh && !c.userData.live);
+    c.geometry.computeBoundingSphere();
+    return c.geometry.boundingSphere.center.clone().applyMatrix4(c.matrixWorld);
+  };
+  const a = merged.map(worldCenter);
+  for (const id of ids) useDoors.getState().toggle(id, 1);
+  await new Promise((r) => setTimeout(r, 1800));
+  const b = merged.map(worldCenter);
+  const moved = a.filter((v, i) => v.distanceTo(b[i]) > 0.05).length;
+  for (const id of ids) if (id in useDoors.getState().open) useDoors.getState().toggle(id, 1);
+  await new Promise((r) => setTimeout(r, 1800));
+  const c = merged.map(worldCenter);
+  const back = a.filter((v, i) => v.distanceTo(c[i]) < 0.02).length;
+  return { movers: merged.length, moved, back };
+});
+console.log(JSON.stringify({ walk, wallTool, build, again, door, errors }));
 const ok =
   walk.bakedMeshes > 0 &&
   walk.hiddenStatic > 50 &&
