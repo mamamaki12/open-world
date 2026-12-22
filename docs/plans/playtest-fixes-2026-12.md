@@ -4,8 +4,8 @@
 
 - 状態: PR 作成済み（マージ待ち）
 - ブランチ: claude/project-thread-mjeiwz（作業環境の指定）
-- 残作業: 1〜6 は PR #225 で公開済み。7 のマージ
-- 確認根拠: vitest 755件・tsc・build・check-house-tutorial・check-hud-overlap・check-interior-lighting・check-tuner・check-shop-interiors が手元で通過
+- 残作業: 1〜6 は PR #225 で公開済み。7・8 のマージ（PR #228）と、8 のあとの中継サーバーの入れ替え
+- 確認根拠: vitest 758件・tsc・build・check-house-tutorial・check-hud-overlap・check-interior-lighting・check-tuner・check-shop-interiors が手元で通過
 - 最終更新: 2026-12-22
 
 ## 直すもの
@@ -17,3 +17,4 @@
 5. 店内の案内文字が横に引き伸ばされ、カジノのバーの看板と案内が重なる。スマホにもキー名「F ·」が出る。
 6. `check-tuner.mjs` が開始画面を通れず動かない。
 7. カジノの前（みんなのワールドの入場地点）で建築に切り替えると、カメラがカジノの中に入って画面が真っ黒になる。建物の外に出るまでカメラを注視点の上へ寄せる（`src/world/buildCameraPose.ts`）。
+8. 売地が毎日（実時間1分）入れ替わる。しんごの指示で、売れるまで同じ場所・同じ値段のぶれのまま残す。売れた立地にだけ次の日に新しい売地が出る（`refillOffers`）。

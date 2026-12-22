@@ -318,6 +318,18 @@ describe('shared world', () => {
     expect(t.world.economy.day).toBe(2);
     expect(t.world.economy.offers.length).toBeGreaterThan(0);
   });
+  it('売地は日付が変わっても動かず、売れた立地にだけ新しく出る', () => {
+    const w = initialSharedWorld('w');
+    const before = w.economy.offers;
+    const next = tickWorld(w, 61, Math.random).world;
+    expect(next.economy.offers).toEqual(before);
+    const sold = { ...next, economy: { ...next.economy, offers: before.slice(1) } };
+    const after = tickWorld(sold, 61, Math.random).world.economy.offers;
+    expect(after).toHaveLength(before.length);
+    expect(after.slice(1)).toEqual(before.slice(1));
+    expect(after[0].id).not.toBe(before[0].id);
+    expect(after[0].location).toBe(before[0].location);
+  });
 });
 describe('shared world rentals', () => {
   it('tenant pays the owner when renting and every day, and is evicted when broke', () => {

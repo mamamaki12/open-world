@@ -2,7 +2,7 @@
 import type { House } from '../building/types';
 import { emptyHouse } from '../building/types';
 import { LOT_D, LOT_W, lotSize } from '../building/dimensions';
-import { DAY_SECONDS, landOffers, landPrice, stepMarket, getLocation } from '../economy/market';
+import { DAY_SECONDS, refillOffers, landPrice, stepMarket, getLocation } from '../economy/market';
 import type { LandOffer } from '../economy/market';
 import { JOINED_W, freePlot } from '../economy/town';
 import { plotLot } from '../building/townHouses';
@@ -137,11 +137,12 @@ export function publicWorld(w: SharedWorld): WorldSave {
 
 const plotsOfLots = (lots: Lot[]) =>
   lots.flatMap((l) => [l.plot, l.joined].filter((p): p is number => typeof p === 'number'));
-/** 不動産屋の売り土地を、まだだれの土地でもない区画に並べる */
+/** 不動産屋の売り土地を、まだだれの土地でもない区画に並べる（売れ残りは動かさない） */
 export function sharedOffers(w: WorldSave, rng: () => number): LandOffer[] {
   const taken = new Set(plotsOfLots(w.economy.lots));
-  return landOffers(w.economy.day, rng).flatMap((o) => {
-    const plot = freePlot(o.location, taken, rng);
+  return refillOffers(w.economy.offers, w.economy.day, rng).flatMap((o) => {
+    const plot =
+      typeof o.plot === 'number' && !taken.has(o.plot) ? o.plot : freePlot(o.location, taken, rng);
     if (plot === null) return [];
     taken.add(plot);
     return [{ ...o, plot }];
