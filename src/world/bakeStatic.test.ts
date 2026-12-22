@@ -34,3 +34,34 @@ it('選んだ種類の部品だけを材質・影ごとに結合し、結合し�
   expect(out.find((p) => p.cast)!.geometry.getAttribute('position').count).toBe(2 * 36);
   expect(out.find((p) => !p.cast)!.geometry.getAttribute('position').count).toBe(36);
 });
+
+import { canBakeStatic } from './staticBake';
+import type { House } from '../building/types';
+
+it('動く扉・光の輪・透明・開く家具は結合しない', () => {
+  const house = {
+    ...emptyHouse(),
+    furniture: [
+      { id: 'c', level: 0, type: 'garage-shutter', x: 0, z: 0, rotation: 0, color: '#fff' },
+    ],
+  } as House;
+  const solid = new THREE.MeshStandardMaterial();
+  const mk = (mat: THREE.Material, parentLive = false) => {
+    const g = new THREE.Group();
+    g.userData.live = parentLive;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat);
+    g.add(m);
+    return m;
+  };
+  expect(canBakeStatic(mk(solid), { kind: 'opening', id: 'o' }, house)).toBe(true);
+  expect(canBakeStatic(mk(solid, true), { kind: 'opening', id: 'o' }, house)).toBe(false);
+  expect(
+    canBakeStatic(
+      mk(new THREE.MeshStandardMaterial({ transparent: true, opacity: 0.4 })),
+      { kind: 'opening', id: 'o' },
+      house,
+    ),
+  ).toBe(false);
+  expect(canBakeStatic(mk(solid), { kind: 'furniture', id: 'c' }, house)).toBe(false); // シャッター
+  expect(canBakeStatic(mk(solid), undefined, house)).toBe(false);
+});

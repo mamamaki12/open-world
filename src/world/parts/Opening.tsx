@@ -220,13 +220,13 @@ function Moving({
   if (motion?.kind === 'swing' || motion?.kind === 'outward') {
     const hingeX = x - (handleSide * w) / 2;
     return (
-      <group ref={mover} position={[hingeX, 0, 0]}>
+      <group ref={mover} position={[hingeX, 0, 0]} userData={{ live: true }}>
         <group position={[(handleSide * w) / 2, 0, 0]}>{children}</group>
       </group>
     );
   }
   return (
-    <group ref={mover} position={[x, 0, 0]}>
+    <group ref={mover} position={[x, 0, 0]} userData={{ live: !!motion }}>
       {children}
     </group>
   );
@@ -503,7 +503,12 @@ function FocusGlow({ width, y }: { width: number; y: number }) {
     if (mat.current) mat.current.opacity = 0.35 + Math.sin(clock.elapsedTime * 4) * 0.2;
   });
   return (
-    <mesh position={[0, y + 0.015, 0]} rotation-x={-Math.PI / 2} scale={[width * 0.9, 1.1, 1]}>
+    <mesh
+      position={[0, y + 0.015, 0]}
+      rotation-x={-Math.PI / 2}
+      scale={[width * 0.9, 1.1, 1]}
+      userData={{ live: true }}
+    >
       <ringGeometry args={[0.42, 0.5, 48]} />
       <meshBasicMaterial ref={mat} color="#ffb347" transparent opacity={0.4} depthWrite={false} />
     </mesh>
