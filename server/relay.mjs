@@ -13,7 +13,7 @@ import {
   withAccount,
 } from '../src/server/sharedWorld.ts';
 
-export const RELAY_VERSION = '2026-12-06 町の家を7軒に減らした';
+export const RELAY_VERSION = '2026-12-22 売地の位置を固定した';
 
 // みんなのワールドの保存。書き終えてから差し替えるので、途中で落ちても前の保存が残る
 async function saveWorld(file, world) {

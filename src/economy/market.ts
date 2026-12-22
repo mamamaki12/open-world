@@ -62,7 +62,7 @@ export interface LandOffer {
   plot?: number;
 }
 
-/** 不動産屋に並ぶ売り土地（毎日入れ替わる） */
+/** 不動産屋に並ぶ売り土地を立地ごとに1つ作る */
 export function landOffers(day: number, rng: Rng): LandOffer[] {
   return LOCATIONS.map((loc, i) => ({
     id: `land-${day}-${i}-${randInt(rng, 1e6).toString(36)}`,
@@ -70,6 +70,11 @@ export function landOffers(day: number, rng: Rng): LandOffer[] {
     location: loc.id,
     variance: Math.round((0.85 + rng() * 0.35) * 100) / 100,
   }));
+}
+
+/** 日付が変わったときの売り土地。売れ残りは場所も値段のぶれもそのままで、売れた立地にだけ新しく足す */
+export function refillOffers(offers: LandOffer[], day: number, rng: Rng): LandOffer[] {
+  return landOffers(day, rng).map((o) => offers.find((x) => x.location === o.location) ?? o);
 }
 
 /** 土地の今の値段 */

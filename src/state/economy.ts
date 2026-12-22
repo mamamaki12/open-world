@@ -14,6 +14,7 @@ import {
   dailyBill,
   getLocation,
   landOffers,
+  refillOffers,
   landPrice,
   salePrice,
   stepMarket,
@@ -355,7 +356,7 @@ export const useEconomy = create<EconomyState>((set, get) => {
         day += 1;
         market = stepMarket(market, Math.random, climateMarketFactor(Date.now()));
         marketHistory = [...marketHistory, market].slice(-HISTORY_LIMIT);
-        offers = placeOffers(landOffers(day, Math.random), lots);
+        offers = placeOffers(refillOffers(offers, day, Math.random), lots);
         let costs = 0;
         let rent = 0;
         for (const l of lots) {

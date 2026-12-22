@@ -6297,6 +6297,9 @@ function landOffers(day, rng) {
     variance: Math.round((0.85 + rng() * 0.35) * 100) / 100
   }));
 }
+function refillOffers(offers, day, rng) {
+  return landOffers(day, rng).map((o) => offers.find((x) => x.location === o.location) ?? o);
+}
 function landPrice(location, variance, market, density = 1) {
   return Math.round(getLocation(location).land * variance * density * market / 1e4) * 1e4;
 }
@@ -13624,8 +13627,8 @@ function publicWorld(w) {
 var plotsOfLots = (lots) => lots.flatMap((l) => [l.plot, l.joined].filter((p) => typeof p === "number"));
 function sharedOffers(w, rng) {
   const taken = new Set(plotsOfLots(w.economy.lots));
-  return landOffers(w.economy.day, rng).flatMap((o) => {
-    const plot = freePlot(o.location, taken, rng);
+  return refillOffers(w.economy.offers, w.economy.day, rng).flatMap((o) => {
+    const plot = typeof o.plot === "number" && !taken.has(o.plot) ? o.plot : freePlot(o.location, taken, rng);
     if (plot === null) return [];
     taken.add(plot);
     return [{ ...o, plot }];
@@ -14057,7 +14060,7 @@ function validSharedWorld(v) {
 }
 
 // server/relay.mjs
-var RELAY_VERSION = "2026-12-06 \u753A\u306E\u5BB6\u30927\u8ED2\u306B\u6E1B\u3089\u3057\u305F";
+var RELAY_VERSION = "2026-12-22 \u58F2\u5730\u306E\u4F4D\u7F6E\u3092\u56FA\u5B9A\u3057\u305F";
 async function saveWorld(file, world) {
   if (!file) return;
   const tmp = file + ".tmp", handle = await open(tmp, "w");
