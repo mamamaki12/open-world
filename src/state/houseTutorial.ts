@@ -43,7 +43,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     tool: 'floor',
     label: '床を張る',
     touch: '「建てる」→「床」。地面を指でなぞって床を張ろう',
-    pc: '「床」（1キー）を選び、地面をドラッグして床を張ろう',
+    pc: '「床」（2キー）を選び、地面をドラッグして床を張ろう',
     done: (d) => d.floors >= 1,
   },
   {
@@ -51,7 +51,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     tool: 'wall',
     label: '壁で囲む',
     touch: '「壁」を選び、床のまわりをなぞって壁を4枚立てよう',
-    pc: '「壁」（2キー）で、床のまわりに壁を4枚立てよう',
+    pc: '「壁」（3キー）で、床のまわりに壁を4枚立てよう',
     done: (d) => d.walls >= 4,
   },
   {

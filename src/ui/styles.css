@@ -604,6 +604,16 @@ select {
   }
 }
 
+/* 1024px 前後の画面でも「メニュー」が2段目に落ちないよう、道具の余白をもう少し詰める */
+@media (max-width: 1100px) {
+  .topbar .tool {
+    padding: 6px 6px;
+  }
+  .topbar-center {
+    gap: 4px;
+  }
+}
+
 /* ---- 上のバー（PC）：左に所持金、中央にモードと道具、右に工事の表示とメニュー ---- */
 .topbar .money {
   display: flex;

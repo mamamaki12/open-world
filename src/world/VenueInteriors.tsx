@@ -14,6 +14,7 @@ import { CasinoDecor, EstateDecor } from './CasinoDecor';
 import { CarModel, Wheel } from './CarModel';
 import { CARS } from '../catalog/cars';
 import { ExchangeInterior } from './ExchangeBuilding';
+import { isTouchDevice } from '../ui/useTouchDevice';
 import { STOCK_MODS } from '../catalog/carMods';
 import type { CarMods } from '../catalog/carMods';
 function Box({
@@ -57,20 +58,23 @@ function Label({
   color?: string;
   fixed?: boolean;
 }) {
+  // スマホにはキーが無いので「F · 」を省く
+  const shown = isTouchDevice() ? text.replace(/^F · /, '') : text;
   const texture = useMemo(() => {
     const canvas = document.createElement('canvas');
-    canvas.width = 1024;
-    canvas.height = 256;
+    // 板と同じ縦横比で描く（違うと文字が横に伸びる）
+    canvas.width = Math.min(2048, Math.round((256 * w) / h));
+    canvas.height = Math.round((canvas.width * h) / w);
     const g = canvas.getContext('2d')!;
     g.fillStyle = color;
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    g.font = 'bold 82px sans-serif';
-    g.fillText(text, 512, 128, 980);
+    g.font = `bold ${Math.round(canvas.height * 0.45)}px sans-serif`;
+    g.fillText(shown, canvas.width / 2, canvas.height / 2, canvas.width * 0.96);
     const t = new THREE.CanvasTexture(canvas);
     t.colorSpace = THREE.SRGBColorSpace;
     return t;
-  }, [text, color]);
+  }, [shown, color, w, h]);
   useEffect(() => () => texture.dispose(), [texture]);
   const plane = (
     <mesh rotation-y={fixed ? Math.PI : 0}>
@@ -218,7 +222,7 @@ function CasinoInterior() {
       ))}
       <Box p={[0, 0.63, 4]} s={[6, 1.25, 1.2]} c="#443028" />
       <Box p={[0, 1.29, 4]} s={[6.2, 0.12, 1.35]} c="#dac8a2" />
-      <Label text="GRAND STRIP · BAR & LOUNGE" p={[0, 2.8, 6.7]} w={8} h={0.7} />
+      <Label text="GRAND STRIP · BAR & LOUNGE" p={[0, 3.6, 6.7]} w={8} h={0.7} />
       {Array.from({ length: 17 }, (_, i) => (
         <Round
           key={i}
@@ -228,7 +232,6 @@ function CasinoInterior() {
           c={['#365c3b', '#a57434', '#692b37'][i % 3]}
         />
       ))}
-      <Label text="F · ゲームを選ぶ" p={[0, 2.5, 3]} w={4} />
     </>
   );
 }
@@ -537,12 +540,15 @@ export function VenueInteriors() {
                     <Label
                       key={a.id}
                       text={'F · ' + a.label}
-                      p={[a.x, kind === 'casino' ? 2.2 : 2, a.z + 0.25]}
+                      p={[
+                        a.x,
+                        // 取引所は相場ボードに重ならないよう、カウンターの前に出す
+                        kind === 'casino' ? 2.2 : kind === 'exchange' ? 0.85 : 2,
+                        a.z + 0.25,
+                      ]}
                       w={2.5}
                       h={0.4}
-                      color={
-                        kind === 'estate' ? '#286e6b' : kind === 'exchange' ? '#1e4d8c' : '#ffe5a6'
-                      }
+                      color={kind === 'estate' ? '#286e6b' : '#ffe5a6'}
                     />
                   ))}
                 {kind === 'casino' ? (
