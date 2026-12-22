@@ -4,7 +4,7 @@ import { DistantHouse } from './DistantHouse';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { markInteriorSurfaces, interiorRegions } from './interiorShade';
 import { bakeHouse } from './bakeHouse';
-import { canBakeStatic } from './staticBake';
+import { canBakeInMover, canBakeStatic, restingMovers } from './staticBake';
 import type { BakedPart } from './bakeHouse';
 import { hasRoomCeiling } from '../building/roomLighting';
 import * as THREE from 'three';
@@ -93,6 +93,23 @@ function useStaticBake(
       accept: (mesh, part) => canBakeStatic(mesh, part, house),
       onBaked: (mesh) => hidden.push(mesh),
     }).full;
+    // 動く建具（扉・すべり窓）の中身も、閉じているものは建具について動く形でまとめる
+    const added: { mover: THREE.Object3D; mesh: THREE.Mesh; geometry: THREE.BufferGeometry }[] = [];
+    for (const mover of restingMovers(group)) {
+      const parts = bakeHouse(mover, house, false, {
+        splitCast: true,
+        localTo: mover,
+        accept: (mesh) => canBakeInMover(mesh),
+        onBaked: (mesh) => hidden.push(mesh),
+      }).full;
+      for (const part of parts) {
+        const mesh = new THREE.Mesh(part.geometry, part.material);
+        mesh.castShadow = part.cast;
+        mesh.receiveShadow = true;
+        mover.add(mesh);
+        added.push({ mover, mesh, geometry: part.geometry });
+      }
+    }
     hidden.forEach((m) => {
       m.visible = false;
     });
@@ -101,6 +118,10 @@ function useStaticBake(
       hidden.forEach((m) => {
         m.visible = true;
       });
+      for (const a of added) {
+        a.mover.remove(a.mesh);
+        a.geometry.dispose();
+      }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, house, ...deps]);

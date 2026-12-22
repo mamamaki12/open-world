@@ -186,6 +186,8 @@ function useOpenAnimation(motion: Motion, baseX: number, hingeSide: 1 | -1) {
       goal > progress.current
         ? Math.min(goal, progress.current + step)
         : Math.max(goal, progress.current - step);
+    // 結合の判断用：閉じている（0）ときだけ中身をまとめてよい
+    mover.current.userData.openProgress = progress.current;
     const e = ease(progress.current);
     if (motion.kind === 'swing') {
       // プレイヤーから遠ざかる向きに開く。閉じる途中も最後に開いた向きを使う
