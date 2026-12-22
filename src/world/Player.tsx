@@ -36,7 +36,7 @@ import { useSeating } from '../state/seating';
 import { getOpening } from '../catalog';
 import { LEAP_VELOCITY, climbDuration, climbFrame, planClimb } from '../building/climb';
 import type { ClimbPlan } from '../building/climb';
-import { resolveLandmarks } from '../building/landmarks';
+import { CASINO, resolveLandmarks } from '../building/landmarks';
 import {
   PLAYER,
   ceilingHeight,
@@ -357,7 +357,19 @@ export function Player() {
     const fov = cam.fov;
     return () => {
       useVenue.setState({ inside: null });
-      const pose = buildCameraPose(playerMemory);
+      // カジノだけは高さが12mを超えるので、カメラが中に入ると真っ黒になる。店内にいたときは入口の前から始める
+      const site = civicOffset();
+      const inCasino = (x: number, z: number) =>
+        x - site.x > CASINO.x0 - 1 &&
+        x - site.x < CASINO.x1 + 1 &&
+        z - site.z > CASINO.z0 - 1 &&
+        z - site.z < CASINO.z1 + 1;
+      const pose = buildCameraPose(
+        inCasino(playerMemory.x, playerMemory.z)
+          ? { x: site.x + CASINO.door.x, y: 0, z: site.z + CASINO.z0 - 3, yaw: 0 }
+          : playerMemory,
+        inCasino,
+      );
       const orbit = controls as unknown as OrbitControlsImpl | undefined;
       cam.position.set(...pose.position);
       orbit?.target.set(...pose.target);

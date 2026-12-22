@@ -14,4 +14,10 @@ describe('entering build mode at the walking position', () => {
       expect(player).toEqual({ x: 180, y: 12.1, z: -95, yaw });
     });
   }
+  it('moves over the target instead of ending up inside a tall building behind the player', () => {
+    const { target, position } = buildCameraPose({ x: 0, y: 0, z: 0, yaw: 0 }, (_, z) => z > 1);
+    expect(target[2]).toBe(-4);
+    expect(position[2]).toBeLessThanOrEqual(1);
+    expect(position[2]).toBeGreaterThan(target[2]);
+  });
 });
