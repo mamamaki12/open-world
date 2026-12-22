@@ -5,7 +5,7 @@ import { useEconomy, useCurrentLot } from '../state/economy';
 import { useGuide } from '../state/guide';
 import { checkQuest, missingText } from '../economy/quests';
 import { onlineWorld } from '../session/gate';
-import { useTouchDevice } from './useTouchDevice';
+import { isTouchDevice, useTouchDevice } from './useTouchDevice';
 import {
   tutorialSeen,
   TUTORIAL_STEPS,
@@ -43,7 +43,10 @@ export function TutorialDriver() {
   const tool = useGame((s) => s.tool);
   useEffect(() => {
     const auto = !navigator.webdriver || new URLSearchParams(location.search).has('tutorial');
-    if (auto && !tutorialSeen() && !onlineWorld()) useHouseTutorial.getState().start();
+    // 説明のカードを出せない小さい画面では始めない（guide.css と同じ条件。「もう見た」にもしない）
+    const tooSmall =
+      !isTouchDevice() && matchMedia('(max-width: 899px), (max-height: 559px)').matches;
+    if (auto && !tooSmall && !tutorialSeen() && !onlineWorld()) useHouseTutorial.getState().start();
   }, []);
   const k = currentStep(house, base);
   const want = TUTORIAL_STEPS[k]?.tool;

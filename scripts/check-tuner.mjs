@@ -13,7 +13,7 @@ page.on('console', (m) => {
 });
 page.setDefaultTimeout(90000);
 const tag = process.argv[2] ?? 'pc';
-await page.goto('http://127.0.0.1:5173/' + (tag === 'phone' ? '?touch=1' : ''));
+await page.goto('http://127.0.0.1:5173/' + (tag === 'phone' ? '?play=1&touch=1' : '?play=1'));
 await page.waitForFunction(() => window.__ow);
 const place = async (kind, dx, dz, yaw) => {
   await page.evaluate(
