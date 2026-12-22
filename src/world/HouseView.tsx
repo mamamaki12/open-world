@@ -4,6 +4,7 @@ import { DistantHouse } from './DistantHouse';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { markInteriorSurfaces, interiorRegions } from './interiorShade';
 import { bakeHouse } from './bakeHouse';
+import { canBakeStatic } from './staticBake';
 import type { BakedPart } from './bakeHouse';
 import { hasRoomCeiling } from '../building/roomLighting';
 import * as THREE from 'three';
@@ -68,9 +69,6 @@ export function HouseView() {
 }
 
 /** 家の部品をまとめて描く（いまの土地の家と、町に建っているほかの土地の家で使う） */
-/** 動かない部品（壁・床・屋根・階段）。建具と家具は動く・操作できるので結合しない */
-const STATIC_KINDS = new Set(['wall', 'floor', 'roof', 'stair']);
-
 /**
  * 歩いていて手ぶらのとき、動かない部品を材質ごとに1つのメッシュへ結合して描画コールを減らす。
  * 元の部品は消さず見えなくするだけなので、建具の動きや操作はそのまま。道具を持つと元に戻る
@@ -92,7 +90,7 @@ function useStaticBake(
     const result = bakeHouse(group, house, false, {
       splitCast: true,
       // 建具の中の部品は、いちばん近い partRef が opening なので除かれる（壁の子でも結合しない）
-      accept: (_mesh, part) => !!part && STATIC_KINDS.has(part.kind),
+      accept: (mesh, part) => canBakeStatic(mesh, part, house),
       onBaked: (mesh) => hidden.push(mesh),
     }).full;
     hidden.forEach((m) => {
