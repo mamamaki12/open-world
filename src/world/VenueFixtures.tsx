@@ -30,7 +30,16 @@ export function VenueFixtures({
     if (root.current)
       markCoveredSurfaces(
         root.current,
-        (x, y, z) => Math.abs(x) < width / 2 && Math.abs(z) < depth / 2 && y >= -0.04 && y < height,
+        // 床の角は店の幅ちょうどにある。外に数えると、屋根の下なのに床全体へ日が当たって白く飛ぶ
+        (x, y, z) => {
+          const edge = y < 0.1 ? 0.05 : 0;
+          return (
+            Math.abs(x) < width / 2 + edge &&
+            Math.abs(z) < depth / 2 + edge &&
+            y >= -0.04 &&
+            y < height
+          );
+        },
       );
   }, [width, depth, height, children]);
   const xs = width > 10 ? [-width / 4, width / 4] : [0],

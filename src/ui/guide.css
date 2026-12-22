@@ -312,6 +312,12 @@
 }
 /* 画面が狭いとき（PCの拡大表示・スマホの文字拡大）は、ほかの操作ボタンに重ならないようガイドを出さない。依頼はメニューから開ける */
 @media (max-width: 1099px) {
+  .app:not(.touch) .side .guide-card:not(.house-tut) {
+    display: none;
+  }
+}
+/* 家づくりチュートリアルは押すボタンが点滅するので、説明が出ないと意味が分からない。もう少し狭い画面まで出す（自動で始める条件は GuideCard.tsx と同じ） */
+@media (max-width: 899px), (max-height: 559px) {
   .app:not(.touch) .side .guide-card {
     display: none;
   }
