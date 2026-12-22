@@ -1,7 +1,7 @@
 import { BuildingDetailProvider } from './BuildingDetail';
 import { RemotePlayers } from '../session/RemotePlayers';
 import { Canvas, useThree } from '@react-three/fiber';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Environment, Grid, Lightformer, OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import { GRID, LOT_D, LOT_W, floorY } from '../building/dimensions';
@@ -43,6 +43,9 @@ export function Scene() {
   // カジノ・不動産のメニューを開いている間は、後ろの世界の描画を止めて軽くする
   const paused = useGame((s) => s.overlay !== null);
   const walking = mode === 'walk';
+  // 建築画面で操作がしばらく無いときは描画を間引く（電池と発熱を減らす）
+  const idle = useIdleBuild(!walking && !paused);
+  const fps = gfx.maxFps || (idle ? IDLE_FPS : 0);
   /** 置くツールか削除ツールを持っている（歩きモードでも建てられる）。削除ツールの左ドラッグは範囲選択に使う */
   const placing = tool !== 'select';
   const building = !walking && placing;
@@ -51,7 +54,7 @@ export function Scene() {
     <Canvas
       shadows={gfx.shadowSize > 0}
       dpr={gfx.dpr}
-      frameloop={paused ? 'never' : gfx.maxFps ? 'demand' : 'always'}
+      frameloop={paused ? 'never' : fps ? 'demand' : 'always'}
       camera={{ position: startCameraPosition(), fov: 45, near: 0.1, far: 700 }}
       // 自動テスト（webdriver）だけは画素を読むので描画を保存する。ふだんは保存しない（スマホで毎フレームのコピーが要らない）。
       // スマホは解像度が高くギザギザが目立たないのでアンチエイリアスを切る
@@ -110,7 +113,7 @@ export function Scene() {
         precipitation={gfx.precipitation}
       />
       <FurnitureLighting budget={gfx.lights} />
-      {gfx.maxFps > 0 && !paused && <FrameCap fps={gfx.maxFps} />}
+      {fps > 0 && !paused && <FrameCap fps={fps} />}
       {!paused && <AutoQuality />}
       <CaptureBridge />
 
@@ -207,6 +210,59 @@ function AutoQuality() {
     return () => cancelAnimationFrame(id);
   }, [auto]);
   return null;
+}
+
+/** 建築画面で操作が無いときの描画の上限（fps） */
+const IDLE_FPS = 12;
+const IDLE_AFTER_MS = 2000;
+
+/**
+ * 建築画面（enabled）で、タッチ・マウス・キー・ホイールの操作が IDLE_AFTER_MS 以上無いと true。
+ * 操作が来たら直ちに false に戻る。自動テスト（webdriver）では既定で無効（?gfxIdle=1 で有効）
+ */
+function useIdleBuild(enabled: boolean): boolean {
+  const [idle, setIdle] = useState(false);
+  useEffect(() => {
+    const off =
+      typeof navigator !== 'undefined' &&
+      navigator.webdriver &&
+      new URLSearchParams(location.search).get('gfxIdle') !== '1';
+    if (!enabled || off) {
+      setIdle(false);
+      return;
+    }
+    let last = performance.now();
+    let isIdle = false;
+    const wake = () => {
+      last = performance.now();
+      if (isIdle) {
+        isIdle = false;
+        setIdle(false);
+      }
+    };
+    const events = [
+      'pointerdown',
+      'pointermove',
+      'pointerup',
+      'wheel',
+      'keydown',
+      'touchstart',
+      'touchmove',
+    ];
+    for (const e of events) window.addEventListener(e, wake, { passive: true, capture: true });
+    const timer = setInterval(() => {
+      if (!isIdle && performance.now() - last > IDLE_AFTER_MS) {
+        isIdle = true;
+        setIdle(true);
+      }
+    }, 500);
+    return () => {
+      for (const e of events) window.removeEventListener(e, wake, { capture: true });
+      clearInterval(timer);
+      setIdle(false);
+    };
+  }, [enabled]);
+  return idle;
 }
 
 /** frameloop="demand" のとき、決まった間隔で次の1フレームを描かせる（画質「低」は 30fps まで） */
