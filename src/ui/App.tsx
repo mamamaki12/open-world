@@ -1,6 +1,6 @@
 import { IconLabel, iconText } from './AppIcon';
 import type { IconName } from './AppIcon';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { canPlaceStair } from '../building/rules';
 import { sampleHouse } from '../building/sample';
 import { emptyHouse } from '../building/types';
@@ -14,28 +14,11 @@ import { Inspector } from './Inspector';
 import { EraseSelectionActions, ToolOptions } from './ToolOptions';
 import { patchPart } from './edit';
 import { WalkHud } from './WalkHud';
-import { DealerPanel } from './DealerPanel';
-import { BoutiquePanel } from './BoutiquePanel';
-import { TunerPanel } from './TunerPanel';
-import { ExchangePanel } from './ExchangePanel';
-import { LooksPanel } from './LooksPanel';
 import { useLooks } from '../state/looks';
 import { WorldActionHud, LandPurchasePanel } from './WorldActionHud';
-import { ShopPanel } from './ShopPanel';
-import { RequestsPanel } from './RequestsPanel';
-import { QuestPanel } from './QuestPanel';
-import { BlueprintPanel } from './BlueprintPanel';
-import { PhotoMode } from './PhotoMode';
-import { RankingPanel } from './RankingPanel';
 import { usePhoto } from '../state/photo';
 import { GuideCard, TutorialDriver } from './GuideCard';
-import { ArcadePanel } from './ArcadePanel';
-import { RidePanel } from './RidePanel';
-import { CasinoPanel } from './CasinoPanel';
-import { EstatePanel } from './EstatePanel';
-import { MapPanel } from './MapPanel';
 import { BuildChip, MoneyStatus, useEconomyClock } from './MoneyBar';
-import { JobsPanel } from './jobs/JobsPanel';
 import { BuildButton, BuildMenu, EraseButton } from './BuildMenu';
 import { DragMeasure } from './DragMeasure';
 import { yen } from '../economy/money';
@@ -50,6 +33,35 @@ import './game-ui.css';
 import { leaveWorld, useSession } from '../session/session';
 import { downloadBackup } from '../session/saves';
 import { VersionStatus } from './VersionStatus';
+
+// めったに開かない画面は、開くときに読み込む（最初のダウンロードと解析を軽くする）
+const DealerPanel = lazy(() => import('./DealerPanel').then((m) => ({ default: m.DealerPanel })));
+const BoutiquePanel = lazy(() =>
+  import('./BoutiquePanel').then((m) => ({ default: m.BoutiquePanel })),
+);
+const TunerPanel = lazy(() => import('./TunerPanel').then((m) => ({ default: m.TunerPanel })));
+const ExchangePanel = lazy(() =>
+  import('./ExchangePanel').then((m) => ({ default: m.ExchangePanel })),
+);
+const LooksPanel = lazy(() => import('./LooksPanel').then((m) => ({ default: m.LooksPanel })));
+const ShopPanel = lazy(() => import('./ShopPanel').then((m) => ({ default: m.ShopPanel })));
+const RequestsPanel = lazy(() =>
+  import('./RequestsPanel').then((m) => ({ default: m.RequestsPanel })),
+);
+const QuestPanel = lazy(() => import('./QuestPanel').then((m) => ({ default: m.QuestPanel })));
+const BlueprintPanel = lazy(() =>
+  import('./BlueprintPanel').then((m) => ({ default: m.BlueprintPanel })),
+);
+const RankingPanel = lazy(() =>
+  import('./RankingPanel').then((m) => ({ default: m.RankingPanel })),
+);
+const ArcadePanel = lazy(() => import('./ArcadePanel').then((m) => ({ default: m.ArcadePanel })));
+const RidePanel = lazy(() => import('./RidePanel').then((m) => ({ default: m.RidePanel })));
+const CasinoPanel = lazy(() => import('./CasinoPanel').then((m) => ({ default: m.CasinoPanel })));
+const EstatePanel = lazy(() => import('./EstatePanel').then((m) => ({ default: m.EstatePanel })));
+const MapPanel = lazy(() => import('./MapPanel').then((m) => ({ default: m.MapPanel })));
+const JobsPanel = lazy(() => import('./jobs/JobsPanel').then((m) => ({ default: m.JobsPanel })));
+const PhotoMode = lazy(() => import('./PhotoMode').then((m) => ({ default: m.PhotoMode })));
 
 // ツールは数字キーで持ち替える（WASD はカメラ・歩く操作に使う）
 const TOOLS: { id: Tool; label: string; key: string }[] = [
@@ -129,29 +141,31 @@ export function App() {
       {walking && <QuickBar />}
       {overlay === 'controls' && <ControlsPanel />}
       {overlay === 'inventory' && <InventoryPanel />}
-      {overlay === 'dealer' && <DealerPanel />}
-      {overlay === 'tuner' && <TunerPanel />}
-      {overlay === 'exchange' && <ExchangePanel />}
-      {overlay === 'boutique' && <BoutiquePanel />}
-      {overlay === 'closet' && <BoutiquePanel closetOnly />}
-      {overlay === 'looks' && <LooksPanel mode="create" />}
-      {overlay === 'looks-edit' && <LooksPanel mode="edit" />}
-      {overlay === 'salon' && <LooksPanel mode="salon" />}
-      {overlay === 'land' && <LandPurchasePanel />}
-      {overlay === 'shop' && <ShopPanel />}
-      {overlay === 'requests' && <RequestsPanel />}
-      {overlay === 'quests' && <QuestPanel />}
-      {overlay === 'blueprints' && <BlueprintPanel />}
-      {overlay === 'ranking' && <RankingPanel />}
-      {overlay === 'arcade' && <ArcadePanel />}
-      {overlay === 'ride' && <RidePanel />}
-      {overlay === 'estate' && <EstatePanel />}
-      {overlay === 'casino' && <CasinoPanel />}
-      {overlay === 'map' && <MapPanel />}
-      {overlay === 'jobs' && <JobsPanel />}
+      <Suspense fallback={null}>
+        {overlay === 'dealer' && <DealerPanel />}
+        {overlay === 'tuner' && <TunerPanel />}
+        {overlay === 'exchange' && <ExchangePanel />}
+        {overlay === 'boutique' && <BoutiquePanel />}
+        {overlay === 'closet' && <BoutiquePanel closetOnly />}
+        {overlay === 'looks' && <LooksPanel mode="create" />}
+        {overlay === 'looks-edit' && <LooksPanel mode="edit" />}
+        {overlay === 'salon' && <LooksPanel mode="salon" />}
+        {overlay === 'land' && <LandPurchasePanel />}
+        {overlay === 'shop' && <ShopPanel />}
+        {overlay === 'requests' && <RequestsPanel />}
+        {overlay === 'quests' && <QuestPanel />}
+        {overlay === 'blueprints' && <BlueprintPanel />}
+        {overlay === 'ranking' && <RankingPanel />}
+        {overlay === 'arcade' && <ArcadePanel />}
+        {overlay === 'ride' && <RidePanel />}
+        {overlay === 'estate' && <EstatePanel />}
+        {overlay === 'casino' && <CasinoPanel />}
+        {overlay === 'map' && <MapPanel />}
+        {overlay === 'jobs' && <JobsPanel />}
+        {photo && <PhotoMode />}
+      </Suspense>
       <FurnitureDesigner />
       <Toast />
-      {photo && <PhotoMode />}
     </div>
   );
 }
