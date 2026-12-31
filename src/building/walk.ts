@@ -262,6 +262,8 @@ export function resolveCollisions(
       // Wall fixtures fit inside the wall's pedestrian clearance; their raised mesh must not
       // become a solid column from the floor up to the lamp/nameplate.
       if (f.wallMount) continue;
+      // 遠い家具は調べない（毎フレームの当たり判定を軽くする。家具は最大でも数m）
+      if (Math.abs(x - f.x) > 12 || Math.abs(z - f.z) > 12) continue;
       const y0 = furnitureBaseY(house, f);
       const def = furnitureDef(f);
       const bounds = def.collisionParts

@@ -65,7 +65,13 @@ export interface SashTypeDef {
 }
 
 export type OpeningStyle =
-  'entrance' | 'entranceDouble' | 'swing' | 'sliding' | 'slidingWindow' | 'casement' | 'fix';
+  | 'entrance'
+  | 'entranceDouble'
+  | 'swing'
+  | 'sliding'
+  | 'slidingWindow'
+  | 'casement'
+  | 'fix';
 
 export interface OpeningDef {
   id: string;
@@ -229,8 +235,15 @@ export function furnitureFootprint(def: FurnitureDef): { w: number; d: number } 
   return { w: maxX - minX, d: maxZ - minZ };
 }
 
-/** 家具の外形（回転前のローカル座標、m） */
-export function furnitureBounds(def: FurnitureDef): {
+const boundsCache = new WeakMap<FurnitureDef, ReturnType<typeof computeBounds>>();
+/** 家具の外形（回転前のローカル座標、m）。当たり判定が毎フレーム呼ぶので定義ごとに覚える */
+export function furnitureBounds(def: FurnitureDef) {
+  let b = boundsCache.get(def);
+  if (!b) boundsCache.set(def, (b = computeBounds(def)));
+  return b;
+}
+
+function computeBounds(def: FurnitureDef): {
   minX: number;
   maxX: number;
   minZ: number;
