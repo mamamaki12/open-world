@@ -117,6 +117,10 @@ export function ClimateLights({
     <>
       <primitive attach="fog" object={fog} />
       <Sky
+        // 空は最後に描く：建物などで隠れる画素は重い空の計算をしなくて済む（描画順を後ろにするだけで見た目は同じ）
+        ref={(sky) => {
+          if (sky) sky.renderOrder = 1e6;
+        }}
         sunPosition={skySun}
         turbidity={c.weather === 'clear' ? 4 : 12}
         rayleigh={c.weather === 'clear' ? 1.2 : 3}

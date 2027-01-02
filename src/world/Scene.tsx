@@ -115,6 +115,7 @@ export function Scene() {
       <FurnitureLighting budget={gfx.lights} />
       {fps > 0 && !paused && <FrameCap fps={fps} />}
       {!paused && <AutoQuality />}
+      <BuildShadowThrottle />
       <CaptureBridge />
 
       <BuildingDetailProvider>
@@ -160,6 +161,33 @@ export function Scene() {
       </BuildingDetailProvider>
     </Canvas>
   );
+}
+
+/**
+ * 建築画面では太陽の影の描き直しを間引く。影の元（建てた物・車・人）が変わったときと、0.4秒ごとだけ描く。
+ * 毎フレーム描くと描画コールが倍近くになる（建築中の自宅は部品ごとのメッシュのため）。歩き画面は今までどおり毎フレーム。
+ */
+function BuildShadowThrottle() {
+  const gl = useThree((s) => s.gl);
+  const building = useGame((s) => s.mode === 'build');
+  useEffect(() => {
+    if (!building) return;
+    gl.shadowMap.autoUpdate = false;
+    gl.shadowMap.needsUpdate = true;
+    const unsub = useGame.subscribe((s, prev) => {
+      if (s.house !== prev.house) gl.shadowMap.needsUpdate = true;
+    });
+    const timer = setInterval(() => {
+      gl.shadowMap.needsUpdate = true;
+    }, 400);
+    return () => {
+      unsub();
+      clearInterval(timer);
+      gl.shadowMap.autoUpdate = true;
+      gl.shadowMap.needsUpdate = true;
+    };
+  }, [building, gl]);
+  return null;
 }
 
 /** 写真モードが撮る直前に呼べるよう、いまの画面を描き直す関数を登録する */
